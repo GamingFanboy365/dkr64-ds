@@ -360,6 +360,61 @@ UNUSED void draw_dialogue_text_pos_unused(Gfx **displayList, s32 dialogueBoxID, 
     }
 }
 
+#ifdef DKR_PORT
+/**
+ * The DS screen has 4/5 of the N64's width and height. So that small letters stay legible, the renderer draws them pixel
+ * for pixel and moves them together instead of shrinking them. Tells it where a line that starts at (xpos, ypos) goes.
+ */
+static void port_text_line(Gfx **dList, DialogueBoxBackground *box, char *text, s32 xpos, s32 ypos, s32 alignmentFlags) {
+    char line[256];
+    s32 length, width, start, left, right, anchor, before, after, scale, dsStart;
+
+    for (length = 0; length < (s32) sizeof(line) - 1 && text[length] != '\0' && text[length] != '\n'; length++) {
+        line[length] = text[length];
+    }
+    line[length] = '\0';
+    width = get_text_width(line, xpos, box->font);
+    if (width <= 0) {
+        return;
+    }
+    start = box->x1 + xpos;
+    left = box->x1;
+    right = box->x2;
+    before = start - left;
+    after = right - (start + width);
+
+    // The point of the line that keeps its place on the screen
+    if (alignmentFlags & HORZ_ALIGN_RIGHT) {
+        anchor = width;
+    } else if (alignmentFlags & HORZ_ALIGN_CENTER) {
+        anchor = width >> 1;
+    } else if (box == gDialogueBoxBackground || before <= 0 || before + after <= 0) {
+        anchor = 0;
+    } else {
+        // Text of dialogue boxes has been aligned already; this gives its middle if it is centred.
+        anchor = after <= 0 ? width : width * before / (before + after);
+    }
+
+    scale = 256;
+    if (width * 5 > (right - left) * 4) {
+        scale = (right - left) * 4 * 256 / (width * 5);
+        if (scale < 230) {
+            scale = 0; // Too long: shrink it with everything else
+        }
+    }
+    dsStart = ((start + anchor) * 4 + 2) / 5 - ((anchor * scale) >> 8);
+    if (before >= 0 && after >= 0) { // Not while it slides in from the side
+        if (dsStart + ((width * scale) >> 8) > right * 4 / 5) {
+            dsStart = right * 4 / 5 - ((width * scale) >> 8);
+        }
+        if (dsStart < left * 4 / 5) {
+            dsStart = left * 4 / 5;
+        }
+    }
+    gDkrPortText((*dList)++, scale, start, dsStart, box->y1 + ypos + (gFonts[box->font].y >> 1));
+}
+#endif
+
 /**
  * Loops through a string, then draws each character onscreen.
  * Will also draw a fillrect if text backgrounds are enabled.
@@ -435,6 +490,9 @@ void render_text_string(Gfx **dList, DialogueBoxBackground *box, char *text, Ali
         gDPPipeSync((*dList)++);
         xpos += box->textOffsetX;
         ypos += box->textOffsetY;
+#ifdef DKR_PORT
+        port_text_line(dList, box, text, xpos, ypos, alignmentFlags);
+#endif
         for (charIndex = 0; (text[charIndex] != '\0') && (box->y2 >= ypos); xpos += charSpace, charIndex++) {
             curChar = text[charIndex];
             newData = FALSE;
@@ -447,6 +505,9 @@ void render_text_string(Gfx **dList, DialogueBoxBackground *box, char *text, Ali
                     case '\n': // Line Feed
                         xpos = box->textOffsetX;
                         ypos += fontData->y;
+#ifdef DKR_PORT
+                        port_text_line(dList, box, &text[charIndex + 1], xpos, ypos, 0);
+#endif
                         break;
                     case '\t': // Tab
                         xpos += fontData->charHeight - ((xpos - box->textOffsetX) % fontData->charHeight);
@@ -505,6 +566,9 @@ void render_text_string(Gfx **dList, DialogueBoxBackground *box, char *text, Ali
             }
         }
 
+#ifdef DKR_PORT
+        gDkrPortText((*dList)++, 0, 0, 0, 0);
+#endif
         box->xpos = xpos - box->textOffsetX;
         box->ypos = ypos - box->textOffsetY;
         gDPPipeSync((*dList)++);

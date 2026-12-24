@@ -6,7 +6,7 @@ GAME_DEFS := -DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -D_FINALROM -DNDEBUG -DTAR
 	-D_MIPS_SZLONG=32 -D_LANGUAGE_C
 GAME_INC := -Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/include/libc -Igame/src -Igame \
 	-Igame/libultra/src/audio -I. -Iport/include
-ABI := -m32 -std=gnu99 -malign-double -funsigned-char -fno-strict-aliasing -fwrapv
+ABI := -m32 -msse2 -mfpmath=sse -mstackrealign -std=gnu99 -malign-double -funsigned-char -fno-strict-aliasing -fwrapv
 OPT ?= -O1 -g
 # make -f port/Makefile SANITIZE=1 builds build/port/asan/dkr, which reports accesses outside of variables.
 ifdef SANITIZE

@@ -70,7 +70,7 @@ typedef struct {
     uint8_t opaque, no_depth, decal, fog, blend_tiles;
     uint32_t attr;
 } Mode;
-#define NUM_MODE 64
+#define NUM_MODE 256
 
 typedef struct {
     uint32_t ptr;
@@ -99,6 +99,7 @@ static DTCM_BSS struct {
     uint32_t prim, env, fill, fog_color;
     int16_t fog_mul, fog_ofs;
     uint32_t rect_w0, rect_w1, half1;
+    int16_t text_scale, text_from, text_to, text_yc; /* gDkrPortText */
     const uint8_t *image;
     uint32_t image_w0;
     uint8_t color_is_depth, billboard, mode_dirty, view_dirty;
@@ -140,8 +141,8 @@ static DTCM_BSS struct {
 static DTCM_BSS uint32_t vtx_xy[32], vtx_z[32], vtx_rgba[32], vtx_color[32];
 static DTCM_BSS uint8_t vtx_inst[32];
 static Inst inst[NUM_INST];
-static Mode modes[NUM_MODE];
-static TexList lists[NUM_LIST];
+static GX_FAR_BSS Mode modes[NUM_MODE];
+static GX_FAR_BSS TexList lists[NUM_LIST];
 static Tile tiles[8];
 static Load loads[4];
 static GxFrame frame;
@@ -189,7 +190,7 @@ static inline int32_t mul16(int32_t a, int32_t b) {
     return (int64_t)a * b >> 16;
 }
 
-static void ITCM_CODE load_matrix(const uint32_t *src, int slot) {
+static __attribute__((noinline)) void ITCM_CODE load_matrix(const uint32_t *src, int slot) {
     int n = G.next_inst;
     Inst *t = &inst[n];
     G.next_inst = (n + 1) & (NUM_INST - 1);
@@ -236,7 +237,7 @@ static void ITCM_CODE fit_view(Inst *t) {
 }
 
 /* Sends the matrix with its z column replaced by z * zmul + w * zadd (Q20). */
-static void ITCM_CODE send_matrix(int n) {
+static __attribute__((noinline)) void ITCM_CODE send_matrix(int n) {
     Inst *t = &inst[n];
     fit_view(t);
     int32_t zmul = G.hw_zmul, zadd = G.hw_zadd;
@@ -443,7 +444,7 @@ static uint32_t constant_color(const Mode *m) {
     return to_bgr555(c);
 }
 
-static void ITCM_CODE update_colors(const Mode *m, int count) {
+static __attribute__((noinline)) void ITCM_CODE update_colors(const Mode *m, int count) {
     if (m->vertex == 0) {
         uint32_t c = constant_color(m);
         for (int i = 0; i < count; i++) vtx_color[i] = c;
@@ -620,6 +621,20 @@ static inline int alpha5(int a) {
     return (a * 31 + 127) / 255;
 }
 
+/* A row of 32 white texels, from clear to solid. The DS has one alpha per polygon; for polygons without a texture this
+ * one stands in for the alpha of the corners. */
+static TexEntry *alpha_ramp(void) {
+    static uint8_t img[64] __attribute__((aligned(8)));
+    static const TexDesc d = { .img = img, .stride = 64, .w = 31, .h = 0, .fmt = 3, .siz = 2, .cm_s = 2, .cm_t = 2 };
+    for (int i = 0; i < 32 && !img[62]; i++) img[i * 2] = 255, img[i * 2 + 1] = i * 255 / 31;
+    TexEntry *e = tex_get(&d, 0);
+    if (!e || e->vram < 0) return NULL;
+    if (G.hw_tex != e->teximage) gx_teximage(G.hw_tex = e->teximage);
+    uint32_t pal = tex_ramp(0x7FFF, 0x7FFF, e->ramp);
+    if (G.hw_pal != pal) gx_palbase(G.hw_pal = pal);
+    return e;
+}
+
 static void begin(uint32_t attr, int prim) {
     if (attr != G.hw_attr) {
         gx_polyattr(attr);
@@ -708,7 +723,7 @@ static int decal_offset(const uint8_t *tri, int n) {
 }
 
 /* One batch is `n` triangles of 16 bytes: flags, 3 vertex numbers, 3 pairs of 10.5 texture coordinates. */
-static void ITCM_CODE draw_triangles(const uint8_t *tri, int n, int textured) {
+static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tri, int n, int textured) {
     if (G.mode_dirty) update_mode();
     if (G.view_dirty) update_view();
     if (G.sc_x1 <= G.sc_x0 || G.sc_y1 <= G.sc_y0) return;
@@ -743,7 +758,7 @@ static void ITCM_CODE draw_triangles(const uint8_t *tri, int n, int textured) {
     }
 
     /* texture */
-    TexEntry *tex = NULL;
+    TexEntry *tex = NULL, *shaded = NULL;
     int fixed = -1, scaled = 0;
     if (textured && m->texture) {
         int variant = 0;
@@ -759,6 +774,8 @@ static void ITCM_CODE draw_triangles(const uint8_t *tri, int n, int textured) {
         }
         fixed = bind_texture(m, variant, &tex);
         scaled = tex && (tex->variant & TEXV_SCREEN);
+    } else if (m->alpha0 != m->alpha1 && (shaded = alpha_ramp()) != NULL) {
+        /* bound */
     } else if (G.hw_tex) {
         gx_teximage(G.hw_tex = 0);
     }
@@ -770,9 +787,9 @@ static void ITCM_CODE draw_triangles(const uint8_t *tri, int n, int textured) {
     uint32_t attr = m->attr;
     if (layer) attr &= ~GX_POLY_FOG;
     if (attr & GX_POLY_FOG) capture_fog();
-    int xlu = !m->opaque || (tex && ((tex->teximage >> 26 & 7) == GX_FMT_A3I5 || (tex->teximage >> 26 & 7) == GX_FMT_A5I3));
+    int xlu = !m->opaque || shaded || (tex && ((tex->teximage >> 26 & 7) == GX_FMT_A3I5 || (tex->teximage >> 26 & 7) == GX_FMT_A5I3));
     if (xlu) attr |= GX_POLY_ID(next_poly_id());
-    int alpha = alpha5(m->alpha1), vary = m->alpha0 != m->alpha1;
+    int alpha = shaded ? 31 : alpha5(m->alpha1), vary = m->alpha0 != m->alpha1 && !shaded;
     if (!vary && alpha == 0) return;
 
     int uofs = 0, vofs = 0;
@@ -805,6 +822,10 @@ again:
                 if (scaled) s = s * 4 / 5, t = t * 4 / 5;
                 gx_texcoord((s >> 1 & 0xFFFF) | (uint32_t)t >> 1 << 16);
             }
+            if (shaded) {
+                int a = m->alpha0 + (m->alpha1 - m->alpha0) * (int)(vtx_rgba[v] >> 24) / 255;
+                gx_texcoord(8 + (a * 31 * 16 + 127) / 255);
+            }
             gx_color(fixed < 0 ? vtx_color[v] : (uint32_t)fixed);
             gx_vertex(vtx_xy[v], vtx_z[v]);
         }
@@ -825,7 +846,7 @@ again:
 
 /* ---------------------------------------------------------------- vertices */
 
-static void ITCM_CODE load_vertices(const uint8_t *src, int n, int append) {
+static __attribute__((noinline)) void ITCM_CODE load_vertices(const uint8_t *src, int n, int append) {
     int at = append ? G.num_base : 0, slot = G.slot[G.cur_slot];
     if (!append) {
         G.num_base = n;
@@ -954,6 +975,34 @@ static void texture_rectangle(uint32_t w0, uint32_t w1, uint32_t start, uint32_t
     quad(r[0], r[1], r[2], r[3], color, tex, st);
 }
 
+/* A letter, one texel per pixel. */
+static void text_rectangle(uint32_t w0, uint32_t w1, uint32_t start) {
+    int x = (int)(w1 >> 14 & 0x3FF), y = (int)(w1 >> 2 & 0x3FF), w = (int)(w0 >> 14 & 0x3FF) - x, h = (int)(w0 >> 2 & 0x3FF) - y;
+    int x0 = G.text_to + (((x - G.text_from) * G.text_scale + 128) >> 8);
+    int y0 = (G.text_yc * 4 + 2) / 5 + y - G.text_yc;
+    int r[4] = { x0, y0, x0 + w, y0 + h };
+    if (r[0] < G.sc_x0) r[0] = G.sc_x0;
+    if (r[1] < G.sc_y0) r[1] = G.sc_y0;
+    if (r[2] > G.sc_x1) r[2] = G.sc_x1;
+    if (r[3] > G.sc_y1) r[3] = G.sc_y1;
+    if (r[0] >= r[2] || r[1] >= r[3]) return;
+    if (G.mode_dirty) update_mode();
+    const Mode *m = G.mode;
+    int alpha = alpha5(m->alpha1);
+    if (alpha == 0 || !m->texture) return;
+    TexEntry *tex = NULL;
+    int color = bind_texture(m, 0, &tex);
+    if (!tex) return;
+    int s = ((int16_t)(start >> 16) >> 1) - (tex->d.uls << 2), t = ((int16_t)start >> 1) - (tex->d.ult << 2);
+    /* 12.4, a quarter texel in so that rounding cannot reach the neighbour */
+    int st[4] = { s + (r[0] - x0) * 16 + 4, t + (r[1] - y0) * 16 + 4, s + (r[2] - x0) * 16 + 4, t + (r[3] - y0) * 16 + 4 };
+    if (color < 0) color = constant_color(m);
+    begin(GX_POLY_FRONT | GX_POLY_BACK | GX_POLY_1DOT | GX_POLY_FAR_CLIP | GX_POLY_XLU_DEPTH | GX_POLY_ALPHA(alpha) |
+              GX_POLY_ID(next_poly_id()),
+          GX_QUADS);
+    quad(r[0], r[1], r[2], r[3], color, tex, st);
+}
+
 /* ---------------------------------------------------------------- display lists */
 
 static void rdp_command(uint32_t w0, uint32_t w1) {
@@ -1038,7 +1087,7 @@ static void other_mode(uint32_t *rsp, uint32_t w0, uint32_t w1) {
     G.mode_dirty = 1;
 }
 
-static void ITCM_CODE run_list(const Cmd *c) {
+static __attribute__((noinline)) void ITCM_CODE run_list(const Cmd *c) {
     const Cmd *stack[10];
     int depth = 0;
     for (;; c++) {
@@ -1109,6 +1158,12 @@ static void ITCM_CODE run_list(const Cmd *c) {
                         break;
                 }
                 break;
+            case 0xE1: /* G_DKR_PORT_TEXT */
+                G.text_scale = w0 >> 12 & 0xFFF;
+                G.text_yc = (int16_t)(w0 << 4) >> 4;
+                G.text_from = w1 >> 16;
+                G.text_to = w1;
+                break;
             case 0xE4:
             case 0xE5: /* flipped rectangles do not occur */
                 G.rect_w0 = w0;
@@ -1119,7 +1174,8 @@ static void ITCM_CODE run_list(const Cmd *c) {
                 break;
             case 0xB1:
             case 0xB2:
-                texture_rectangle(G.rect_w0, G.rect_w1, G.half1, w1);
+                if (G.text_scale) text_rectangle(G.rect_w0, G.rect_w1, G.half1);
+                else texture_rectangle(G.rect_w0, G.rect_w1, G.half1, w1);
                 break;
             default:
                 if (w0 >> 24 >= 0xC0) rdp_command(w0, w1);
@@ -1156,6 +1212,7 @@ void gfx_run(void *dl) {
     G.poly_id = 0;
     G.billboard = 0;
     G.color_is_depth = 0;
+    G.text_scale = 0;
     G.cur_slot = 0;
     G.bb_inst = -1;
     G.view_serial++;

@@ -1,3 +1,6 @@
+#ifdef DKR_PORT
+#include "bottom_screen.h"
+#endif
 #include "thread3_main.h"
 
 #include "asset_enums.h"
@@ -314,6 +317,9 @@ void main_game_loop(void) {
     // This is a good spot to place custom text if you want it to overlay it over ALL the
     // menus & gameplay.
 
+#ifdef DKR_PORT
+    bottom_update();
+#endif
     sound_update_queue(sLogicUpdateRate);
     debug_text_print(&gCurrDisplayList);
     render_dialogue_boxes(&gCurrDisplayList, &gGameCurrMatrix, &gGameCurrVertexList);

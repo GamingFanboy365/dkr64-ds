@@ -23,9 +23,10 @@ int memcmp(const void *, const void *, size_t);
 GfxStats gfx_stats;
 uint32_t tex_frame;
 
-static TexEntry entries[NUM_TEX];
+static GX_FAR_BSS TexEntry entries[NUM_TEX];
 static int16_t hash_head[HASH];
 static uint32_t next_serial;
+static int num_dead;
 static uint16_t tex_owner[TEX_UNITS], pal_owner[PAL_UNITS]; /* entry + 1, 0 = free */
 static int tex_rover, pal_rover;
 
@@ -99,12 +100,12 @@ found:
 
 /* ---------------------------------------------------------------- conversion */
 
-static uint8_t texels[MAX_TEXELS][4]; /* RGBA, or intensity in the first byte */
-static uint16_t color_index[32768];   /* scratch: 1 + position in the colour list, zero between conversions */
+static GX_FAR_BSS uint8_t texels[MAX_TEXELS][4]; /* RGBA, or intensity in the first byte */
+static GX_FAR_BSS uint16_t color_index[32768];   /* scratch: 1 + position in the colour list, zero between conversions */
 typedef struct {
     uint16_t c, count;
 } Color;
-static Color colors[MAX_TEXELS];
+static GX_FAR_BSS Color colors[MAX_TEXELS];
 
 static void decode(const TexDesc *d, int cw, int ch) {
     int w = d->w + 1, h = d->h + 1;
@@ -149,7 +150,7 @@ static void decode(const TexDesc *d, int cw, int ch) {
 
 /* Reduces the decoded picture to 4/5 in place. Colours are weighted with their alpha. */
 static void shrink(int cw, int ch, int nw, int nh, int binary_alpha) {
-    static uint8_t copy[MAX_TEXELS][4];
+    static GX_FAR_BSS uint8_t copy[MAX_TEXELS][4];
     memcpy(copy, texels, cw * ch * 4);
     uint8_t *out = texels[0];
     for (int y = 0; y < nh; y++) {
@@ -218,7 +219,7 @@ static void measure(Box *b) {
  * entry + 1. Returns the number of palette entries. */
 static int make_palette(int num, int max, uint16_t *pal) {
     static Box box[256];
-    static Color sorted[MAX_TEXELS];
+    static GX_FAR_BSS Color sorted[MAX_TEXELS];
     int boxes = 1;
     if (num <= max) {
         for (int i = 0; i < num; i++) pal[i] = colors[i].c;
@@ -385,6 +386,8 @@ static void drop(TexEntry *e) {
     while (*link >= 0 && *link != id) link = &entries[*link].next;
     if (*link == id) *link = e->next;
     evict(e);
+    num_dead -= e->dead;
+    e->dead = 0;
     free(e->data);
     e->data = NULL;
     e->serial = 0;
@@ -397,13 +400,15 @@ void tex_init(void) {
     memset(tex_owner, 0, sizeof tex_owner);
     memset(pal_owner, 0, sizeof pal_owner);
     memset(ramps, 0, sizeof ramps);
+    memset(color_index, 0, sizeof color_index);
+    num_dead = 0;
     tex_frame = 2;
 }
 
 void tex_frame_begin(void) {
     tex_frame++;
     /* uploads of a texture are over when it can be dropped: they come from the frame that used it last */
-    for (int i = 0; i < NUM_TEX; i++) {
+    for (int i = 0; i < NUM_TEX && num_dead; i++) {
         TexEntry *e = &entries[i];
         if (e->serial && e->dead && !in_use(e->last_used)) drop(e);
     }
@@ -534,7 +539,7 @@ void gfx_texture_invalidate(void *start, uint32_t size) {
     uintptr_t s = (uintptr_t)start;
     for (int i = 0; i < NUM_TEX; i++) {
         TexEntry *e = &entries[i];
-        if (e->serial && !e->dead && (uintptr_t)e->d.img - s < size) e->dead = 1;
+        if (e->serial && !e->dead && (uintptr_t)e->d.img - s < size) e->dead = 1, num_dead++;
     }
     gfx_tex_lists_invalidate(s, size);
 }

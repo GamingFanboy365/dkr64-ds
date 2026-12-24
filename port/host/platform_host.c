@@ -7,6 +7,7 @@
  *   DKR_SHOTS   vertical blanks between screenshots (default 0: none), written to DKR_SHOT_DIR (default build/port/shots)
  *   DKR_EEPROM  save file (default: none, starts empty)
  */
+#include "bottom_screen.h"
 #include "gx.h"
 #include "port.h"
 #include <execinfo.h>
@@ -79,6 +80,16 @@ uint32_t plat_vblank_count(void) {
 
 uint64_t plat_time_us(void) {
     return (uint64_t) sVblank * 1000000 / 60;
+}
+
+void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette) {
+    static uint8_t rgb[BOTTOM_W * BOTTOM_H * 3];
+    for (int i = 0; i < BOTTOM_W * BOTTOM_H; i++) {
+        for (int k = 0; k < 3; k++) {
+            rgb[i * 3 + k] = (palette[pixels[i]] >> (5 * k) & 31) * 255 / 31;
+        }
+    }
+    gx_soft_set_bottom(rgb);
 }
 
 static void screenshot(void) {

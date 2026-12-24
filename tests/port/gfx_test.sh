@@ -6,7 +6,7 @@ B=build/port/test
 mkdir -p $B
 [ -f $B/level5.bin ] || python3 tests/port/gfx_extract.py
 ABI="-m32 -std=gnu99 -malign-double -funsigned-char -fno-strict-aliasing -fwrapv -g ${OPT:--O1}"
-INC="-Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/src -Igame -Iport/include"
+INC="-Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/src -Igame -Iport/include -I."
 DEF="-DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -D_FINALROM -DNDEBUG -DTARGET_N64 -DF3DDKR_GBI -DVERSION_pal_v80
 	-DCIC_ID=6103 -DBUILD_VERSION=VERSION_G -D_MIPS_SZLONG=32 -D_LANGUAGE_C"
 for f in rcp_dkr textures_sprites; do gcc $ABI $INC -Igame/include/libc $DEF -w -ffreestanding -c game/src/$f.c -o $B/$f.o; done

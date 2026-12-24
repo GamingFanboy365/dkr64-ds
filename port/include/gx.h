@@ -58,6 +58,8 @@ int gx_uploads_pending(void);
 
 #ifdef ARM9
 #include <nds/ndstypes.h>
+/* Large buffers go behind the first 4 MB, which hold code and must not fill up (docs/port/dsi.md). */
+#define GX_FAR_BSS TWL_BSS
 #define GX_REG(a) (*(volatile uint32_t *)(0x04000000 + (a)))
 
 /* 16 words, row by row; a vertex is a row vector multiplied from the left. */
@@ -77,6 +79,7 @@ int gx_uploads_pending(void);
 #define ITCM_CODE
 #define DTCM_BSS
 #define DTCM_DATA
+#define GX_FAR_BSS
 
 void gx_mtx_word(int32_t v);
 void gx_polyattr(uint32_t v);
@@ -101,6 +104,8 @@ typedef struct {
 const uint8_t *gx_soft_frame(void);
 const GxStats *gx_soft_stats(void);
 int gx_soft_png(const char *path);
+/* A second 256 x 192 picture that gx_soft_png() puts below the frame, or NULL. */
+void gx_soft_set_bottom(const uint8_t *rgb);
 #endif
 
 #endif

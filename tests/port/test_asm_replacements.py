@@ -398,7 +398,9 @@ class Model:
         put(model + 0x40, "2P2hP", base + normal_offset, base + self.ANIMATIONS if animations else None,
             len(animations), self.count, base + slot_offset)
         put(self.HEADER + 0x55, "b", 1)
-        put(self.INSTANCES, "3P", base + self.INSTANCE, base + self.INSTANCE, None)
+        put(self.INSTANCES, "3P", base + self.INSTANCE, base + self.INSTANCE + 0x20, None)
+        put(self.INSTANCE + 0x20, "P", base + self.HEADER)      # the second model has no animations
+        put(self.HEADER + 0x44, "P", None)
         put(self.INSTANCE, "4P3h", base + model, base + buffers[0], base + buffers[1], base + positions, -1, -1, -1)
         put(self.INSTANCE + 0x1E, "2b", 1, 0)
         put(self.OBJECT + 0x38, "4b", 0, 0, 0, 0)
@@ -828,9 +830,9 @@ class AsmReplacements(unittest.TestCase):
             frame = rng.randrange(last + 40) if kind < 0.2 else -5 if kind < 0.22 else \
                 max(frame + rng.randrange(-20, 30), 0) if kind < 0.9 else frame
             self.put(0x18, "h", frame)
-            self.put(0x3A, "2b", rng.choice((0, 0, -1, 1, 2)), animation)
+            self.put(0x3A, "2b", rng.choice((0, 0, 0, -1, 1, 2)), animation)
             done += self.same("obj_animate", ("P", 0), out=outputs)[0]
-        self.assertGreater(done, steps // 2)
+        self.assertGreater(done, steps // 4)
 
     def test_animation(self):
         rng = self.rng

@@ -34,7 +34,7 @@ PORT = "-m32 -g -O1 -std=gnu99 -malign-double -funsigned-char -fno-strict-aliasi
 GAME = PORT + """-w -Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/src -Igame -DNON_MATCHING=1 -DAVOID_UB=1
 -DDKR_PORT -D_FINALROM -DNDEBUG -DTARGET_N64 -DF3DDKR_GBI -DVERSION_pal_v80 -DCIC_ID=6103 -DBUILD_VERSION=VERSION_G
 -D_MIPS_SZLONG=32 -D_LANGUAGE_C""".split()
-SONGS = {"title": 2, "track": 22, "track2": 9, "menu": 35}
+SONGS = {"title": 7, "ancient_lake": 10, "everfrost_peak": 22, "menu": 24, "victory": 3}
 
 
 def build():
@@ -378,7 +378,7 @@ class Sound(Case):
             x, best = pcm[int(time * OUT_RATE / RATE):, 0], -99
             for lag in range(12):
                 z = x[lag:lag + count]
-                for part_of in np.arange(0, 1.6, .2):
+                for part_of in np.arange(0, 1.6, .1):
                     y = source[((np.arange(count) + part_of) * 512 / period).astype(int)]
                     fit = y * (z @ y) / (y @ y)
                     best = max(best, 10 * math.log10((fit @ fit) / ((z - fit) @ (z - fit))))

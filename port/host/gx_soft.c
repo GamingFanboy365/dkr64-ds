@@ -475,28 +475,34 @@ static void chunk(FILE *f, const char *tag, uint8_t *body, int n) {
     fwrite(b, 1, 4, f);
 }
 
+static const uint8_t *bottom_rgb;
+void gx_soft_set_bottom(const uint8_t *rgb) {
+    bottom_rgb = rgb;
+}
+
 int gx_soft_png(const char *path) {
+    int lines = bottom_rgb ? 2 * H : H;
     /* deflate with stored blocks, one per line */
-    static uint8_t raw[4 + 2 + H * (5 + 1 + W * 3) + 4];
+    static uint8_t raw[4 + 2 + 2 * H * (5 + 1 + W * 3) + 4];
     uint8_t *body = raw + 4, *o = body, head[4 + 13] = { 0 };
     uint32_t a = 1, b = 0;
     FILE *f = fopen(path, "wb");
     if (!f) return 0;
     fwrite("\x89PNG\r\n\x1a\n", 1, 8, f);
     be32(head + 4, W);
-    be32(head + 8, H);
+    be32(head + 8, lines);
     head[12] = 8;
     head[13] = 2;
     chunk(f, "IHDR", head + 4, 13);
     *o++ = 0x78;
     *o++ = 1;
-    for (int y = 0; y < H; y++) {
+    for (int y = 0; y < lines; y++) {
         int n = 1 + W * 3;
-        *o++ = y == H - 1;
+        *o++ = y == lines - 1;
         *o++ = n & 255, *o++ = n >> 8, *o++ = ~n & 255, *o++ = ~n >> 8 & 255;
         uint8_t *line = o;
         *o++ = 0;
-        memcpy(o, frame_rgb + y * W * 3, W * 3);
+        memcpy(o, y < H ? frame_rgb + y * W * 3 : bottom_rgb + (y - H) * W * 3, W * 3);
         o += W * 3;
         for (; line < o; line++) a = (a + *line) % 65521, b = (b + a) % 65521;
     }

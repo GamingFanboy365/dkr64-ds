@@ -11,6 +11,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "bottom_screen.h"
 #include "platform_nds.h"
 #include "port.h"
 
@@ -151,6 +152,22 @@ void plat_panic(const char *fmt, ...) {
     while (1) {
         /* called from an interrupt handler */
     }
+}
+
+/* ---- bottom screen ---- */
+
+/* The picture fills VRAM H and I. A panic takes H back for its text. */
+void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette) {
+    static bool ready;
+    if (!ready) {
+        videoSetModeSub(MODE_5_2D);
+        vramSetBankH(VRAM_H_SUB_BG);
+        vramSetBankI(VRAM_I_SUB_BG_0x06208000);
+        bgInitSub(3, BgType_Bmp8, BgSize_B8_256x256, 0, 0);
+        ready = true;
+    }
+    memcpy(BG_PALETTE_SUB, palette, 512);
+    memcpy(BG_GFX_SUB, pixels, BOTTOM_W * BOTTOM_H); /* aligned, so by words: VRAM has no byte writes */
 }
 
 /* ---- time ---- */

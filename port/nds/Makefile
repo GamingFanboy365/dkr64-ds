@@ -6,7 +6,7 @@ PYTHON ?= python3
 
 # The same definitions as port/Makefile
 VERSION_DEFS := -DVERSION_pal_v80 -DCIC_ID=6103 -DBUILD_VERSION=VERSION_G
-GAME_DEFS := -DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -D_FINALROM -DNDEBUG -DTARGET_N64 -DF3DDKR_GBI $(VERSION_DEFS) \
+GAME_DEFS := -DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -DDKR_FAST_MATH -D_FINALROM -DNDEBUG -DTARGET_N64 -DF3DDKR_GBI $(VERSION_DEFS) \
 	-D_MIPS_SZLONG=32 -D_LANGUAGE_C
 GAME_INC := -Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/include/libc -Igame/src -Igame \
 	-Igame/libultra/src/audio -I. -Iport/include

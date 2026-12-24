@@ -62,12 +62,15 @@ synallocfx, synsetpan, synstartvoiceparam, synthesizer.
 
 ## Cost
 
-Instructions, counted in an emulator (Unicorn, no caches or wait states) over 30 s of three songs and one with
+Instructions, counted in an emulator (Unicorn, no caches or wait states) over 30 s of three songs, one of them again with
 an effect every 0.13 s:
 
 * ARM9: 0.2-0.3 million per second, 6800-9400 per call of `audio_frame()`, at most 53000 when a song starts. Soft float is
   about a tenth of that, so the players' `f32` was left alone.
 * ARM7: 0.6-1.0 million per second.
+
+In `tools/port/emu`, which models the ARM9's caches, `audio_frame()` takes 0.2 ms of 33 ms, and 8 ms once when a song is read
+from the card.
 
 ## Tests
 
@@ -76,6 +79,9 @@ references in `build/port/test/audio`. It checks the control data, the times, wa
 the ROM, the seams of the loops, missed frames, a pause, and the output against a floating point mixer that plays the
 original samples.
 
-What it cannot show: how it sounds to a person, and how the hardware behaves where it differs from the model. The
+`tests/port/audio_nds_test.mk` builds a DSi program with the same players and the real ARM7 code. In the emulator its sound
+matches the WAV of the host model: spectra correlate 0.985, level within 0.2 dB, clocks apart by 0.006%.
+
+What this cannot show: how it sounds to a person, and how the hardware behaves where it differs from the model. The
 model follows melonDS, which plays every sample without interpolation. Low notes therefore have images at high frequencies
 that the N64 did not have; the spectra are compared up to 5 kHz only.

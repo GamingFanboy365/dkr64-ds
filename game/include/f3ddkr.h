@@ -175,6 +175,19 @@
     _g->words.w1 = (unsigned int)(ptr);                                                                                             \
 }
 
+#ifdef DKR_PORT
+/* Until the next one of these, texture rectangles are drawn without scaling, for text: x = `from` in N64 pixels appears at
+ * x = `to` on the DS screen, distances from there are multiplied by scale / 256, and `yc` is the height that keeps its
+ * place. A scale of 0 returns to normal. */
+#define G_DKR_PORT_TEXT 0xE1
+#define gDkrPortText(pkt, scale, from, to, yc)                                                               \
+    {                                                                                                        \
+        Gfx *_g = (Gfx *) (pkt);                                                                             \
+        _g->words.w0 = _SHIFTL(G_DKR_PORT_TEXT, 24, 8) | _SHIFTL(scale, 12, 12) | _SHIFTL(yc, 0, 12);        \
+        _g->words.w1 = _SHIFTL(from, 16, 16) | _SHIFTL(to, 0, 16);                                           \
+    }
+#endif
+
 #define numberOfGfxCommands(gfxCmds) (sizeof(gfxCmds) / sizeof(Gfx))
 
 #define gDkrDmaDisplayList(pkt, address, numberOfCommands)                         \

@@ -1,3 +1,9 @@
+#ifdef DKR_PORT
+#include "bottom_screen.h"
+#define TRACK_RECORD_X 38 // letters are not scaled down with the screen, so they need more room
+#else
+#define TRACK_RECORD_X 56
+#endif
 #include "menu.h"
 #include "asset_enums.h"
 #include "asset_loading.h"
@@ -544,7 +550,11 @@ s32 gTitleScreenLoaded = FALSE;
 UNUSED s32 unused_800DF48C = 0;
 UNUSED s32 unused_800DF490 = 0;
 s32 gIsInAdventureTwo = FALSE;
+#ifdef DKR_PORT
+s32 gPlayerHasSeenCautionMenu = TRUE; // never shown: it is about the N64's Controller Pak and Rumble Pak
+#else
 s32 gPlayerHasSeenCautionMenu = FALSE;
+#endif
 s32 *gMenuTextLangTable = NULL;
 
 char **gMenuText = NULL;
@@ -9232,9 +9242,9 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
             draw_text(&sMenuCurrDisplayList, 51, 89 + regionOffset, gMenuText[ASSET_MENU_TEXT_BESTLAP],
                       ALIGN_MIDDLE_LEFT); // "BEST LAP"
 #else
-            draw_text(&sMenuCurrDisplayList, 56, 72 + regionOffset, gMenuText[ASSET_MENU_TEXT_BESTTIME],
+            draw_text(&sMenuCurrDisplayList, TRACK_RECORD_X, 72 + regionOffset, gMenuText[ASSET_MENU_TEXT_BESTTIME],
                       ALIGN_MIDDLE_LEFT); // "BEST TIME"
-            draw_text(&sMenuCurrDisplayList, 56, 92 + regionOffset, gMenuText[ASSET_MENU_TEXT_BESTLAP],
+            draw_text(&sMenuCurrDisplayList, TRACK_RECORD_X, 92 + regionOffset, gMenuText[ASSET_MENU_TEXT_BESTLAP],
                       ALIGN_MIDDLE_LEFT); // "BEST LAP"
 #endif
             set_text_colour(255, 128, 255, 96, sMenuGuiOpacity);
@@ -11686,6 +11696,13 @@ void filename_render(UNUSED s32 updateRate) {
     char *trimmedTextPtr;
     char trimmedTextBuffer[4];
 
+#ifdef DKR_PORT
+    // The entry is on the touch screen; only the name itself stays here.
+    filename_trim(gNameEntryString, trimmedTextBuffer);
+    bottom_name_entry(gMenuText[ASSET_MENU_TEXT_ENTERINITIALS], trimmedTextBuffer, (char *) gFileNameValidChars,
+                      gNameEntryOffsetX, *gNameEntryTargetX);
+    set_text_background_colour(0, 0, 0, 0);
+#else
     startCharacterIndex = gNameEntryOffsetX;
     xStart = SCREEN_WIDTH_HALF - (s32) ((gNameEntryOffsetX - (f32) startCharacterIndex) * 40);
     set_text_background_colour(0, 0, 0, 0);
@@ -11752,6 +11769,7 @@ void filename_render(UNUSED s32 updateRate) {
         }
         i++;
     }
+#endif
     trimmedTextPtr = trimmedTextBuffer;
     filename_trim(gNameEntryString, trimmedTextPtr);
 
