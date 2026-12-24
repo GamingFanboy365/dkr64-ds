@@ -24,6 +24,7 @@
 #include "CRC32.h"
 #include "DSi.h"
 #include "FATStorage.h"
+#include "DSi_SD.h"
 #include "FreeBIOS.h"
 #include "GPU.h"
 #include "GPU_Soft.h"
@@ -44,7 +45,8 @@ struct Options
     std::string rom, elf, input, wav, sd, csv, exitOn;
     std::map<u32, std::vector<std::string>> shots;
     u32 frames = 600;
-    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, threads = false;
+    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, threads = false, check = false, sdReadOnly = false, sdSlow = false;
+    u32 garbage = 0;
     u32 profileFrom = 0, profileTo = ~0u, profileLines = 40, samplePeriod = 1024;
 };
 static Options opt;
@@ -65,6 +67,13 @@ static const char* usageText =
 "  --sd DIR              DIR is the console's SD card; the ROM is copied to it and started from there with argv,\n"
 "                        as TWiLight Menu++ does. Files written by the guest appear in DIR at exit.\n"
 "  --no-argv             with --sd, do not pass argv\n"
+"  --sd IMAGE            the same with a file that is the image of a card, which must contain the program\n"
+"  --sd-readonly         write-protected card\n"
+"  --sd-slow             a slow card: 3 ms for each read command, 1 MB/s\n"
+"  --garbage SEED        fill all memory with random numbers before the program is loaded, and leave registers as a\n"
+"                        loader might, instead of clean\n"
+"  --check               report what works here but not on the console: stale caches, unaligned accesses, 8 bit writes\n"
+"                        to video memory, unwritten memory... (not with --jit); see docs/port/emulator.md\n"
 "  --jit                 recompiler: faster, but no cache model, no memory protection faults, no profile\n"
 "  --threads             draw 3D in a second thread\n"
 "  --emulog              print melonDS's own messages\n"
@@ -80,9 +89,9 @@ static const char* usageText =
 // ---------------------------------------------------------------- symbols
 
 struct Symbol { u32 addr, size; std::string name; };
-static std::vector<Symbol> symbols;
+static std::vector<Symbol> symbols, symbols7;
 
-static void loadSymbols(const std::string& path)
+static void loadSymbols(const std::string& path, std::vector<Symbol>& symbols)
 {
     std::ifstream f(path, std::ios::binary);
     std::vector<char> d((std::istreambuf_iterator<char>(f)), {});
@@ -109,7 +118,7 @@ static void loadSymbols(const std::string& path)
     std::stable_sort(symbols.begin(), symbols.end(), [](const Symbol& a, const Symbol& b) { return a.addr != b.addr ? a.addr < b.addr : a.size < b.size; });
 }
 
-static const Symbol* findSymbol(u32 addr)
+static const Symbol* findSymbol(u32 addr, const std::vector<Symbol>& symbols = ::symbols)
 {
     auto it = std::upper_bound(symbols.begin(), symbols.end(), addr, [](u32 a, const Symbol& s) { return a < s.addr; });
     if (it == symbols.begin()) return nullptr;
@@ -118,10 +127,10 @@ static const Symbol* findSymbol(u32 addr)
     return &*it;
 }
 
-static std::string symbolize(u32 addr)
+static std::string symbolize(u32 addr, const std::vector<Symbol>& symbols = ::symbols)
 {
     char buf[64];
-    const Symbol* s = findSymbol(addr);
+    const Symbol* s = findSymbol(addr, symbols);
     if (!s) { snprintf(buf, sizeof(buf), "%08X", addr); return buf; }
     snprintf(buf, sizeof(buf), "%08X ", addr);
     std::string r = buf + s->name;
@@ -145,7 +154,7 @@ static bool validCode(u32 a) { return (a >= 0x02000000 && a < 0x03000000) || (a 
 static void dumpCpu(int cpu, u32 pc)
 {
     ARM& c = cpu ? (ARM&)dsi->ARM7 : (ARM&)dsi->ARM9;
-    fprintf(stderr, "  pc  = %s\n  lr  = %s\n", cpu ? "" : symbolize(pc).c_str(), cpu ? "" : symbolize(c.R[14]).c_str());
+    fprintf(stderr, "  pc  = %s\n  lr  = %s\n", symbolize(pc, cpu ? symbols7 : symbols).c_str(), symbolize(c.R[14], cpu ? symbols7 : symbols).c_str());
     for (int i = 0; i < 16; i++) fprintf(stderr, "  r%-2d = %08X%s", i, i == 15 ? pc : c.R[i], (i & 3) == 3 ? "\n" : "");
     fprintf(stderr, "  cpsr = %08X\n", c.CPSR);
     if (cpu) return;
@@ -154,7 +163,7 @@ static void dumpCpu(int cpu, u32 pc)
     for (u32 i = 0, sp = c.R[13] & ~3; i < 1024 && shown < 24; i++, sp += 4)
     {
         u32 v = 0;
-        if (!((sp >= 0x02000000 && sp < 0x03000000) || (sp >= 0x0C000000 && sp < 0x0D000000))) break;
+        if (!((sp >= 0x02000000 && sp < 0x03000000) || (sp >= 0x0C000000 && sp < 0x0D000000))) break; // also DTCM
         for (int b = 0; b < 4; b++) v |= dsi->ARM9.DebugRead8(sp + b) << (b*8);
         if (!validCode(v) || !findSymbol(v)) continue;
         // keep it only if the instruction before it is a call
@@ -206,6 +215,24 @@ void GuestException(int cpu, GuestExceptionKind kind, u32 pc, u32 addr)
     dumpCpu(cpu, pc);
 }
 
+// --check: each finding once for each place in the program, with a count at the end
+struct Finding { u32 count, frame; };
+static std::map<std::string, Finding> findings;
+void GuestCheck(int cpu, const char* kind, u32 pc, u32 lr, u32 addr)
+{
+    if (!opt.check) return;
+    const std::vector<Symbol>& s = cpu ? symbols7 : symbols;
+    char a[24];
+    snprintf(a, sizeof(a), "ARM%d ", cpu ? 7 : 9);
+    std::string key = a + std::string(kind) + " at " + symbolize(pc, s) + ", called from " + symbolize(lr, s);
+    if (findings[key].count++) return;
+    findings[key].frame = curFrame;
+    printf("[%5u check] %s, address %08X", curFrame, key.c_str(), addr);
+    if (!cpu && findSymbol(addr)) printf(" (%s)", symbolize(addr).c_str());
+    printf("\n");
+    fflush(stdout);
+}
+
 void GuestSample(u32 pc, u32, bool)
 {
     if (curFrame < opt.profileFrom || curFrame > opt.profileTo) return;
@@ -246,6 +273,13 @@ u64 FileLength(FileHandle* f)
 
 void Log(LogLevel level, const char* fmt, ...)
 {
+    if (opt.check && level == Debug && !strncmp(fmt, "unknown", 7))
+    {
+        static std::map<std::string, int> seen;
+        char s[160];
+        va_list a; va_start(a, fmt); vsnprintf(s, sizeof(s), fmt, a); va_end(a);
+        if (!seen[s]++) printf("[%5u check] access to %s", curFrame, s);
+    }
     if (!opt.emulog || level == Debug) return;
     va_list a; va_start(a, fmt); fprintf(stderr, "melonDS: "); vfprintf(stderr, fmt, a); va_end(a);
 }
@@ -439,6 +473,65 @@ static void printProfile()
     }
 }
 
+// What a loader leaves behind instead of the zeros of a fresh emulator
+static void fillGarbage(u32 seed)
+{
+    u32 x = seed * 2654435761u | 1;
+    auto fill = [&](void* p, size_t n)
+    {
+        for (size_t i = 0; i + 4 <= n; i += 4)
+        {
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            memcpy((u8*)p + i, &x, 4);
+        }
+    };
+    fill(dsi->MainRAM, 0x1000000);
+    fill(dsi->ARM9.ITCM, sizeof(dsi->ARM9.ITCM));
+    fill(dsi->ARM9.DTCM, 0x4000);
+    fill(dsi->SharedWRAM, dsi->SharedWRAMSize);
+    fill(dsi->ARM7WRAM, dsi->ARM7WRAMSize);
+    fill(dsi->NWRAM_A, 0x40000);
+    fill(dsi->NWRAM_B, 0x40000);
+    fill(dsi->NWRAM_C, 0x40000);
+    GPU& g = dsi->GPU;
+    fill(g.Palette, sizeof(g.Palette));
+    fill(g.OAM, sizeof(g.OAM));
+    for (auto& [p, n] : std::initializer_list<std::pair<u8*, size_t>>{{g.VRAM_A, sizeof(g.VRAM_A)}, {g.VRAM_B, sizeof(g.VRAM_B)},
+        {g.VRAM_C, sizeof(g.VRAM_C)}, {g.VRAM_D, sizeof(g.VRAM_D)}, {g.VRAM_E, sizeof(g.VRAM_E)}, {g.VRAM_F, sizeof(g.VRAM_F)},
+        {g.VRAM_G, sizeof(g.VRAM_G)}, {g.VRAM_H, sizeof(g.VRAM_H)}, {g.VRAM_I, sizeof(g.VRAM_I)}})
+        fill(p, n);
+}
+
+// The same for the registers that a loader with a 3D menu and music may have used. DMA is stopped by any loader.
+static void leftoverRegisters()
+{
+    auto w9 = [&](u32 a, u32 v) { dsi->ARM9Write32(0x04000000 + a, v); };
+    auto w7 = [&](u32 a, u32 v) { dsi->ARM7Write32(0x04000000 + a, v); };
+    for (u32 a = 8; a < 0x58; a += 4) if (a < 0x40 || a >= 0x48) { w9(a, 0x01230123); w9(0x1000 + a, 0x01230123); }
+    w9(0x6C, 0x4010); w9(0x106C, 0x8010); // brightness
+    dsi->ARM9Write8(0x04000240, 0x81); dsi->ARM9Write8(0x04000242, 0x84); dsi->ARM9Write8(0x04000248, 0x81);
+    w9(0x60, 0x4FFF);                     // everything on, rear plane from memory
+    w9(0x340, 31);
+    for (u32 a = 0x330; a < 0x3C0; a += 4) if (a != 0x340 && a != 0x344 && a != 0x348 && a != 0x34C) w9(a, 0x7FFF3E1F);
+    dsi->ARM9Write16(0x04000610, 0);
+    for (u32 mode : {0, 1, 3})
+    {
+        w9(0x440, mode);
+        for (int i = 0; i < 16; i++) w9(0x458, 0x1234 * (i + 1));
+        w9(0x444, 0);
+    }
+    w9(0x440, 0); w9(0x444, 0);           // stack overflow
+    w9(0x4A4, 0x3F00002F); w9(0x4A8, 0x2FFF1234); w9(0x4AC, 0x123); w9(0x580, 0x20201010);
+    w9(0x100, 0x00C00000); w9(0x104, 0x00C30000); w9(0x10C, 0x00C10000); // timers with interrupts
+    w9(0x280, 1); w9(0x2B0, 1);
+    w7(0x500, 0x827F); w7(0x508, 0x8080);
+    for (u32 c = 0; c < 16; c++)          // music goes on
+    {
+        w7(0x404 + c*16, 0x02100000); w7(0x408 + c*16, 0xFC00); w7(0x40C + c*16, 0x1000); w7(0x400 + c*16, 0x8840007F);
+    }
+    w7(0x100, 0x00C0FF00); w7(0x104, 0x00C4FF00);
+}
+
 int main(int argc, char** argv)
 {
     for (int i = 1; i < argc; i++)
@@ -471,6 +564,10 @@ int main(int argc, char** argv)
         else if (a == "--sd") opt.sd = arg(argc, argv, i);
         else if (a == "--no-argv") opt.noArgv = true;
         else if (a == "--jit") opt.jit = true;
+        else if (a == "--sd-readonly") opt.sdReadOnly = true;
+        else if (a == "--sd-slow") opt.sdSlow = true;
+        else if (a == "--check") opt.check = true;
+        else if (a == "--garbage") opt.garbage = std::max(1ul, strtoul(arg(argc, argv, i).c_str(), nullptr, 0));
         else if (a == "--threads") opt.threads = true;
         else if (a == "--help" || a == "-h") { fputs(usageText, stdout); return 0; }
         else if (a[0] == '-') usage(("unknown option " + a).c_str());
@@ -479,6 +576,7 @@ int main(int argc, char** argv)
     }
     if (opt.rom.empty()) usage();
     if (opt.jit && opt.profile) usage("--profile does not work with --jit");
+    if (opt.jit && opt.check) usage("--check does not work with --jit");
 
     std::ifstream f(opt.rom, std::ios::binary);
     std::vector<u8> rom((std::istreambuf_iterator<char>(f)), {});
@@ -491,7 +589,12 @@ int main(int argc, char** argv)
         fs::path p = fs::path(opt.rom).replace_extension(".elf");
         if (fs::exists(p)) opt.elf = p.string();
     }
-    if (!opt.elf.empty()) loadSymbols(opt.elf);
+    if (!opt.elf.empty())
+    {
+        loadSymbols(opt.elf, symbols);
+        std::string elf7 = fs::path(opt.elf).replace_extension(".arm7.elf").string();
+        if (fs::exists(elf7)) loadSymbols(elf7, symbols7);
+    }
     if (!opt.input.empty()) loadInput(opt.input);
 
     DSiArgs args;
@@ -501,7 +604,13 @@ int main(int argc, char** argv)
     if (opt.jit) args.JIT = JITArgs(); else args.JIT = std::nullopt;
 
     std::string romName = "game.nds", sdImage;
-    if (!opt.sd.empty())
+    DSi_SDHost::SlowCard = opt.sdSlow;
+    if (!opt.sd.empty() && fs::is_regular_file(opt.sd))
+    {
+        romName = fs::path(opt.rom).filename().string();
+        args.DSiSDCard.emplace(opt.sd, 0, opt.sdReadOnly, std::nullopt);
+    }
+    else if (!opt.sd.empty())
     {
         fs::create_directories(opt.sd);
         romName = fs::path(opt.rom).filename().string();
@@ -510,7 +619,7 @@ int main(int argc, char** argv)
         if (!fs::equivalent(opt.rom, dst, e)) fs::copy_file(opt.rom, dst, fs::copy_options::overwrite_existing);
         while (opt.sd.size() > 1 && opt.sd.back() == '/') opt.sd.pop_back();
         sdImage = opt.sd + ".img";
-        args.DSiSDCard.emplace(sdImage, 0, false, opt.sd);
+        args.DSiSDCard.emplace(sdImage, 0, opt.sdReadOnly, opt.sd);
     }
 
     auto console = std::make_unique<DSi>(std::move(args));
@@ -526,6 +635,9 @@ int main(int argc, char** argv)
     dsi->SetNDSCart(std::move(cart));
     dsi->Reset();
     dsi->RTC.SetDateTime(2009, 4, 3, 12, 0, 0);
+    if (opt.garbage) fillGarbage(opt.garbage);
+    std::vector<u8> before;
+    if (opt.check) before.assign(dsi->MainRAM, dsi->MainRAM + 0x1000000);
     static_cast<melonDS::NDS*>(dsi)->SetupDirectBoot(romName);
     dsi->ARM9.CacheModel = !opt.jit;
     if (opt.profile) { dsi->ARM9.SamplePeriod = opt.samplePeriod; dsi->ARM9.SampleNext = opt.samplePeriod; }
@@ -546,6 +658,21 @@ int main(int argc, char** argv)
             dsi->ARM9Write32(0x02FFFE74, at);
             dsi->ARM9Write32(0x02FFFE78, strlen(path.c_str()) + 1);
         }
+    }
+    if (opt.garbage) leftoverRegisters();
+    if (opt.check)
+    {
+        dsi->RAMWritten.assign(0x1000000, 0);
+        for (u32 i = 0; i < 0x1000000; i++) dsi->RAMWritten[i] = before[i] != dsi->MainRAM[i];
+        auto loaded = [&](u32 at, u32 size) { for (u32 i = 0; i < size; i++) dsi->RAMWritten[(at + i) & 0xFFFFFF] = 1; };
+        loaded(hdr.ARM9RAMAddress, hdr.ARM9Size);
+        loaded(hdr.ARM7RAMAddress, hdr.ARM7Size);
+        if (hdr.DSiARM9iSize) loaded(hdr.DSiARM9iRAMAddress, hdr.DSiARM9iSize);
+        if (hdr.DSiARM7iSize) loaded(hdr.DSiARM7iRAMAddress, hdr.DSiARM7iSize);
+        loaded(0x02FFE000, 0x1000); // the header
+        loaded(0x02FFFE00, 0x170);
+        loaded(0x02FFFE70, 12);     // argv
+        dsi->HwChecks = true;
     }
     dsi->Start();
 
@@ -611,6 +738,14 @@ int main(int argc, char** argv)
         printf("ARM9 pc at the end: %s\n", symbolize(c.R[15]).c_str());
     }
     if (opt.profile && sampleCount) printProfile();
+    if (opt.check)
+    {
+        printf("check: %zu findings\n", Platform::findings.size());
+        for (auto& [k, f] : Platform::findings) printf("  %8u x from frame %u: %s\n", f.count, f.frame, k.c_str());
+        printf("lowest stack pointers in DTCM: main %08X, interrupt handlers %08X, irq %08X, svc %08X\n", c.MinSP[0x1F], c.MinSP[0x1B], c.MinSP[0x12], c.MinSP[0x13]);
+        printf("latest line on which the 3D engine got its textures back: %u; GXSTAT %08X, DISP3DCNT %08X\n", dsi->TexRemapLine,
+            dsi->GPU.GPU3D.Read32(0x04000600), dsi->GPU.GPU3D.Read32(0x04000060));
+    }
     if (stopped) fprintf(stderr, "dsi-run: %s in frame %u\n", stopReason.c_str(), frames);
 
     fflush(stdout);

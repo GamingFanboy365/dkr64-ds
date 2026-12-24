@@ -21,11 +21,38 @@ and the same statistics.
 | `--sd DIR` | Start from an SD card with the contents of DIR, see below |
 | `--jit` | Recompiler. Two to three times as fast, but not for measurements or for finding crashes |
 | `--threads` | Draw 3D in a second thread |
+| `--garbage SEED` | Fill all memory with random numbers before the program is loaded, and leave the registers as a loader might: 3D engine, timers, blending, 16 sound channels playing |
+| `--check` | Report what works here but not on a console, see below. Not with `--jit` |
+| `--sd IMAGE` | Start from the image of an SD card, which must contain the program; for cards with a certain layout |
+| `--sd-readonly` | The write protection of the card is on |
+| `--sd-slow` | 3 ms for each read command and 1 MB/s, like a bad card |
 
 Exit codes: 0 finished, 1 setup error, 2 usage, 3 guest crash or `plat_panic()`, 4 `--exit-on` text not seen.
 
 A crash (data abort, prefetch abort, undefined instruction, on either CPU) stops the run and prints the address, the
 registers and the return addresses found on the stack, all with function names.
+
+## Checking for the console
+
+    build/port/emu/dsi-run X.nds --garbage 1 --check --sd /tmp/sd --sd-slow --log --frames 6000 --input in.txt
+
+The pictures should be the same for every seed, apart from small shifts in time: the game measures how long a frame took.
+
+`--check` prints each finding once per place in the program (function and caller, also for the ARM7) and counts them at
+the end:
+
+- reads of main RAM that nobody has written. Harmless when padding is copied
+- a DMA, the ARM7, the sound hardware or an uncached access reads memory whose new contents are still in the data cache;
+  the CPU reads a cache line that is older than the memory
+- DMA from or to TCM; unaligned 16 and 32 bit accesses, which rotate or mask on these CPUs
+- 8 bit writes to video memory, and writes to video memory that is not mapped
+- the hardware divider or square root outside of the main program, that is, in an interrupt handler
+- textures switched or rendering registers changed while the 3D engine draws (lines 214 to 191)
+- a primitive that is not finished at the next one or at the end of the frame. That hangs the 3D engine of a console
+- I/O registers and memory that do not exist
+
+Accesses that the MPU forbids stop the run without `--check` as well: page 0, everything else between the TCM and main
+RAM, 0x03800000 and up, N64 addresses, code in DTCM. Tested with one small program for each case.
 
 ## Where the ROM comes from
 
@@ -50,7 +77,8 @@ Modelled in the default mode:
 - 134 MHz ARM9, 33.5 MHz bus. Caches with the real sizes (8 KB code, 4 KB data, 4 ways, 32 byte lines). A line fill from main
   RAM takes 23 bus cycles, 92 ARM9 cycles. Which line is replaced is pseudo-random, as on the console, but the
   sequence differs.
-- The data cache holds data. Code that forgets to flush before a DMA, or before the ARM7 reads, fails here too.
+- The data cache holds data. Code that forgets to flush before a DMA, or before the ARM7 reads, fails here too, if the
+  line happens to be still there; `--check` finds it in more cases.
 - Write-back with dirty half lines, a 16 entry write buffer that stalls when full, uncached accesses (36 cycles for a word
   of main RAM), TCM, a stall when a loaded register is used at once.
 - The geometry engine's cycles per command, its FIFO, the CPU stall when it is full, geometry DMA, the 2048 polygon and
@@ -82,8 +110,7 @@ back end, it showed 29% busy where the model showed 41%.
 - melonDS's replacement BIOS lacks Huffman decompression and has a broken `IntrWait` in DSi mode. libnds does not use
   either. Do not call them through `swi` instructions.
 - No NAND: `nand:` cannot be tested, nor can a start from the DSi menu, hiyaCFW or Unlaunch (device list).
-- The state left behind by a loader is ideal: SCFG unlocked, RAM cleared. Uninitialised variables read as zero more
-  often than on a console.
+- The state left behind by a loader is ideal: SCFG unlocked and, without `--garbage`, RAM cleared.
 
 ## Speed
 
