@@ -17,7 +17,7 @@ static uint32_t sStackBytes[SLOTS];
 
 /* The game's own thread, which does nearly all the work, has its stack in DTCM, where nothing misses the cache: in the space
  * of main()'s stack, which only waits from the first thread on. A stack that is too large goes on in the main RAM below
- * DTCM, which nobody else uses (0x02FF0000 to 0x02FF4000). */
+ * DTCM. That is the end of the heap, which has to be made shorter. */
 #define GAME_THREAD 2 /* the third thread created, after the idle and the crash handler thread */
 #define MAIN_BYTES 1536
 #define BELOW_DTCM (8 * 1024)
@@ -54,6 +54,9 @@ void coro_create(Coro *c, int slot, void (*entry)(void *), void *arg) {
     }
     if (sStacks[slot] == NULL) {
         if (slot == GAME_THREAD) {
+            if (reduceHeapSize(BELOW_DTCM) != 0) {
+                plat_panic("no memory for the stack");
+            }
             sStacks[slot] = (uint32_t *) ((uintptr_t) __dtcm_start - BELOW_DTCM);
             sStackBytes[slot] = (__sp_usr - MAIN_BYTES - (char *) sStacks[slot]) & ~31;
         } else {
