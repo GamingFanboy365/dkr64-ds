@@ -1,4 +1,3 @@
-#include "fastmath.h"
 #ifdef DKR_PORT
 #include "fastmath.h"
 #endif
