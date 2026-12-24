@@ -64,7 +64,7 @@ static const struct {
 static volatile uint32_t sVblanks;
 static void (*volatile sVblankHook)(void);
 static int sAssets = -1;
-static uint32_t sAssetBytes;
+static uint32_t sAssetBase, sAssetBytes; /* place in the file sAssets */
 static uint8_t *sBlocks;
 static uint32_t sBlockCount, sBlockClock;
 static uint16_t sSlotOfBlock[MAX_FILE_BLOCKS];
@@ -238,7 +238,7 @@ int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
 
 static void file_read(uint32_t offset, void *dst, uint32_t size) {
     for (int attempt = 0; attempt < 3; attempt++) {
-        if (lseek(sAssets, offset, SEEK_SET) == (off_t) offset && read(sAssets, dst, size) == (ssize_t) size) {
+        if (lseek(sAssets, sAssetBase + offset, SEEK_SET) == (off_t) (sAssetBase + offset) && read(sAssets, dst, size) == (ssize_t) size) {
             return;
         }
         plat_log("asset read of %lu bytes at 0x%lX failed, errno %d\n", (unsigned long) size, (unsigned long) offset,
@@ -315,7 +315,33 @@ void plat_asset_read(uint32_t offset, void *dst, uint32_t size) {
     }
 }
 
-static void assets_init(void) {
+/* Opens the .nds file itself, in which assets.bin is the only file and so the first entry of the file table. NitroFS would
+ * do the same, but its cluster table for quick seeking has room for 255 fragments. In a file with more, on a much used
+ * card, it reads past the end of that table. */
+static bool assets_open_rom(const char *rom) {
+    uint32_t table, range[2];
+    if (rom == NULL || !fatInitDefault() || (sAssets = open(rom, O_RDONLY)) < 0) {
+        return false;
+    }
+    int words = fatInitLookupCache(sAssets, 2048);
+    if (words > 0) {
+        close(sAssets);
+        sAssets = open(rom, O_RDONLY);
+        fatInitLookupCache(sAssets, words * 4);
+    }
+    off_t size = lseek(sAssets, 0, SEEK_END);
+    if (lseek(sAssets, 0x48, SEEK_SET) == 0x48 && read(sAssets, &table, 4) == 4
+        && lseek(sAssets, table, SEEK_SET) == (off_t) table && read(sAssets, range, 8) == 8
+        && range[0] >= 0x4000 && range[0] < range[1] && (off_t) range[1] <= size) {
+        sAssetBase = range[0];
+        sAssetBytes = range[1] - range[0];
+        return true;
+    }
+    close(sAssets);
+    return false;
+}
+
+static void assets_open_nitro(void) {
     if (!nitroFSInit(NULL)) {
         plat_panic("Game data not found (error %d).\n\nThe loader must say where the\n.nds file is. Start it from the\nSD card with TWiLight Menu++,\n"
                    "nds-hb-menu or Unlaunch.", errno);
@@ -325,6 +351,12 @@ static void assets_init(void) {
         plat_panic("This .nds file has no assets.bin (error %d)", errno);
     }
     sAssetBytes = lseek(sAssets, 0, SEEK_END);
+}
+
+static void assets_init(const char *rom) {
+    if (!assets_open_rom(rom)) {
+        assets_open_nitro();
+    }
     if (sAssetBytes > MAX_FILE_BLOCKS * BLOCK_BYTES) {
         plat_panic("assets.bin is too large");
     }
@@ -442,7 +474,7 @@ void plat_init(void) {
     if (__system_argv->argvMagic == ARGV_MAGIC && __system_argv->argc >= 1) {
         rom = __system_argv->argv[0];
     }
-    assets_init();
+    assets_init(rom);
     if (rom != NULL && strncmp(rom, "sd:", 3) == 0) {
         sAssetSource = "sd:";
     } else if (rom != NULL && strchr(rom, ':') != NULL) {
