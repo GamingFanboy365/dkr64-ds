@@ -27,6 +27,7 @@ static uint16_t sPalette[256] __attribute__((aligned(32)));
 static int sNumColours;
 static enum { SHOWS_NOTHING, SHOWS_PLACEHOLDER, SHOWS_NAME_ENTRY, SHOWS_HUD } sShown;
 static int sDrawn;
+static int sNoBands, sShownNoBands;
 
 typedef struct {
     uint8_t r, g, b;
@@ -63,16 +64,17 @@ static void begin_picture(void) {
     int black = colour_index(0), white = colour_index(0x7FFF);
     for (int y = 0; y < BOTTOM_H; y++) {
         uint8_t *line = sPixels + y * BOTTOM_W;
-        int edge = y < BAND ? y : y >= BOTTOM_H - BAND ? y - (BOTTOM_H - BAND) : -1;
+        int edge = sNoBands ? -1 : y < BAND ? y : y >= BOTTOM_H - BAND ? y - (BOTTOM_H - BAND) : -1;
         if (edge >= 0) {
             for (int x = 0; x < BOTTOM_W; x += SQUARE) {
                 memset(line + x, ((x + edge / SQUARE * SQUARE) / SQUARE) & 1 ? black : white, SQUARE);
             }
         } else {
             unsigned c = 0;
+            int at = y < BAND ? 0 : y >= BOTTOM_H - BAND ? BOTTOM_H - 2 * BAND - 1 : y - BAND;
             for (int shift = 0; shift < 15; shift += 5) {
                 int a = deep >> shift & 31, b = light >> shift & 31;
-                c |= (unsigned) (a + (b - a) * (y - BAND) / (BOTTOM_H - 2 * BAND)) << shift;
+                c |= (unsigned) (a + (b - a) * at / (BOTTOM_H - 2 * BAND)) << shift;
             }
             memset(line, colour_index(c), BOTTOM_W);
         }
@@ -239,7 +241,7 @@ static unsigned mix555(unsigned a, unsigned b, int t, int of) {
     return c;
 }
 
-/* The background: a chequered flag along the edges, warm diagonal stripes, and a dark blue panel for each region. Few
+/* The background: a chequered flag along the edges and warm diagonal stripes in races, and a dark blue panel for each region. Few
  * colours, as the items need most of the palette. */
 static void forget_drawn(void);
 static void hud_background(void) {
@@ -255,7 +257,7 @@ static void hud_background(void) {
         unsigned base = mix555(warm_top, warm_low, y * STEPS / BOTTOM_H, STEPS - 1);
         int light = colour_index(base), dark = colour_index(mix555(base, 0, 1, 7));
         for (int x = 0; x < BOTTOM_W; x++) {
-            int edge = y < FLAG || y >= BOTTOM_H - FLAG;
+            int edge = !select && (y < FLAG || y >= BOTTOM_H - FLAG);
             sPixels[y * BOTTOM_W + x] = edge ? ((x ^ y) & 4 ? white : black)
                                         : (select ? (x + (y < BOTTOM_H / 2 ? BOTTOM_H - 1 - y : y)) & 32 : (x + y) & 16) ? light : dark;
         }
@@ -741,6 +743,10 @@ static void hud_update(void) {
 void fps_log(void);
 #endif
 
+void bottom_no_bands(void) {
+    sNoBands = 1;
+}
+
 void bottom_update(void) {
 #ifdef DKR_FPS_LOG
     fps_log();
@@ -750,19 +756,22 @@ void bottom_update(void) {
         if (!sMapUsed) sMap.sprite = NULL; /* there is none here */
         sMapUsed = 0;
         hud_update();
-        sDrawn = 0;
+        sDrawn = sNoBands = 0;
         return;
     }
     if (sShown == SHOWS_HUD && !sDrawn && ++sHudMissing < HUD_PATIENCE) {
+        sNoBands = 0;
         return;
     }
     sMap.sprite = NULL;
-    if (!sDrawn && sShown != SHOWS_PLACEHOLDER && gFonts != NULL && gFonts[ASSET_FONTS_FUNFONT].loadedFonts[0] != 0) {
+    if (!sDrawn && (sShown != SHOWS_PLACEHOLDER || sNoBands != sShownNoBands) && gFonts != NULL &&
+        gFonts[ASSET_FONTS_FUNFONT].loadedFonts[0] != 0) {
         begin_picture();
         shadowed(ASSET_FONTS_FUNFONT, "DIDDY KONG RACING", BOTTOM_W / 2, 80, (TextColour) { 255, 255, 255, 0, 255 });
         shadowed(ASSET_FONTS_SMALLFONT, "Placeholder", BOTTOM_W / 2, 112, (TextColour) { 255, 255, 255, 0, 255 });
         plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
         sShown = SHOWS_PLACEHOLDER;
+        sShownNoBands = sNoBands;
     }
-    sDrawn = 0;
+    sDrawn = sNoBands = 0;
 }

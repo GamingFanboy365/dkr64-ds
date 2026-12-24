@@ -697,16 +697,15 @@ u8 race_starting(void) {
 }
 
 #ifdef DKR_PORT
-/* A picture from hud_art.c. The corner is in DS pixels; scale works from the middle. The HUD slides in from the right
- * and leaves through the top, like hud_element_render() does it. */
-static void port_hud_art(const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale) {
+/* A picture from hud_art.c. The corner is in DS pixels; scale works from the middle. */
+void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour) {
     s32 w = width * scale;
     s32 h = height * scale;
     s32 step = 1024 / scale;
     s32 t = 0;
 
-    x += (width - w) / 2 + (s32) (gHudOffsetX + gHudBounceX);
-    y += (height - h) / 2 - (gMinimapXlu & 1 ? gMinimapOpacity : 0);
+    x += (width - w) / 2;
+    y += (height - h) / 2;
     if (y < 0) {
         t = -y * step >> 5;
         h += y;
@@ -715,12 +714,18 @@ static void port_hud_art(const u8 *image, s32 width, s32 height, s32 x, s32 y, f
     if (x < 0 || x >= 256 || h <= 0) {
         return;
     }
-    gSPDisplayList(gHudDL++, dTextureRectangleModes);
-    gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
-    gDPLoadTextureBlock(gHudDL++, OS_K0_TO_PHYSICAL(image), G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_CLAMP,
+    gSPDisplayList((*dList)++, dTextureRectangleModes);
+    gDPSetPrimColor((*dList)++, 0, 0, colour >> 24, colour >> 16 & 255, colour >> 8 & 255, colour & 255);
+    gDPLoadTextureBlock((*dList)++, OS_K0_TO_PHYSICAL(image), G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_CLAMP,
                         G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-    gSPTextureRectangle(gHudDL++, x << 2, y << 2, (x + w) << 2, (y + h) << 2, G_TX_RENDERTILE, 0, t, step, step);
-    gDPPipeSync(gHudDL++);
+    gSPTextureRectangle((*dList)++, x << 2, y << 2, (x + w) << 2, (y + h) << 2, G_TX_RENDERTILE, 0, t, step, step);
+    gDPPipeSync((*dList)++);
+}
+
+/* The HUD slides in from the right and leaves through the top, like hud_element_render() does it. */
+static void port_hud_art(const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale) {
+    port_art(&gHudDL, image, width, height, x + (s32) (gHudOffsetX + gHudBounceX),
+             y - (gMinimapXlu & 1 ? gMinimapOpacity : 0), scale, 0xFFFFFFFF);
 }
 
 static void port_hud_laps(s32 lap, s32 laps) {
@@ -4122,10 +4127,10 @@ static const struct PortHudPlace {
     { HUD_BANANA_COUNT_X, HUD_REGION_BANANAS, 35, 20 },
     { HUD_BANANA_COUNT_NUMBER_1, HUD_REGION_BANANAS, 47, 20 },
     { HUD_BANANA_COUNT_NUMBER_2, HUD_REGION_BANANAS, 58, 20 },
-    { HUD_BALLOON_COUNT_ICON, HUD_REGION_BANANAS, 24, 28 },
-    { HUD_BALLOON_COUNT_X, HUD_REGION_BANANAS, 35, 20 },
-    { HUD_BALLOON_COUNT_NUMBER_1, HUD_REGION_BANANAS, 47, 20 },
-    { HUD_BALLOON_COUNT_NUMBER_2, HUD_REGION_BANANAS, 58, 20 },
+    { HUD_BALLOON_COUNT_ICON, HUD_REGION_BANANAS, 22, 28 },
+    { HUD_BALLOON_COUNT_X, HUD_REGION_BANANAS, 39, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_1, HUD_REGION_BANANAS, 51, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_2, HUD_REGION_BANANAS, 62, 20 },
     { HUD_RACE_TIME_LABEL, HUD_REGION_TIME, 180, 13 },
     { HUD_WEAPON_DISPLAY, HUD_REGION_ITEM, 105, 25 },
     { HUD_WEAPON_QUANTITY, HUD_REGION_ITEM, 122, 38 },

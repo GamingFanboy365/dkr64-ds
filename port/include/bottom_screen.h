@@ -45,6 +45,9 @@ void bottom_hud_marker(HudItem *item, float x, float y);
 /* When memory that held textures gets new contents. */
 void bottom_texture_invalidate(const void *start, uint32_t size);
 
+/* Every frame in which the placeholder is to have no chequered bands, as they do not go with the course selection. */
+void bottom_no_bands(void);
+
 /* Once per frame, after the menus. Shows the placeholder picture when nothing else was drawn. */
 void bottom_update(void);
 

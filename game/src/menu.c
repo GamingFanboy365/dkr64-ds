@@ -1,5 +1,6 @@
 #ifdef DKR_PORT
 #include "bottom_screen.h"
+#include "hud_art.h"
 #define TRACK_RECORD_X 38 // letters are not scaled down with the screen, so they need more room
 #else
 #define TRACK_RECORD_X 56
@@ -1034,6 +1035,21 @@ u16 unused_800E03BC[8] = {
     0x004C, 0x0070, 0x00F4, 0x0070, 0x004C, 0x00D0, 0x00F4, 0x00D0,
 };
 
+#ifdef DKR_PORT // letters are not scaled down with the screen, so they need larger boxes
+ButtonElement gFileSelectButtons[3] = {
+    { 10, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) },  // File A
+    { 112, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File B
+    { 214, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File C
+};
+
+s16 gFileSelectElementPos[10] = {
+    48, 68, // game name
+    25, 31, // Balloon icon
+    48, 30, // New Text
+    67, 31, // Balloon count
+    49, 31  // Balloon count x
+};
+#else
 ButtonElement gFileSelectButtons[3] = {
     { 24, 81, 88, 64, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) },  // File A
     { 116, 81, 88, 64, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File B
@@ -1047,6 +1063,7 @@ s16 gFileSelectElementPos[10] = {
     63, 25, // Balloon count
     45, 25  // Balloon count x
 };
+#endif
 
 // Either 0 (2 racers), 1 (4 racers), or 2 (6 racers)
 s32 gMultiplayerSelectedNumberOfRacers = 0;
@@ -8730,6 +8747,11 @@ s32 func_8008F618(Gfx **dList, Mtx **mtx) {
  * This includes the world name, the frame around the viewport,
  * and the image that goes over the viewport when the level is not loaded.
  */
+#ifdef DKR_PORT
+#define TRACKMENU_NAME_GAP 98 // letters are not scaled down with the screen and would touch the frame
+#else
+#define TRACKMENU_NAME_GAP 88
+#endif
 void trackmenu_render_2D(s32 x, s32 y, char *hubName, char *trackName, s32 rectOpacity, s32 imageId, s32 copyViewPort,
                          DrawTexture *arg7, s32 arg8) {
     s32 xTemp;
@@ -8768,9 +8790,9 @@ void trackmenu_render_2D(s32 x, s32 y, char *hubName, char *trackName, s32 rectO
             set_kerning(TRUE);
         }
         set_text_colour(0, 0, 0, 255, opacity / 2);
-        draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF + 1, (yTemp - sp6C) - 85, hubName, ALIGN_MIDDLE_CENTER);
+        draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF + 1, (yTemp - sp6C) - (TRACKMENU_NAME_GAP - 3), hubName, ALIGN_MIDDLE_CENTER);
         set_text_colour(255, 255, 255, 0, opacity);
-        draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, (yTemp - sp6C) - 88, hubName, ALIGN_MIDDLE_CENTER);
+        draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, (yTemp - sp6C) - TRACKMENU_NAME_GAP, hubName, ALIGN_MIDDLE_CENTER);
         gTrackMenuHubName = hubName;
         set_kerning(FALSE);
     }
@@ -8779,7 +8801,7 @@ void trackmenu_render_2D(s32 x, s32 y, char *hubName, char *trackName, s32 rectO
     draw_text(&sMenuCurrDisplayList, xTemp + 1, sp6C + yTemp + 91, trackName, ALIGN_MIDDLE_CENTER);
 #endif
     set_text_colour(255, 255, 255, 0, opacity);
-    draw_text(&sMenuCurrDisplayList, xTemp, sp6C + yTemp + 88, trackName, ALIGN_MIDDLE_CENTER);
+    draw_text(&sMenuCurrDisplayList, xTemp, sp6C + yTemp + TRACKMENU_NAME_GAP, trackName, ALIGN_MIDDLE_CENTER);
     if (rectOpacity > 0) {
         if (((yTemp - (gTrackSelectViewportY >> 2)) < gTrackSelectViewportY) &&
             (((gTrackSelectViewportY >> 2) + yTemp) > 0)) {
@@ -8850,6 +8872,9 @@ void trackmenu_render_names(UNUSED s32 updateRate) {
     UNUSED s32 pad2;
     s32 k;
 
+#ifdef DKR_PORT
+    bottom_no_bands();
+#endif
     settings = get_settings();
     trackMenuIds = (s8 *) get_misc_asset(ASSET_MISC_TRACKS_MENU_IDS);
     if (gMenuDelay <= -23 || gMenuDelay >= 23) {
@@ -9123,6 +9148,8 @@ void trackmenu_timetrial_sound(UNUSED s32 updateRate) {
 }
 
 #ifdef DKR_PORT
+void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour); // game_ui.c
+
 /* What is chosen before a race goes to the touch screen: the best times, and the vehicles. */
 static void port_select_text(s32 region, char *text, s32 font, s32 centred, s32 x, s32 y, u32 colour, s32 tint) {
     HudItem item;
@@ -9212,8 +9239,8 @@ static void port_select_time(s32 y, s32 minutes, s32 seconds, s32 hundredths, u3
             return;
         }
         item.frame = i % 3 == 2 ? 0 : digits[i];
-        item.x = 113 + offsets[i];
-        item.y = i % 3 == 2 ? y + 2 : y;
+        item.x = 108 + offsets[i];
+        item.y = i % 3 == 2 ? y - 1 : y - 3;
         item.scale = 256;
         item.colour = colour;
         bottom_hud(HUD_REGION_RECORDS, &item);
@@ -9283,6 +9310,9 @@ static void port_select_emblems(s32 won, s32 coins) {
     HudItem item;
     s32 i;
 
+    if (gNumberOfActivePlayers == 2 && gMenuStage == TRACKMENU_OPT_3) { // "OK?" is there now
+        return;
+    }
     for (i = 0; i < 2; i++) {
         if (i == 0 ? won : coins) {
             bzero(&item, sizeof(item));
@@ -9309,8 +9339,52 @@ static s32 port_select_title_y(s32 makeRoom) {
     return y;
 }
 
+/* How many racers there are with two players: larger than on the N64, in the large font and on two lines. */
+static void port_select_racers(s32 blink) {
+    char *text = gMenuText[ASSET_MENU_TEXT_NUMBEROFRACERS];
+    char lines[2][32];
+    s32 i, width, split, length, middle;
+    u32 colour;
+
+    for (length = 0; text[length] != '\0' && length < 31; length++) {}
+    split = length;
+    for (i = 0; i < length; i++) { // the first space after the middle, or else the last one
+        middle = split != length && split >= length / 2;
+        if (text[i] == ' ' && !middle) {
+            split = i;
+        }
+    }
+    bzero(lines, sizeof(lines));
+    bcopy(text, lines[0], split);
+    if (split < length) {
+        bcopy(&text[split + 1], lines[1], length - split - 1);
+    }
+    width = MAX(get_text_width(lines[0], 0, ASSET_FONTS_BIGFONT), get_text_width(lines[1], 0, ASSET_FONTS_BIGFONT));
+    width = MIN(width * 5 / 4 + 24, 312); // letters are not scaled down with the screen
+    func_80080580(&sMenuCurrDisplayList, -(width >> 1), 12, width, 122, 4, 4, COLOUR_RGBA32(176, 224, 192, 255),
+                  gMenuAssets[67]);
+    menu_geometry_end();
+    set_text_font(ASSET_FONTS_BIGFONT);
+    set_text_background_colour(0, 0, 0, 0);
+    set_text_colour(255, 255, 255, 0, 255);
+    for (i = 0; i < 2; i++) {
+        draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, 131 + i * 35, lines[i], ALIGN_MIDDLE_CENTER);
+    }
+    for (i = 0; i < 3; i++) { // the chosen one is red, and blinks until it is confirmed
+        colour = 0xFFFFFFFF;
+        if (i == gMultiplayerSelectedNumberOfRacers) {
+            colour = gMenuStage <= TRACKMENU_OPT_2 ? COLOUR_RGBA32(255, 255 - blink, 255 - blink, 255)
+                                                   : COLOUR_RGBA32(255, 64, 64, 255);
+        }
+        port_art(&sMenuCurrDisplayList, gHudArtLapDigit[1 + 2 * i], 16, 24, 152 + (i - 1) * 50, 193, 1.25f, colour); // 1:1
+    }
+    rendermode_reset(&sMenuCurrDisplayList);
+    set_text_colour(255, 255, 255, 0, 255);
+}
+
 static void port_select_ok(void) {
-    port_select_text(HUD_REGION_CHOICE, "OK?", ASSET_FONTS_BIGFONT, TRUE, 200, 158, 0xFFFFFFFF, 0);
+    port_select_text(HUD_REGION_CHOICE, "OK?", ASSET_FONTS_BIGFONT, TRUE,
+                     gNumberOfActivePlayers == 2 ? 128 : 200, gNumberOfActivePlayers == 2 ? 91 : 158, 0xFFFFFFFF, 0);
 }
 #endif
 
@@ -9592,6 +9666,9 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
                 }
 #endif
                 if (sp74) {
+#ifdef DKR_PORT
+                    port_select_racers(sp84);
+#else
                     temp2 = get_text_width(gMenuText[ASSET_MENU_TEXT_NUMBEROFRACERS], 0, 0); // "NUMBER OF RACERS"
                     if ((gTwoPlayerRacerCountMenu.width - 12) < temp2) {
                         temp2 = temp2 + 12;
@@ -9639,6 +9716,7 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
                     }
                     sprite_opaque(TRUE);
                     cam_set_sprite_anim_mode(SPRITE_ANIM_NORMALIZED);
+#endif
                 }
             }
         }
@@ -9689,13 +9767,10 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
             if ((gMenuStage == TRACKMENU_OPT_2 && !sp74) || (gMenuStage == TRACKMENU_OPT_3 && sp74) ||
                 gMenuStage == TRACKMENU_OPT_4) {
 #ifdef DKR_PORT
-                if (gTrackSelectCursorX < 4 && gNumberOfActivePlayers == 1) {
+                if (gTrackSelectCursorX < 4 && gNumberOfActivePlayers <= 2) {
                     port_select_ok();
                     sMenuGuiOpacity = 255;
                     return;
-                }
-                if (sp74) { // between the track's name and the number of racers, which it would cover
-                    regionOffset -= 64;
                 }
 #endif
                 set_text_font(ASSET_FONTS_BIGFONT);
