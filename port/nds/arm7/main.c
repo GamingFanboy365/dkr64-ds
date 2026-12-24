@@ -35,6 +35,10 @@ int main(void) {
     installSystemFIFO(); /* also serves the SD card to the ARM9 */
     setPowerButtonCB(power_button);
 
+    /* The date, which the file system on the ARM9 needs as soon as it creates a file. Without this it is whatever the
+     * loader left in RAM, and libnds crashes if that is not a valid date. */
+    initClockIRQSystemTask();
+
     audio7_init();
 
     irqSet(IRQ_VBLANK, vblank_irq);
