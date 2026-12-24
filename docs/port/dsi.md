@@ -53,8 +53,18 @@ too coarse in play, ramp the stick value in `plat_pad`.
 - Timer 3 of both CPUs is libnds's clock, timer 2 its task system.
 - libnds handles messages from the ARM7 in a cooperative thread, which only runs when the main thread yields.
   `plat_wait_vblank` and `plat_pad` do. A loop that waits for the ARM7 must call `cothread_yield()`.
-
 - Do not create files, or call `time()`, before the ARM7 has set the date (`initClockIRQSystemTask`): libnds crashes otherwise.
+
+### Speed
+
+- `port/nds/itcm.txt` lists the game and maths functions that are moved to ITCM; `ITCM_LIBGCC` in `port/nds/Makefile` does the
+  same for gcc's float routines. The link fails when the 32 KB are full. The game's code is Thumb (`GAME_MODE`), as cache misses
+  cost more than the additional instructions.
+- The game may be one vertical blank ahead of the screen (`PLAT_VBLANK_LEAD`, `thread_block()` in `port/common/os.c`), so a frame
+  that takes a little longer than two does not cost a third one. `gx_nds.c` shows each picture for two at least.
+- `make -f port/nds/Makefile "ARM9_OPT=-O2 -DDKR_FPS_LOG"` logs the pictures drawn in each second.
+- After a change that is only about speed, `tests/port/regress.py` must find the upper screen unchanged in the Linux build.
+  Before `DEBUG_SCRIPT='4000:bot:1'` had the game's AI drive, measurements were too good: the kart stood at a wall.
 
 ## Assets
 
@@ -87,3 +97,15 @@ default access flags, which include the SD card. The clock is set to 134 MHz at 
 
 None of this has been tried on a console yet. The table comes from BlocksDS's documentation and from the source of libnds
 and TWiLight Menu++.
+
+## Trying it on a console
+
+Not done by anyone yet. It needs a DSi or 3DS family console with a current TWiLight Menu++ and the game on the SD card, not on a
+flashcard. A DS or DS Lite shows a message instead, if its flashcard starts the file at all.
+
+1. Start `dkr64ds.nds` from the SD card, in DSi mode. "Loading..." may stay for about ten seconds.
+2. Play a whole race. Look for flickering textures, missing polygons, crackling sound and slow parts.
+3. Close the lid for ten seconds in a race, then go on.
+4. Restart and see whether the progress is still there (`dkr64ds.sav`).
+
+A report needs a photo of both screens, the console, the loader and its version.

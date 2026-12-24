@@ -9,19 +9,21 @@ It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or i
 
 ## Status
 
-**Early, but it runs in a DSi emulator:** the intro, the menus, the start of the adventure and a race. Races run at about
-15 to 21 frames per second there; the goal is the N64's 30. Nothing has run on a real DSi yet.
+**Early, but it runs in a DSi emulator:** the intro, the menus, the adventure's hub, complete races and saving. Races
+run at 23 to 26 frames per second there, depending on the race, and about 20 at the start with all racers in view; the goal
+is the N64's 30. **Nothing
+has run on a real DSi yet**, and the emulator's timing has not been compared with one.
 
 | Part | State |
 |---|---|
 | Game code | Compiles for Linux (32-bit) and for the ARM9 |
-| Threads, messages, controllers, saves | Written; the game runs on them in the Linux build. Saving is untested |
+| Threads, messages, controllers, saves | Work in the emulator, saving included. One player only |
 | Asset conversion from your ROM | Done |
 | C versions of the handwritten assembly | Done; tested against the original code |
-| Graphics on the DS 3D hardware | Working in the emulator; being made faster |
+| Graphics on the DS 3D hardware | Working in the emulator |
 | Audio on the DS sound channels | Working in the emulator; no reverb |
 | DSi startup code | Works in the emulator |
-| Bottom screen | Shows the race HUD (bananas, item, time, standings, course map) and the name entry, otherwise a placeholder. There will be no touch controls |
+| Bottom screen | Shows the race HUD (bananas, item, time, standings, course map), the best times and vehicles before a race, and the name entry, otherwise a placeholder. There will be no touch controls |
 
 ## You need your own ROM
 

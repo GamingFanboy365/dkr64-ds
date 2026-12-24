@@ -9122,6 +9122,198 @@ void trackmenu_timetrial_sound(UNUSED s32 updateRate) {
     }
 }
 
+#ifdef DKR_PORT
+/* What is chosen before a race goes to the touch screen: the best times, and the vehicles. */
+static void port_select_text(s32 region, char *text, s32 font, s32 centred, s32 x, s32 y, u32 colour, s32 tint) {
+    HudItem item;
+
+    bzero(&item, sizeof(item));
+    item.text = text;
+    item.font = 1 + font;
+    item.tint = tint;
+    item.centred = centred;
+    item.x = x;
+    item.y = y;
+    item.colour = colour;
+    bottom_hud(region, &item);
+}
+
+static void port_select_plate(s32 x, s32 y, s32 width, s32 height, u32 colour) {
+    HudItem item;
+
+    bzero(&item, sizeof(item));
+    item.plate = height;
+    item.plate_width = width;
+    item.x = x;
+    item.y = y;
+    item.colour = colour;
+    bottom_hud(HUD_REGION_CHOICE, &item);
+}
+
+/* A picture of one or more parts, around the column x. */
+static void port_select_picture(DrawTexture *picture, s32 x, s32 y, s32 scale, s32 opacity) {
+    HudItem item;
+
+    for (; picture->texture != NULL; picture++) {
+        bzero(&item, sizeof(item));
+        item.texture = picture->texture;
+        item.x = x - picture->texture->width * scale / 512;
+        item.y = y + picture->yOffset * scale / 256;
+        item.scale = scale;
+        item.colour = COLOUR_RGBA32(255, 255, 255, opacity);
+        bottom_hud(HUD_REGION_CHOICE, &item);
+    }
+}
+
+static void port_select_title(DrawTexture *title, s32 x, s32 blink) {
+    s32 green;
+
+    if (blink && title->texture != NULL) {
+        green = (gOptionBlinkTimer & 31) * 8;
+        green = (gOptionBlinkTimer & 32 ? 255 - green : green) & 0xC0;
+        port_select_plate(x - title->texture->width / 2 - 2, 78, title->texture->width + 4, title->texture->height + 4,
+                          COLOUR_RGBA32(255, green, 0, 255));
+    }
+    port_select_picture(title, x, 80, 256, 255);
+}
+
+static void port_select_framed(DrawTexture *picture, s32 x, s32 size) {
+    s32 y = 142 - size / 2;
+
+    port_select_plate(x - size / 2 - 3, y - 3, size + 6, size + 6, COLOUR_RGBA32(255, 216, 56, 255));
+    port_select_plate(x - size / 2, y, size, size, COLOUR_RGBA32(24, 16, 80, 255));
+    port_select_picture(picture, x, y, size * 4, 255);
+}
+
+/* The text is only drawn at the end of the frame. */
+static char *port_select_string(s32 which, char *text) {
+    static char strings[2][12];
+
+    bcopy(text, strings[which], sizeof(strings[which]));
+    return strings[which];
+}
+
+static void port_select_time(s32 y, s32 minutes, s32 seconds, s32 hundredths, u32 colour) {
+    static const s16 offsets[] = { 0, 12, 23, 33, 45, 56, 66, 78 };
+    s32 digits[8];
+    s32 i;
+    HudItem item;
+
+    digits[0] = minutes / 10;
+    digits[1] = minutes % 10;
+    digits[3] = seconds / 10;
+    digits[4] = seconds % 10;
+    digits[6] = hundredths / 10;
+    digits[7] = hundredths % 10;
+    for (i = 0; i < 8; i++) {
+        bzero(&item, sizeof(item));
+        item.sprite = gMenuAssets[gMenuImages[i % 3 == 2 ? 1 : 0].trans.spriteID];
+        if (item.sprite == NULL) {
+            return;
+        }
+        item.frame = i % 3 == 2 ? 0 : digits[i];
+        item.x = 113 + offsets[i];
+        item.y = i % 3 == 2 ? y + 2 : y;
+        item.scale = 256;
+        item.colour = colour;
+        bottom_hud(HUD_REGION_RECORDS, &item);
+    }
+}
+
+static void port_select_records(s32 mapID) {
+    Settings *settings = get_settings();
+    s32 vehicle = gPlayerSelectVehicle[PLAYER_ONE];
+    s32 row, y, frames, minutes, seconds, hundredths;
+    char text[12];
+
+    for (row = 0, y = 27; row < 2; row++, y += 20) {
+        port_select_text(HUD_REGION_RECORDS, gMenuText[row == 0 ? ASSET_MENU_TEXT_BESTTIME : ASSET_MENU_TEXT_BESTLAP],
+                         ASSET_FONTS_FUNFONT, FALSE, 25, y, COLOUR_RGBA32(255, 64, 64, 255), 96);
+        frames = row == 0 ? settings->courseTimesPtr[vehicle][mapID] : settings->flapTimesPtr[vehicle][mapID];
+        get_timestamp_from_frames(frames, &minutes, &seconds, &hundredths);
+        port_select_time(y, minutes, seconds, hundredths,
+                         row == 0 ? COLOUR_RGBA32(128, 255, 255, 255) : COLOUR_RGBA32(255, 192, 255, 255));
+        bzero(text, sizeof(text));
+        filename_decompress(row == 0 ? settings->courseInitialsPtr[vehicle][mapID] : settings->flapInitialsPtr[vehicle][mapID],
+                            text, MAX_INITIALS_LENGTH);
+        port_select_text(HUD_REGION_RECORDS, port_select_string(row, text), ASSET_FONTS_FUNFONT, TRUE, 216, y,
+                         COLOUR_RGBA32(255, 128, 255, 255), 96);
+    }
+}
+
+/* Opacity of the vehicles that are not chosen: `others`. */
+static void port_select_vehicles(s32 players, s32 available, s32 others) {
+    s32 player, vehicle, x, signs, y;
+
+    for (player = 0; player < players; player++) {
+        x = 20 + 216 * (2 * player + 1) / (2 * players);
+        signs = players == 1 ? 54 : players == 2 ? (player == 0 ? 41 : 215) : x;
+        if (players == 1) {
+            port_select_title(gRaceSelectionVehicleTitleTexture, x, TRUE);
+        } else {
+            port_select_title(gTrackSelectPlayerImage[player], x, gPlayerSelectConfirm[player] == 0);
+        }
+        for (vehicle = 0, y = 105; vehicle < 3; vehicle++) {
+            if ((1 << vehicle) & available) {
+                port_select_picture(gRaceSelectionImages[vehicle * 3 + (vehicle == gPlayerSelectVehicle[player] ? 1 : 2)], signs,
+                                    y, 256, vehicle == gPlayerSelectVehicle[player] ? 255 : others);
+                y += 27;
+            }
+        }
+        if (players <= 2) {
+            port_select_framed(gRaceSelectionImages[gPlayerSelectVehicle[player] * 3],
+                               players == 1 ? x : player == 0 ? 94 : 162, players == 1 ? 64 : 48);
+        }
+    }
+}
+
+static void port_select_time_trial(void) {
+    s32 k;
+
+    port_select_title(gRaceSelectionTTTitleTexture, 128, TRUE);
+    for (k = 0; k < 2; k++) {
+        port_select_picture(gTrackSelectTTImage[k * 3 + (k == gTracksMenuTimeTrialHighlightIndex ? 1 : 2)], 54, 119 + k * 27,
+                            256, 255);
+    }
+    port_select_framed(gTrackSelectTTImage[gTracksMenuTimeTrialHighlightIndex * 3], 128, 64);
+}
+
+/* For winning the race, and for the silver coins. On the N64 they stand beside the best times. */
+static void port_select_emblems(s32 won, s32 coins) {
+    HudItem item;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (i == 0 ? won : coins) {
+            bzero(&item, sizeof(item));
+            item.sprite = gMenuAssets[gMenuImages[gIsInAdventureTwo ? 12 : 11].trans.spriteID];
+            if (item.sprite == NULL) {
+                return;
+            }
+            item.x = gNumberOfActivePlayers == 1 ? (i == 0 ? 186 : 216) : (i == 0 ? 116 : 141);
+            item.y = gNumberOfActivePlayers == 1 ? 96 : 91;
+            item.scale = 256;
+            item.colour = 0xFFFFFFFF;
+            bottom_hud(HUD_REGION_CHOICE, &item);
+        }
+    }
+}
+
+/* The track's name is in the middle of the upper screen, but makes room for what comes up there. */
+#define PORT_TITLE_MIDDLE 122
+static s32 port_select_title_y(s32 makeRoom) {
+    static s32 y = PORT_TITLE_MIDDLE;
+    s32 step = (makeRoom ? 43 : PORT_TITLE_MIDDLE) - y;
+
+    y += step > 6 ? 6 : step < -6 ? -6 : step;
+    return y;
+}
+
+static void port_select_ok(void) {
+    port_select_text(HUD_REGION_CHOICE, "OK?", ASSET_FONTS_BIGFONT, TRUE, 200, 158, 0xFFFFFFFF, 0);
+}
+#endif
+
 /**
  * Render the player options before going into a race.
  * This includes which adventure mode, which vehicles,
@@ -9194,7 +9386,14 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
         set_text_font(ASSET_FONTS_BIGFONT);
         set_text_colour(192, 192, 255, 0, sMenuGuiOpacity);
         set_text_background_colour(0, 0, 0, 0);
+#ifdef DKR_PORT
+        draw_text(&sMenuCurrDisplayList, POS_CENTRED,
+                  port_select_title_y(sp74 || gMenuStage == TRACKMENU_MIRROR ||
+                                      (gMenuStage == TRACKMENU_OPT_2 && gTrackSelectCursorX == 4 && is_adventure_two_unlocked())),
+                  (char *) i, ALIGN_MIDDLE_CENTER);
+#else
         draw_text(&sMenuCurrDisplayList, POS_CENTRED, 43, (char *) i, ALIGN_MIDDLE_CENTER); // Draw track name?
+#endif
         sp84 = gOptionBlinkTimer * 8;
         if (sp84 > 255) {
             sp84 = 511 - sp84;
@@ -9242,6 +9441,16 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
             }
         }
         if (gTrackSelectCursorX < 4) {
+#ifdef DKR_PORT
+            port_select_records(gTrackIdForPreview);
+            if (gMenuStage != TRACKMENU_MIRROR) {
+                if (gNumberOfActivePlayers == 1 && gMenuStage > TRACKMENU_OPT_1) {
+                    port_select_time_trial();
+                } else {
+                    port_select_vehicles(gNumberOfActivePlayers, availableVehicleFlags,
+                                         settings->courseFlagsPtr[gTrackIdForPreview] & 2 ? 255 : 128);
+                }
+#else
             set_text_font(ASSET_FONTS_FUNFONT);
             set_text_colour(255, 64, 64, 96, sMenuGuiOpacity);
 #if REGION == REGION_JP
@@ -9381,6 +9590,7 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
                         menu_element_render(7);
                     }
                 }
+#endif
                 if (sp74) {
                     temp2 = get_text_width(gMenuText[ASSET_MENU_TEXT_NUMBEROFRACERS], 0, 0); // "NUMBER OF RACERS"
                     if ((gTwoPlayerRacerCountMenu.width - 12) < temp2) {
@@ -9432,6 +9642,12 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
                 }
             }
         }
+#ifdef DKR_PORT
+        if (gTrackSelectCursorX < 4) {
+            port_select_emblems((settings->courseFlagsPtr[gTrackIdForPreview] & 2) || is_adventure_two_unlocked(),
+                                (settings->courseFlagsPtr[gTrackIdForPreview] & 4) || is_adventure_two_unlocked());
+        }
+#else
         if (gTrackSelectCursorX < 4) {
             sprite_opaque(FALSE);
             k = 11;
@@ -9457,8 +9673,14 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
             }
             sprite_opaque(TRUE);
         }
+#endif
         if (gNumberOfActivePlayers == 1 && gMenuStage > TRACKMENU_MIRROR &&
             trackmenu_staff_beaten(gTrackIdForPreview) >= 0) {
+#ifdef DKR_PORT
+            if (gTrackSelectCursorX < 4) {
+                port_select_picture(gRaceSelectionTTTexture, 200, 122, 256, 255);
+            } else
+#endif
             texrect_draw(&sMenuCurrDisplayList, gRaceSelectionTTTexture, 204, regionOffset + 122, 255, 255, 255,
                          sMenuGuiOpacity);
             rendermode_reset(&sMenuCurrDisplayList);
@@ -9466,6 +9688,16 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
         if (gTrackSelectCursorX != 5) {
             if ((gMenuStage == TRACKMENU_OPT_2 && !sp74) || (gMenuStage == TRACKMENU_OPT_3 && sp74) ||
                 gMenuStage == TRACKMENU_OPT_4) {
+#ifdef DKR_PORT
+                if (gTrackSelectCursorX < 4 && gNumberOfActivePlayers == 1) {
+                    port_select_ok();
+                    sMenuGuiOpacity = 255;
+                    return;
+                }
+                if (sp74) { // between the track's name and the number of racers, which it would cover
+                    regionOffset -= 64;
+                }
+#endif
                 set_text_font(ASSET_FONTS_BIGFONT);
                 set_text_colour(255, 255, 255, 0, sMenuGuiOpacity);
                 if (gTrackSelectCursorX >= 4) {
@@ -9863,6 +10095,11 @@ void menu_adventure_track_init(void) {
  * Render the setup gui when in a track preview in adventure mode.
  * This includes the vehicle selection and if time trial is enabled, the best times.
  */
+#ifdef DKR_PORT
+#define ADVENTURETRACK_NAME_Y PORT_TITLE_MIDDLE
+#else
+#define ADVENTURETRACK_NAME_Y 43
+#endif
 void adventuretrack_render(UNUSED s32 updateRate, s32 arg1, s32 arg2) {
     s32 alpha;
     s32 y;
@@ -9893,11 +10130,23 @@ void adventuretrack_render(UNUSED s32 updateRate, s32 arg1, s32 arg2) {
             set_text_font(FONT_LARGE);
             set_text_background_colour(0, 0, 0, 0);
             set_text_colour(0, 0, 0, 255, 128);
-            draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF + 1, 46, levelName, ALIGN_MIDDLE_CENTER);
+            draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF + 1, ADVENTURETRACK_NAME_Y + 3, levelName, ALIGN_MIDDLE_CENTER);
             set_text_colour(255, 255, 255, 0, 255);
-            draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, 43, levelName, ALIGN_MIDDLE_CENTER);
+            draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, ADVENTURETRACK_NAME_Y, levelName, ALIGN_MIDDLE_CENTER);
             if (!(leveltable_type(mapID) & RACETYPE_CHALLENGE)) {
                 if (arg2 == 0) {
+#ifdef DKR_PORT
+                    if (is_time_trial_enabled()) {
+                        port_select_records(mapID);
+                        if (trackmenu_staff_beaten(mapID) >= 0) {
+                            port_select_picture(gRaceSelectionTTTexture, 200, 122, 256, 255);
+                        }
+                    }
+                    port_select_vehicles(1, mask, arg1 < 2 ? 128 : 255);
+                    if (gMenuStage != ADVENTURESETUP_VEHICLE) {
+                        port_select_ok();
+                    }
+#else
                     if (is_time_trial_enabled()) {
                         if (trackmenu_staff_beaten(mapID) >= 0) {
                             texrect_draw(&sMenuCurrDisplayList, gRaceSelectionTTTexture, SCREEN_HEIGHT - 36,
@@ -10000,6 +10249,7 @@ void adventuretrack_render(UNUSED s32 updateRate, s32 arg1, s32 arg2) {
                         draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, yOffset + 172, "OK?", ALIGN_MIDDLE_CENTER);
 #endif
                     }
+#endif
                 } else {
                     set_text_font(FONT_LARGE);
                     set_text_background_colour(0, 0, 0, 0);

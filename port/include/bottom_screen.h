@@ -11,14 +11,21 @@
 void bottom_name_entry(const char *title, const char *name, const char *letters, float position, int selected);
 /* The race HUD. The game's HUD code hands over what it would have drawn; whatever changed is drawn at the next
  * bottom_update(). Each part of the screen is one region. */
-enum { HUD_REGION_BANANAS, HUD_REGION_TIME, HUD_REGION_ITEM, HUD_REGION_STANDINGS, HUD_REGION_MAP, HUD_REGIONS };
+enum { HUD_REGION_BANANAS, HUD_REGION_TIME, HUD_REGION_ITEM, HUD_REGION_STANDINGS, HUD_REGION_MAP,
+       HUD_REGION_RECORDS, HUD_REGION_CHOICE, /* before a race: best times, vehicles; with a background of their own */
+       HUD_REGIONS };
 struct TextureHeader;
 struct Sprite;
 typedef struct {
     const struct TextureHeader *texture; /* either this, with its upper left corner at x, y, */
     const struct Sprite *sprite;         /* or this, with its anchor there, */
-    const char *text;                    /* or this in the small font, left end and middle of the line there */
+    const char *text;                    /* or this, left end and middle of the line there */
+    int32_t font;                        /* 0: the small one, all in `colour`; or 1 + the number of a font */
+    int32_t tint;                        /* how much of `colour` the letters of the other fonts take on, 0-255 */
+    int32_t centred;                     /* x is the middle of the text */
+    uint32_t hash;                       /* of the text, set by bottom_hud() */
     int32_t plate;                       /* or a plain bar this high, from there to the region's right edge */
+    int32_t plate_width;                 /* unless this is not 0 */
     int32_t frame;
     int32_t x, y;
     int32_t scale;   /* 256 = one texel per pixel */

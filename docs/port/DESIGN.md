@@ -25,6 +25,9 @@ for game code on ARM, and unsigned plain `char` on both.
   redrawn. The top screen keeps the place and the laps, with pictures from `tools/port/make_hud_art.py`, and everything
   that flies through the picture. With more players the HUD is the N64's.
   In the standings each racer has a row that slides when places change. The game's speedometer is left out.
+* Before a race the bottom screen holds the best times, the vehicles, T.T. and the balloons, on a background of its own
+  (`port_select_*()` in `game/src/menu.c`). The track's name is in the middle of the top screen and moves up for the menus that
+  remain there.
 * Assets are converted at build time from the user's own ROM: every multi-byte field becomes little-endian, so game code
   reads its structs directly. The bank table keeps its layout. Compressed entries stay rzip (size, `09`, raw deflate).
   Texture *pixels* stay in N64 byte order; only the 0x20-byte headers are swapped. `game` never sees big-endian data.

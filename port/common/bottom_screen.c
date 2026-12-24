@@ -211,6 +211,8 @@ static const Rect kRegions[HUD_REGIONS] = {
     [HUD_REGION_TIME] = { 139, 11, 106, 34 },
     [HUD_REGION_STANDINGS] = { 11, 56, 104, 128 },
     [HUD_REGION_MAP] = { 126, 56, 119, 128 },
+    [HUD_REGION_RECORDS] = { 20, 16, 216, 42 },
+    [HUD_REGION_CHOICE] = { 20, 77, 216, 101 },
 };
 typedef struct {
     int count;
@@ -242,7 +244,9 @@ static unsigned mix555(unsigned a, unsigned b, int t, int of) {
 static void forget_drawn(void);
 static void hud_background(void) {
     enum { FLAG = 4, STEPS = 6, FRAME = 3 };
-    static const uint16_t warm_top = 0x0E7F, warm_low = 0x10B7, panel_top = 0x3065, panel_low = 0x1C42;
+    int select = sPanels >> HUD_REGION_RECORDS & 3; /* choosing a vehicle: blue with chevrons, not the race's stripes */
+    unsigned warm_top = select ? 0x6E08 : 0x0E7F, warm_low = select ? 0x4CA5 : 0x10B7;
+    static const uint16_t panel_top = 0x3065, panel_low = 0x1C42;
     forget_drawn(); /* they use the old palette */
     memset(sColourIndex, 0, sizeof(sColourIndex));
     sNumColours = 0;
@@ -252,7 +256,8 @@ static void hud_background(void) {
         int light = colour_index(base), dark = colour_index(mix555(base, 0, 1, 7));
         for (int x = 0; x < BOTTOM_W; x++) {
             int edge = y < FLAG || y >= BOTTOM_H - FLAG;
-            sPixels[y * BOTTOM_W + x] = edge ? ((x ^ y) & 4 ? white : black) : (x + y) & 16 ? light : dark;
+            sPixels[y * BOTTOM_W + x] = edge ? ((x ^ y) & 4 ? white : black)
+                                        : (select ? (x + (y < BOTTOM_H / 2 ? BOTTOM_H - 1 - y : y)) & 32 : (x + y) & 16) ? light : dark;
         }
     }
     for (int i = 0; i < HUD_REGIONS; i++) {
@@ -499,7 +504,9 @@ static void draw_item(const HudItem *item, const Rect *clip) {
         int fill = colour_index(item->colour >> 27 | (item->colour >> 19 & 31) << 5 | (item->colour >> 11 & 31) << 10);
         for (int y = item->y; y < item->y + item->plate; y++) {
             if (y < clip->y || y >= clip->y + clip->h) continue;
-            for (int x = item->x > clip->x ? item->x : clip->x; x < clip->x + clip->w; x++) sPixels[y * BOTTOM_W + x] = fill;
+            int end = clip->x + clip->w;
+            if (item->plate_width != 0 && item->x + item->plate_width < end) end = item->x + item->plate_width;
+            for (int x = item->x > clip->x ? item->x : clip->x; x < end; x++) sPixels[y * BOTTOM_W + x] = fill;
         }
         return;
     }
@@ -508,9 +515,9 @@ static void draw_item(const HudItem *item, const Rect *clip) {
         return;
     }
     if (item->text != NULL) {
-        TextColour colour = { item->colour >> 24, item->colour >> 16, item->colour >> 8, 255, 255 };
+        TextColour colour = { item->colour >> 24, item->colour >> 16, item->colour >> 8, item->font == 0 ? 255 : item->tint, 255 };
         sClip = *clip;
-        text_at(ASSET_FONTS_SMALLFONT, item->text, item->x, item->y, &colour, 0);
+        text_at(item->font == 0 ? ASSET_FONTS_SMALLFONT : item->font - 1, item->text, item->x, item->y, &colour, item->centred);
         sClip = (Rect) { 0, 0, BOTTOM_W, BOTTOM_H };
         return;
     }
@@ -526,10 +533,13 @@ static void draw_item(const HudItem *item, const Rect *clip) {
 static Rect item_bounds(const HudItem *item, const Rect *region) {
     int x0 = item->x, y0 = item->y, x1, y1;
     if (item->plate != 0) {
-        x1 = region->x + region->w, y1 = y0 + item->plate;
+        x1 = item->plate_width != 0 ? x0 + item->plate_width : region->x + region->w;
+        y1 = y0 + item->plate;
     } else if (item->text != NULL) {
         x1 = region->x + region->w;
-        y0 -= 10, y1 = item->y + 10;
+        if (item->centred) x0 = region->x;
+        int half = item->font == 0 ? 10 : 20;
+        y0 -= half, y1 = item->y + half;
     } else if (item->texture != NULL && item->angle == 0) {
         x1 = x0 + (item->texture->width * item->scale >> 8) + 2;
         y1 = y0 + (item->texture->height * item->scale >> 8) + 2;
@@ -577,7 +587,10 @@ void bottom_hud(int region, const HudItem *item) {
     HudList *list = &sHud[region];
     sHudUsed = 1;
     if (list->count < HUD_ITEMS) {
-        list->items[list->count++] = *item;
+        HudItem *copy = &list->items[list->count++];
+        *copy = *item;
+        copy->hash = 0;
+        for (const char *c = item->text; c != NULL && *c != '\0'; c++) copy->hash = copy->hash * 31 + (uint8_t) *c;
     }
 }
 
@@ -672,6 +685,10 @@ static void hud_update(void) {
         const Rect *region = &kRegions[i];
         HudList *now = &sHud[i], *shown = &sHudShown[i];
         Rect dirty = { 0, 0, 0, 0 }; /* holds everything that changed */
+        if (!(panels >> i & 1)) { /* a region of the other layout: its place belongs to someone else */
+            shown->count = 0;
+            continue;
+        }
         if (!fresh && (i == HUD_REGION_MAP) == odd) { /* by turns, which halves the work */
             now->count = 0;
             continue;
