@@ -42,6 +42,6 @@ $(B)/game/%.o: game/%.c
 
 $(B)/port/%.o: port/%.c
 	@mkdir -p $(@D)
-	$(CC) $(ABI) $(OPT) $(if $(filter port/host/%,$<),-Iport/include,$(GAME_DEFS) $(GAME_INC)) -Wall -Wno-unknown-pragmas -MMD -c -o $@ $<
+	$(CC) $(ABI) $(OPT) $(if $(filter-out %/debug_hook.c,$(filter port/host/%,$<)),-Iport/include,$(GAME_DEFS) $(GAME_INC)) -Wall -Wno-unknown-pragmas -MMD -c -o $@ $<
 
 -include $(OBJ:.o=.d)

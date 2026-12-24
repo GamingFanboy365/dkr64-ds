@@ -4,6 +4,8 @@
  *   DKR_ASSETS  converted asset image (default build/port/assets.bin)
  *   DKR_FRAMES  vertical blanks to run before exiting (default 600)
  *   DKR_INPUT   controller 1 script: "first-last:hexbuttons[:x:y],..." in vertical blanks
+ *   DKR_INPUT2  the same for controller 2, which is only connected if this is set
+ *   DKR_DEBUG   shortcuts for tests, see debug_hook.c
  *   DKR_SHOTS   vertical blanks between screenshots (default 0: none), written to DKR_SHOT_DIR (default build/port/shots)
  *   DKR_EEPROM  save file (default: none, starts empty)
  */
@@ -21,6 +23,7 @@
 
 #define EEPROM_BYTES 512
 
+void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y);
 static FILE *sAssets;
 static uint32_t sVblank, sLastVblank = 600;
 static uint8_t sEeprom[EEPROM_BYTES];
@@ -117,10 +120,10 @@ void plat_wait_vblank(void) {
 }
 
 int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
-    const char *s = getenv("DKR_INPUT");
+    const char *s = port == 0 ? getenv("DKR_INPUT") : port == 1 ? getenv("DKR_INPUT2") : NULL;
     *buttons = 0;
     *stick_x = *stick_y = 0;
-    if (port != 0) {
+    if (port != 0 && s == NULL) {
         return 0;
     }
     while (s != NULL && *s != '\0') {
@@ -133,6 +136,9 @@ int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
         }
         s = strchr(s, ',');
         s = s ? s + 1 : NULL;
+    }
+    if (port == 0) {
+        debug_hook(sVblank, buttons, stick_x, stick_y);
     }
     return 1;
 }

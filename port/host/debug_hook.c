@@ -1,0 +1,150 @@
+/* Debug aid for test runs; does nothing unless DKR_DEBUG is set. "frame:command[:arg...],..." with decimal numbers:
+ *   bot:1        from now on the game's own computer player holds controller 1 whenever a race runs (0: off)
+ *   level:N[:V]  fades out, then loads level N (AssetLevelHeadersEnum) with vehicle V, as the game's own teleport does
+ *   balloons:N   every world has N golden balloons;  flags:N:F sets the course flags of level N (1 seen, 2 won, 4 silver)
+ *   bananas:N, item:T:L  for player 1's racer: bananas; balloon type T (0 red.. 4 rainbow) at level L
+ *   drive:X:Z    steers player 1 to a place; the next one follows when it is reached
+ *   racer        prints player 1's state;  objects  lists what lies around: balloons, exits, characters */
+#include "structs.h"
+#include "enums.h"
+#include "game_ui.h"
+#include "thread3_main.h"
+#include "objects.h"
+#include "racer.h"
+#include "game.h"
+#include "math_util.h"
+#include <PR/os_cont.h>
+#include "port.h"
+char *getenv(const char *);
+char *strchr(const char *, int);
+int sscanf(const char *, const char *, ...);
+
+extern s32 gCurrentRacerInput, gCurrentStickX, gCurrentStickY;
+extern u32 gCurrentButtonsPressed;
+extern s8 gIsPaused;
+static int sBot;
+static struct {
+    int x, z;
+} sWay[32];
+static int sWayFirst, sWayLast;
+
+static Object *player_one(void) {
+    s32 n;
+    Object **r;
+    if (get_game_mode() != GAMEMODE_INGAME || (r = get_racer_objects(&n)) == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i < n; i++) {
+        if (r[i]->racer->playerIndex == PLAYER_ONE) {
+            return r[i];
+        }
+    }
+    return NULL;
+}
+
+static void command(const char *s, unsigned frame) {
+    char name[16];
+    int a = 0, b = -1;
+    Settings *set = get_settings();
+    Object *p = player_one();
+    if (sscanf(s, "%*u:%15[a-z]:%d:%d", name, &a, &b) < 1) {
+        return;
+    }
+    plat_log("%06u: debug %s %d %d\n", frame, name, a, b);
+    switch (name[0] << 8 | name[1]) {
+        case 'b' << 8 | 'o':
+            sBot = a;
+            break;
+        case 'l' << 8 | 'e':
+            begin_level_teleport(a);
+            set_level_default_vehicle(b >= 0 ? b : leveltable_vehicle_default(a));
+            break;
+        case 'b' << 8 | 'a':
+            if (name[2] == 'l') {
+                for (int i = 0; i < 6; i++) set->balloonsPtr[i] = a;
+            } else if (p != NULL) {
+                p->racer->bananas = a;
+            }
+            break;
+        case 'f' << 8 | 'l':
+            set->courseFlagsPtr[a] |= b;
+            break;
+        case 'i' << 8 | 't':
+            if (p != NULL) {
+                p->racer->balloon_type = a;
+                p->racer->balloon_level = b;
+                p->racer->balloon_quantity = 1;
+            }
+            break;
+        case 'd' << 8 | 'r':
+            sWay[sWayLast % 32].x = a;
+            sWay[sWayLast++ % 32].z = b;
+            break;
+        case 'o' << 8 | 'b': {
+            s32 first, count;
+            Object **list = objGetObjList(&first, &count);
+            for (int i = first; i < count; i++) {
+                Object *o = list[i];
+                if (o->behaviorId == BHV_GOLDEN_BALLOON || o->behaviorId == BHV_EXIT || o->behaviorId == BHV_PARK_WARDEN ||
+                    o->behaviorId == BHV_TROPHY_CABINET || o->behaviorId == BHV_RACER) {
+                    plat_log("  behaviour %d at %d %d %d", o->behaviorId, (int) o->trans.x_position, (int) o->trans.y_position,
+                             (int) o->trans.z_position);
+                    if (o->behaviorId == BHV_EXIT) {
+                        plat_log(" to level %d", ((s8 *) o->level_entry)[8]);
+                    }
+                    plat_log("\n");
+                }
+            }
+            break;
+        }
+        case 'r' << 8 | 'a':
+            if (p != NULL) {
+                Object_Racer *r = p->racer;
+                plat_log("  level %d type %d at %d %d %d, lap %d, place %d, finished %d, bananas %d, balloon %d x%d l%d\n", level_id(),
+                         level_type(), (int) p->trans.x_position, (int) p->trans.y_position, (int) p->trans.z_position,
+                         r->lap, r->racePosition, r->raceFinished, r->bananas, r->balloon_type, r->balloon_quantity, r->balloon_level);
+            }
+            break;
+    }
+}
+
+void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
+    static unsigned done;
+    const char *s = getenv("DKR_DEBUG");
+    unsigned at;
+    if (s == NULL) {
+        return;
+    }
+    while (s != NULL && done < frame) {
+        if (sscanf(s, "%u:", &at) == 1 && at > done && at <= frame) {
+            command(s, frame);
+        }
+        s = strchr(s, ',');
+        s = s ? s + 1 : NULL;
+    }
+    done = frame;
+    Object *p = sBot || sWayFirst != sWayLast ? player_one() : NULL;
+    if (p == NULL || gIsPaused || p->racer->raceFinished || p->racer->exitObj != NULL || get_race_countdown() != 0) {
+        return;
+    }
+    if (sWayFirst != sWayLast) {
+        float x = sWay[sWayFirst % 32].x - p->trans.x_position, z = sWay[sWayFirst % 32].z - p->trans.z_position;
+        s16 turn = (s16) (arctan2_f(x, z) - 0x8000 - p->racer->steerVisualRotation);
+        int stick = -turn >> 4;
+        if (x * x + z * z < 60 * 60) {
+            sWayFirst++;
+            plat_log("%06u: at %d %d\n", frame, sWay[(sWayFirst - 1) % 32].x, sWay[(sWayFirst - 1) % 32].z);
+        }
+        *stick_x = stick > 70 ? 70 : stick < -70 ? -70 : stick;
+        if (p->racer->velocity > -(turn > 0x1800 || turn < -0x1800 ? 2.0f : 8.0f)) {
+            *buttons |= A_BUTTON;
+        }
+        return;
+    }
+    s32 keep[4] = { gCurrentRacerInput, gCurrentStickX, gCurrentStickY, gCurrentButtonsPressed };
+    racer_AI_pathing_inputs(p, p->racer, 2);
+    *buttons |= gCurrentRacerInput | (gCurrentButtonsPressed & Z_TRIG);
+    *stick_x = gCurrentStickX > 0 ? gCurrentStickX + 8 : gCurrentStickX < 0 ? gCurrentStickX - 8 : 0;
+    *stick_y = gCurrentStickY > 0 ? gCurrentStickY + 8 : gCurrentStickY < 0 ? gCurrentStickY - 8 : 0;
+    gCurrentRacerInput = keep[0], gCurrentStickX = keep[1], gCurrentStickY = keep[2], gCurrentButtonsPressed = keep[3];
+}
