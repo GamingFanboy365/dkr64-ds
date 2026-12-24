@@ -1,0 +1,19 @@
+# Never commit ROMs or anything extracted from them
+baseroms/*
+!baseroms/.gitkeep
+*.z64
+*.n64
+*.v64
+/asm/
+/assets/
+/build/
+/linker/
+# tooling
+.venv/
+__pycache__/
+.splat_cache
+.splache
+# port
+/build/
+*.nds
+*.pyc

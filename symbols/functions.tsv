@@ -1,0 +1,1987 @@
+name	file	description	official_name
+entrypoint	entrypoint	Boot entry point: clears the BSS, sets the stack pointer and jumps to mainproc.	
+audio_init	audio	Allocates memory for all the audio systems, including sequence data, sound data and heaps.	
+sound_volume_reset	audio	Resets the music and sound group volumes to full if no mute mode is active; a true argument only sets a flag that skips this.	
+sound_volume_change	audio	Applies a volume mode that mutes or restores the sound groups according to the value passed.	amSetMuteMode
+music_change_off	audio	Prevents changing of background music.	
+music_change_on	audio	Allows changing of background music.	
+music_play	audio	Queues a music sequence to be played, unless music changes are blocked.	amTunePlay
+music_voicelimit_set	audio	Sets the background music voice limit unless changes to it are blocked.	amTuneVoiceLimit
+music_voicelimit_change_off	audio	Prevents the background music voice limit from being changed.	
+music_voicelimit_change_on	audio	Allows the background music voice limit to be changed.	
+music_jingle_voicelimit_set	audio	Sets the voice limit of the jingle player.	
+music_set_controller_5F	audio	Sends a controller 0x5F message with the given value to the music player through alSeqpSendCtrl5F (unused).	
+music_fade	audio	Starts fading the background music in or out.	
+music_volume_reset	audio	Sets the background music volume back to normal.	
+sound_update_queue	audio	Runs every frame to advance music fades and queued sequence changes and to start delayed sounds.	amAudioTick
+sound_play_delayed	audio	Adds a sound to a queue to play after a set time has passed.	
+sound_clear_delayed	audio	Clears the delayed sound queue.	
+music_channel_get_mask	audio	Returns the channel mask of the music player.	
+music_dynamic_set	audio	Switches the channels of the music on or off according to a channel mask.	amTuneSetChlMask
+music_channel_off	audio	Mutes a music channel.	amTuneMuteChl
+music_channel_active	audio	Returns true if the given channel is currently active.	
+music_channel_on	audio	Unmutes a music channel.	amTuneUnmuteChl
+music_channel_pan_set	audio	Sets the panning level of the given channel for the music player.	
+music_channel_volume_set	audio	Sets the volume of the given channel for the music player.	amTuneSetChlVolume
+music_channel_volume	audio	Returns the volume of the given channel in the music player (unused).	
+music_channel_fade_set	audio	Sets the fade volume of a music channel.	
+music_channel_fade	audio	Returns the fade volume of the given channel.	
+music_channel_reset_all	audio	Resets all audio channels for the music player to the default state.	amTuneResetChls
+music_channel_crossfade_unused	audio	Cross-fades two music channels by raising one channel's volume and lowering the other's by the same amount (unused).	
+music_get_fx_mix_all_channels	audio	Retrieves the FX mix levels of all audio channels (unused).	
+music_tempo_set_relative	audio	Multiplies the current tempo of the background music.	amTuneScaleTempo
+music_tempo_set	audio	Sets the tempo of the background music.	amTuneSetTempoBPM
+music_tempo	audio	Returns the tempo of the background music.	amTuneGetTempoBPM
+music_is_playing	audio	Returns true if background music is currently playing.	
+music_animation_fraction	audio	Returns a looping 0.0-1.0 value driven by the music timer, used to animate things in time with the music.	
+sound_get_properties	audio	Writes the tempo, volume and reverb of a music sequence to the arguments (unused).	
+music_jingle_play_safe	audio	Plays a jingle unless one is already playing.	amAmbientPlay
+sound_jingle_tempo_set	audio	Sets the tempo for the jingle player.	amAmbientSetTempoBPM
+music_stop	audio	Stops the background music.	amTuneStop
+music_enabled_set	audio	Turns background music on or off, starting or stopping it when the setting changes (unused).	
+music_can_play	audio	Returns whether background music can be played (unused).	
+music_jingle_stop	audio	Stops the currently playing jingle.	amAmbientStop
+music_current_sequence	audio	Returns the currently playing music.	amTuneGetSeqNo
+music_next	audio	Returns the next music sequence to be played if there is one (unused).	
+music_jingle_current	audio	Returns the currently playing jingle.	amAmbientGetSeqNo
+music_volume_set	audio	Sets the volume of the music.	amTuneSetVolume
+music_volume_config_set	audio	Sets the user configured music volume.	amTuneSetGlobalVolume
+music_volume	audio	Returns the baseline music volume, unaffected by user config.	amTuneGetVolume
+music_volume_config	audio	Returns the music volume set by the player.	
+music_jingle_volume_set	audio	Sets the volume for the jingle player.	amAmbientSetVolume
+music_jingle_pan_set	audio	Sets the panning level for every channel in the jingle player.	amAmbientSetPan
+music_jingle_play	audio	Plays a sequence once on the jingle player, alongside the music.	amDittyPlay
+music_jingle_playing	audio	Returns the ID of the jingle that is playing, or 0 if none is.	amDittyPlaying
+sound_channel_volume_all	audio	Sets the volume of every sound group (unused).	
+sound_distance	audio	Returns the audible distance of the sound effect.	
+sound_play	audio	Looks a sound up in the sound table and plays it, storing its handle in the given mask or in a global one.	amSndPlay
+sound_play_spatial	audio	Creates a spatial audio reference, then plays a sound.	
+sound_play_direct	audio	Plays a sound by its raw bank index, bypassing the sound table; an illegal ID only clears the handle.	amSndPlayDirect
+sound_volume_set_relative	audio	Sets a sound's volume relative to the base volume of its ID.	amSndSetVol
+sound_volume_set	audio	Updates the volume of the given sound mask (unused).	
+sound_pitch_set	audio	Updates the pitch of the given sound mask (unused).	amSndSetPitchDirect
+sound_count	audio	Returns the number of playable sounds in the audio table.	amGetSfxCount
+music_sequence_count	audio	Returns the number of playable sequences in the table.	
+sound_table_properties	audio	Writes the address, size and element count of the sound table to the arguments.	amGetSfxSettings
+music_table_properties	audio	Writes the address, size and element count of the music table to the arguments (unused).	
+sound_is_looped	audio	Returns true if the given sound is a looping one.	amSoundIsLooped
+sound_seqplayer_init	audio	Allocates and initialises a sequence player.	
+music_sequence_start	audio	Stops the current sequence then sets the parameters for the next sequence.	
+music_sequence_init	audio	Starts the pending sequence with its current settings if the sequence player is idle.	
+music_sequence_stop	audio	Stops the sequence playing on the given sequence player.	
+sound_reverb_set	audio	Enables or disables the reverb and echo effects.	amTuneSetReverbOnOff
+sound_reverb_enabled	audio	Returns whether or not reverb is currently enabled (unused).	
+amCreateAudioMgr	audiomgr	Creates the audio manager: synthesiser, DMA buffers, message queues and the audio thread.	
+audioStartThread	audiomgr	Starts the audio manager thread.	amGo
+audioStopThread	audiomgr	Stops the audio manager thread.	amGoStop
+__amMain	audiomgr	Audio thread main loop; builds an audio frame on every scheduler retrace message until told to quit.	
+__amHandleFrameMsg	audiomgr	Builds one audio frame: recycles DMA buffers, works out the sample count, makes the command list and queues the RSP audio task.	
+__amHandleDoneMsg	audiomgr	Checks, once an audio task has finished, that it completed before the DAC ran out of samples.	
+__amDMA	audiomgr	DMA callback of the synthesiser: returns samples already buffered in RAM or starts a cartridge read for them.	
+__amDmaNew	audiomgr	Initialises the sample DMA buffers on first use and returns the DMA callback for a new voice.	
+__clearAudioDMA	audiomgr	Drains the DMA message queue and returns sample buffers unused for some frames to the free list.	
+sndp_set_global_volume	audiosfx	Sets the global volume level for all sounds.	
+sndp_get_global_volume	audiosfx	Returns the global volume level applied to all sounds.	gsSndpGetGlobalVolume
+sndp_set_active_sound_limit	audiosfx	Sets how many sounds may be active at once, clamped to the size of the sound pool.	gsSndpLimitVoices
+sndp_init_player	audiosfx	Initialises the sound player and connects it to the synthesiser's event system.	gsSndpNew
+sndp_voice_handler	audiosfx	Sound player callback that processes every queued event due at the current time.	
+sndp_handle_event	audiosfx	Handles one sound player event (play, stop, volume, pan, pitch and so on).	
+sndp_end	audiosfx	Immediately stops a sound and releases its voice and state.	
+sndp_apply_pitch_slide	audiosfx	Changes the pitch slide and enqueues an event to continue the pitch slide on the next frame.	
+sndp_remove_events	audiosfx	Removes the queued events of a sound state whose type matches the given mask.	
+sndp_get_state_counts	audiosfx	Writes the numbers of free and allocated sound states to two pointers.	getSoundStateCounts
+sndp_allocate	audiosfx	Allocates a sound and sets its initial parameters, including values from the ALKeyMap structure.	
+sndp_deallocate	audiosfx	Deallocates a sound state and returns it to the free list.	
+sndp_set_priority	audiosfx	Sets the voice priority of a sound.	gsSndpSetPriority
+sndp_get_state	audiosfx	Returns the playback state of a sound (unused).	gsSndpGetState
+sndp_play	audiosfx	Plays a sound with the default priority and stores its handle.	
+sndp_play_with_priority	audiosfx	Plays a sound with a given priority.	
+sndp_stop	audiosfx	Queues a stop event for a sound and disables its retrigger flag.	gsSndpStop
+sndp_stop_with_flags	audiosfx	Queues a stop event for every sound that has the given flags set.	
+sndp_stop_all	audiosfx	Stops all sounds from playing (unused).	gsSndpStopAll
+sndp_stop_all_retrigger	audiosfx	Stops every retriggering sound (unused).	gsSndpStopAllRetrigger
+sndp_stop_all_looped	audiosfx	Stops every looped sound.	gsSndpStopAllLooped
+sndp_set_param	audiosfx	Queues an event that changes a parameter of a playing sound.	gsSndpSetParam
+sndp_get_group_volume	audiosfx	Returns the volume of a sound group (unused).	gsSndpGetMasterVolume
+sndp_set_group_volume	audiosfx	Sets the volume of a sound group and updates every playing sound in it; the group index is not range checked.	gsSndpSetMasterVolume
+racer_sound_init	audio_vehicle	Loads the vehicle sound asset for a given character.	
+racer_sound_update	audio_vehicle	Updates a racer's vehicle sounds during play by calling the handler for its vehicle type.	
+racer_sound_car	audio_vehicle	Computes the pitch and volume of a car's engine and brake sounds.	
+racer_sound_hovercraft	audio_vehicle	Updates the engine sounds for the hovercraft.	
+racer_sound_plane	audio_vehicle	Computes the engine and spinout sounds of a plane.	
+racer_sound_free	audio_vehicle	Stops all associated sounds and then frees the vehicle sound data from RAM.	
+racer_sound_doppler_effect	audio_vehicle	Computes the Doppler pitch shift between a sound source and a listener.	
+racer_sound_update_all	audio_vehicle	Updates the vehicle sounds of the players and of nearby AI racers.	
+racer_sound_enable	audio_vehicle	Enables the vehicle sounds made during gameplay (unused).	
+racer_sound_disable	audio_vehicle	Disables the vehicle sounds made during gameplay (unused).	
+racer_sound_check	audio_vehicle	Returns whether vehicle sounds are enabled (unused).	
+log	audio_vehicle	Returns the natural logarithm of its argument (unused).	
+audspat_init	audio_spatial	Initialises the spatial audio system.	
+audspat_jingle_off	audio_spatial	Stops any playing jingles, then blocks audio lines from playing anymore.	amAmbientPause
+audspat_jingle_on	audio_spatial	Allows audio lines to play jingles.	amAmbientRestart
+audspat_reset	audio_spatial	Stops all sounds and deletes all created audio points and lines.	
+audspat_update_all	audio_spatial	Updates every audio point and line and the vehicle sounds.	amPlayAudioMap
+audspat_calculate_spatial_pan	audio_spatial	Computes the stereo pan of a sound source relative to the camera.	amCalcSfxStereo
+audspat_distance_to_segment	audio_spatial	Returns the distance from a point to a line segment and writes the closest point on it.	
+audspat_play_sound_at_position	audio_spatial	Plays a sound at a 3D position through an audio point.	amSndPlayXYZ
+audspat_play_sound_direct	audio_spatial	Creates an audio point from a raw sound ID, bypassing the sound table.	amSndPlayDirectXYZ
+audspat_point_set_position	audio_spatial	Sets the position of an audio point.	amSndSetXYZ
+audspat_point_stop	audio_spatial	Stops the sound of an audio point.	amSndStopXYZ
+audspat_point_create	audio_spatial	Creates an audio point (a sound source in space).	amCreateAudioPoint
+audspat_line_add_vertex	audio_spatial	Adds a vertex to an audio line.	amAudioLineAddVertex
+audspat_reverb_add_vertex	audio_spatial	Adds a vertex to a reverb line.	amReverbLineAddVertex
+audspat_line_validate	audio_spatial	Checks that every vertex of an audio line has been defined.	
+audspat_reverb_validate	audio_spatial	Checks that every vertex of a reverb line has been defined.	
+audspat_calculate_echo	audio_spatial	Calculates and sets the reverb amount for a sound at the given position.	
+audspat_reverb_get_strength_at_point	audio_spatial	Returns the reverb strength at a point along the line.	
+audspat_debug_render_lines	audio_spatial	Debug aid that draws the audio and reverb lines in the scene (unused).	
+audspat_point_stop_by_index	audio_spatial	Stops the sound of the audio point with the given index.	
+audspat_debug_render_line	audio_spatial	Draws a coloured debug line in the scene.	
+dummy_8000A710	libultra/audio/mips1/seqplayer	Empty function.	
+__mapVoice	libultra/audio/mips1/seqplayer	Links a free voice state of the sequence player to a note, or returns NULL if none is left.	
+__unmapVoice	libultra/audio/mips1/seqplayer	Returns a voice state to the free list of the sequence player.	
+__lookupVoice	libultra/audio/mips1/seqplayer	Finds the voice state that plays a given key on a given channel.	
+__lookupSoundQuick	libultra/audio/mips1/seqplayer	Finds the instrument sound for a key and velocity with a binary search of the key maps.	
+__vsVol	libultra/audio/mips1/seqplayer	Computes a voice's volume from envelope, velocity, sound, instrument, channel and sequence volumes.	
+__vsDelta	libultra/audio/mips1/seqplayer	Returns the time left until an envelope target is reached.	
+__vsPan	libultra/audio/mips1/seqplayer	Computes a voice's pan from its channel and sound pan.	
+__seqpReleaseVoice	libultra/audio/mips1/seqplayer	Puts a voice into its release phase and drops its pending envelope events.	
+__voiceNeedsNoteKill	libultra/audio/mips1/seqplayer	Checks a voice's pending note end event against a time, moving a later one off the queue; returns whether a new one is needed.	
+__initFromBank	libultra/audio/mips1/seqplayer	Initialises the sequence player's channels from the first instrument of a bank.	
+__setInstChanState	libultra/audio/mips1/seqplayer	Copies an instrument's volume, pan, priority and bend range to a channel.	
+__resetPerfChanState	libultra/audio/mips1/seqplayer	Resets the performance controllers of a channel to their defaults.	
+__initChanState	libultra/audio/mips1/seqplayer	Resets every channel state of a sequence player.	
+__seqpStopOsc	libultra/audio/mips1/seqplayer	Stops the tremolo and vibrato oscillators of a voice and removes their events.	
+set_voice_limit	libultra/audio/mips1/seqplayer	Sets the voice limit stored in a sequence player (not part of the standard library).	
+racerfx_alloc	objects	Creates the boost objects and loads the shield and magnet effect models.	
+racerfx_free	objects	Frees the boost objects and the shield and magnet effect models.	
+boost_build_cone	objects	Builds the vertices and triangles of a boost flame cone: a tip plus an eight-point ring rotated to the racer.	
+racerfx_update_boost	objects	Positions and animates the boost effect object of a racer for its vehicle and boost type.	
+racerfx_update	objects	Updates the state of the shield, magnet and boost effects.	
+racerfx_get_boost	objects	Returns the boost object with the given ID.	
+allocate_object_pools	objects	Allocates the memory used by the object system.	
+decrypt_magic_codes	objects	Decrypts the cheat code table loaded from the misc assets.	
+clear_object_pointers	objects	Resets all object counters and lists, so that the game treats the scene as empty.	
+free_all_objects	objects	Clears all objects from memory.	
+load_object_header	objects	Returns an object header, loading it from ROM unless it is already in memory, and counts the reference.	
+try_free_object_header	objects	Drops one reference to an object header and frees it when no references remain.	
+normalise_time	objects	Scales a 60 Hz frame count to 5/6 on PAL so that timers last equally long.	objTvTimes
+track_spawn_objects	objects	Loads an object map and spawns its objects.	
+door_table_reset	objects	Clears the 16-entry table of door/trigger objects (gDoorTable).	
+door_table_set	objects	Registers an object in the door/trigger table at the given index if that slot is free.	
+door_table_add	objects	Registers an object in the first free door/trigger table slot and returns the slot number, or -1.	
+track_setup_racers	objects	Sets up the race type from the level header and spawns the racers on their start points.	
+get_contpak_error	objects	Returns the kind of Controller Pak problem met when saving a ghost, if any.	
+instShowBearBar	objects	Makes the next racer setup turn the player's spawn angle by 180 degrees; called by the Tricky boss code.	
+is_mixed_vehicle_race	objects	Returns true if the racers were set up with different vehicle types; hovercraft and planes then update 1.15 and 1.09 times faster.	
+racetype_demo	objects	Returns true during an attract mode demo.	
+is_race_started_by_player_two	objects	Returns true if player two started the current race in two-player adventure.	
+is_player_two_in_control	objects	Returns true if player two leads in two-player adventure.	
+toggle_lead_player_index	objects	Swaps the lead player index during 2P adventure mode.	
+reset_lead_player_index	objects	Resets the lead player index.	
+find_non_car_racers	objects	Returns true if any player is in a plane or hovercraft.	
+check_if_silver_coin_race	objects	Returns true if the silver coin race mode is active.	
+despawn_player_racer	objects	Saves the player racer's position and rotation, then removes the object.	
+transform_player_vehicle	objects	Respawns the player racer with another vehicle at the position and rotation of the old one.	
+set_time_trial_enabled	objects	Enables or disables time trial mode.	
+is_time_trial_enabled	objects	Returns whether time trial mode is enabled.	
+is_in_time_trial	objects	Returns true if the player is currently in a time trial.	
+objmap_finish_unused	objects	Rewrites an object map header with its current size and clears the 16 bytes after the last entry (unused).	
+obj_is_outside_first_objmap_unused	objects	Returns false if an object's level entry lies in the first object map, true otherwise (unused).	
+objmap_remove_entry	objects	Removes an entry from the loaded object map and moves every later object's entry pointer back (unused).	
+objmap_replace_entry	objects	Replaces an object map entry with another, shifting the rest of the map if the size differs (unused).	
+objmap_append_entry	objects	Appends a copy of an entry to the end of an object map and returns the copy (unused).	
+get_object	objects	Returns the object at the given index of the object list.	objGetObject
+objGetObjList	objects	Returns the object list and writes its start index and object count to the arguments.	
+obj_count	objects	Returns the number of objects that currently exist (unused).	
+particle_count	objects	Returns the number of particles that currently exist (unused).	
+add_particle_to_entity_list	objects	Adds a particle to the object list and counts it.	
+spawn_object	objects	Creates an object from a level entry: loads its header and models, sets up shading, shadow, collision and emitters, and runs its init function.	objSetupObject
+objFreeAssets	objects	Frees an object's models or sprites when nothing else references them.	
+light_setup_light_sources	objects	Creates the light sources listed in an object's header.	lightSetupLightSources
+init_object_shading	objects	Sets up the shading data of an object.	
+obj_init_attachpoint	objects	Spawns the attached parts listed in an object's header (wheels, propellers); returns true on failure.	
+obj_init_emitter	objects	Initialises the particle emitters listed in an object's header and returns the memory they use.	
+init_object_shadow	objects	Sets up an object's shadow data and loads the shadow texture; returns zero if the texture is missing.	
+init_object_water_effect	objects	Sets up an object's water effect data and loads its texture; returns zero if the texture is missing.	
+init_object_interaction_data	objects	Sets up an object's interaction data and returns the memory it uses.	
+obj_init_collision	objects	Sets up collision surface data for the object model.	
+obj_spawn_attachment	objects	Spawns an object that is attached to another one.	
+free_object	objects	Queues an object for removal by adding it to the free list.	objFreeObject
+obj_table_ids	objects	Returns the length of the object ID table (unused).	
+obj_id_valid	objects	Returns true if an object ID lies within the object table (unused).	
+gParticlePtrList_flush	objects	Clears all existing particles from the object list.	
+obj_destroy	objects	Destroys an object and frees its resources.	
+obj_update	objects	Updates all objects in the game.	
+obj_tex_animate	objects	Handles texture animation for an object.	
+obj_door_number	objects	Selects the number textures of a balloon door from its balloon requirement.	
+do_nothing_func_80011364	objects	Unused empty function.	
+path_update_check	objects	Returns true while a rebuild of the checkpoints and animation paths is pending (unused).	
+path_enable	objects	Requests that the checkpoints, spectate cameras and animation paths are rebuilt on the next object update.	
+get_race_countdown	objects	Returns the current race countdown timer.	
+get_race_start_timer	objects	Returns the timer that the countdown is set to before the race starts.	
+get_time_since_countdown	objects	Returns the time since the race countdown ended, counted by the object update (unused).	
+play_footstep_sounds	objects	Plays a footstep sound and shakes the camera when an object's animation reaches given frames.	
+ignore_bounds_check	objects	Makes the next move_object call skip the level bounds check.	objMoveXYZnocheck
+move_object	objects	Moves an object by the given offsets, updating its level segment; returns whether it left the level.	objMoveXYZ
+render_misc_model	objects	Sets up a model matrix, loads a texture and draws a small mesh supplied by the caller.	
+render_3d_misc	objects	Renders the objects that need special drawing code instead of a normal model or sprite.	
+render_3d_billboard	objects	Draws an object as a camera-facing sprite.	
+render_3d_model	objects	Draws an object's 3D model, including attached vehicle parts.	
+recorded_dl_reset	objects	Clears the list of recorded display lists.	
+recorded_dl_draw	objects	Replays every recorded display list.	
+recorded_dl_begin	objects	Starts recording a display list section, up to nine per frame.	
+recorded_dl_end	objects	Ends the recorded section with a branch around it so that it can be called again later.	
+render_object	objects	Draws one object, noting its ID in the render stack used by the crash screen.	objPrintObject
+object_do_player_tumble	objects	Adds a racer's visual rotation offsets and the matching height offset to its transform before drawing.	objDoPlayerTumble
+object_undo_player_tumble	objects	Removes the offsets added by object_do_player_tumble.	objUndoPlayerTumble
+set_temp_model_transforms	objects	Chooses a racer's model and texture and applies its bobbing, stretch and light level before drawing.	
+render_object_parts	objects	Calls the draw function that matches the object's model type.	
+unset_temp_model_transforms	objects	Restores the object's position after drawing.	
+render_racer_boost	objects	Renders the boost graphics.	
+render_bubble_trap	objects	Draws the bubble trap weapon.	
+render_racer_shield	objects	Renders a racer's shield effect using that racer's visual settings.	
+render_racer_magnet	objects	Renders a racer's magnet effect using that racer's visual settings.	
+obj_scroll_texture	objects	Scrolls the texture coordinates of an object model's triangles that use the texture named in its header.	
+obj_tick_anims	objects	Updates the model animation of every object whose timer has run out.	
+render_mesh	objects	Renders every triangle batch of an object's mesh.	
+get_first_active_object	objects	Sorts always-inactive objects to the front of the object list and returns the index of the first other one.	
+objlist_offset_dist_unused	objects	Adds a value to the sort distance of a range of objects found with objlist_partition_axis (unused).	
+objlist_partition_axis	objects	Partitions a range of the object list by position on one axis; only used by the unused objlist_offset_dist_unused.	
+sort_objects_by_dist	objects	Sorts the object list by distance to the camera.	
+process_object_interactions	objects	Finds pairs of objects that are close enough to interact and records their distances.	
+obj_collide_radius	objects	Resolves a sphere or cylinder collision between two interacting objects, pushing them apart.	
+racer_bump_response	objects	Updates a racer's speeds after a bump and plays the crash sound, voice and camera shake.	
+obj_collide_spheres	objects	Collides an object with the collision spheres of another object's model and pushes them apart.	
+obj_init_collision_models	objects	Initialises collision for an object: transform matrices and the collision planes of its models.	
+obj_butterfly_node	objects	Returns the first butterfly node object within range.	
+obj_dist_racer	objects	Lists the human-controlled racers within a radius of a position, sorted by distance, and returns how many there are.	
+obj_collision_transform	objects	Updates the object's collision transformation matrices.	
+collision_objectmodel	objects	Collides moving points with all solid object models and returns a mask of the points that hit.	
+collision_contact_take	objects	Finds and releases the contact entry for a pair of objects.	
+collision_contact_add	objects	Stores a pair of objects in a free contact entry that lasts two updates.	
+collision_contact_tick	objects	Ages the 16 object contact entries by one update.	
+collision_model_facets	objects	Collides points moving from origin to target with the facets of an object model and corrects the targets.	
+set_taj_challenge_type	objects	Sets the active Taj challenge.	
+get_taj_challenge_type	objects	Returns which Taj challenge is currently active (unused).	
+checkpoint_update_all	objects	Collects the checkpoints of the level, sorts them and links them to each other.	
+checkpoint_is_passed	objects	Checks whether a racer or homing rocket has passed a checkpoint.	
+find_taj_object	objects	Finds and returns Taj's hub world object.	
+midi_fade_update	objects	Updates the music channel volumes from the MidiFade, MidiFadePoint and MidiSetChannel objects near player one (single screen only).	
+homing_rocket_get_next_direction	objects	Calculates the direction a homing rocket takes toward the next checkpoint.	
+race_check_finish	objects	Checks the finish conditions of the current race type and starts the matching finish sequence.	
+set_course_finish_flags	objects	Marks the course as cleared in the save data for the current race mode.	
+race_finish_adventure	objects	Starts the countdown that leaves the level after an adventure race.	
+race_transition_adventure	objects	Counts down after an adventure race, handles the balloon cutscene, saves and returns to the hub.	
+race_finish_timer	objects	Returns the race finish timer.	
+get_balloon_cutscene_timer	objects	Returns the timer used for the collectable balloon cutscene.	
+race_finish_time_trial	objects	Checks the finished time trial for new lap and course records.	
+timetrial_valid_player_ghost	objects	Returns true if the player ghost data is valid for playback.	
+timetrial_player_ghost	objects	Returns the player ghost object.	
+timetrial_load_staff_ghost	objects	Loads the T.T. ghost for the track if it is available for the default vehicle; returns 0 on success.	
+timetrial_staff_ghost_check	objects	Returns true if an object is the T.T. ghost.	
+tt_ghost_beaten	objects	Frees the ghost, records that T.T. was beaten here and unlocks T.T. once every track is done.	
+timetrial_init_staff_ghost	objects	Loads the T.T. ghost if the course record is fast enough to unlock it.	
+timetrial_ghost_staff	objects	Returns the T.T. ghost object.	
+timetrial_staff_unbeaten	objects	Returns true if the T.T. ghost has not been beaten on this track yet.	
+timetrial_init_player_ghost	objects	Loads the player's ghost for this track from the Controller Pak.	
+timetrial_save_player_ghost	objects	Writes the player's ghost to the Controller Pak.	
+has_ghost_to_save	objects	Returns whether there is a valid ghost to save.	
+set_ghost_none	objects	Resets the variables used for ghost data saving.	
+racer_find_nearest_opponent_relative	objects	Returns the racer a number of places ahead or behind in the race order and writes the distance to it.	
+racer_calc_distance_to_opponent	objects	Calculates the distance between two racers.	
+race_calc_distance_to_start_line	objects	Returns the distance from a racer along the remaining checkpoints to the start line (unused).	
+get_checkpoint_node	objects	Returns a pointer to a specific checkpoint.	
+find_next_checkpoint_node	objects	Returns the next checkpoint after a position on the main or alternate path.	
+get_checkpoint_count	objects	Returns the number of active checkpoints in the current level.	
+get_racer_objects	objects	Returns the racer list and writes the racer count.	objGetPlayerlist
+get_racer_objects_by_port	objects	Returns the group of racer objects, ordered by player index.	
+get_racer_objects_by_position	objects	Returns the group of racer objects, ordered by current race position.	
+get_racer_object	objects	Returns the racer at an index of the racer list.	
+get_racer_object_by_port	objects	Returns the racer of a player.	objGetPlayerNo
+debug_render_checkpoints	objects	Walks the checkpoints to draw them, but the drawing function it calls is empty (unused).	
+debug_render_checkpoint_node	objects	Stub that would have drawn one checkpoint.	
+spectate_update	objects	Collects the spectate cameras of the level and sorts them by index.	
+spectate_object	objects	Returns the spectate camera object with the given index, or NULL if out of range.	
+spectate_nearest	objects	Picks the nearest of the current, next and previous spectate cameras to an object.	
+ainode_update	objects	Links every AI node to its neighbouring nodes.	
+obj_elevation	objects	Returns the elevation level of a height from the AI node thresholds.	
+ainode_register	objects	Adds an AI node object to the node list unless it is already there.	
+ainode_find_nearest	objects	Returns the AI node closest to the given coordinates.	
+npc_follow_ainodes	objects	Moves an NPC along the spline through its AI nodes at the given speed; returns the distance to animate by.	
+ainode_find_next	objects	Returns the next connected AI node in turn for the given direction slot, avoiding the node just left.	
+ainode_find_path	objects	Searches the AI node graph from a node for the first step towards a target and stores that direction.	
+ainode_enable	objects	Requests that the AI node links are rebuilt.	
+ainode_tail_set	objects	Stores the ID of the last AI node reached, keeping the previous one, if it changed.	
+ainode_tail	objects	Returns the AI node reached before the most recent one and writes its ID to the argument (unused).	
+ainode_get	objects	Returns the AI node with the given ID.	
+do_nothing_func_8001D248	objects	Unused empty function.	
+set_world_shading	objects	Sets the global shading properties used for the world.	
+add_shading_properties	objects	Adds values to the shading properties of an object (unused).	
+set_shading_properties	objects	Sets ambient, diffuse and light angles of a shading record and derives its light direction.	
+update_envmap_position	objects	Stores a normalised direction as the view vector used for environment mapping.	setObjectViewNormal
+obj_shade_fancy	objects	Lights an object's vertices and computes environment-map coordinates where its batches need them.	
+calc_dynamic_lighting_for_object_1	objects	Computes per-vertex lighting of an object from its light and shadow directions.	
+calc_env_mapping_for_object	objects	Computes environment-map texture coordinates for the envmapped batches of a model.	
+set_racer_position_and_angle	objects	Moves the racer of the given player to a new position and rotation (unused).	
+get_misc_asset	objects	Returns a pointer to an entry of the misc asset section, or to its start if the index is out of range.	objGetTable
+is_bridge_raised	objects	Counts down and returns the bridge timer; nonzero while a bridge is raised.	
+start_bridge_timer	objects	Starts the bridge timer when a racer hits the bell switch.	
+obj_bridge_pos	objects	Writes a bridge object's position to the arguments when its sound timer reaches the right value.	
+cutscene_id	objects	Returns the index of the currently active cutscene.	
+cutscene_id_set	objects	Sets the current cutscene index.	
+cutscene_change	objects	Switches to another cutscene ID and requests that the animation objects are rebuilt.	
+get_object_list_index	objects	Returns the start index of the object list (unused).	
+cutscene_filter_objects	objects	Moves animation objects that do not belong to the current cutscene to the front of the object list so they are skipped.	
+override_pos_apply	objects	Temporarily moves animated actors to the positions of the OverridePos objects of the current cutscene.	
+override_pos_restore	objects	Restores the actor positions replaced by override_pos_apply.	
+animation_build_lists	objects	Rebuilds the lists of animation nodes and position overrides after a cutscene change and numbers the nodes per actor.	
+animation_spawn_actors	objects	Spawns and initialises the actor of every animation node that needs one.	
+obj_init_animobject	objects	Initialises an animated actor from its animation node: transform, scale, timing, sound and fade.	
+animation_spawn_actor	objects	Spawns the actor object of an animation node, creating one per viewport for cameras.	
+animation_get_actor_index	objects	Returns the most recently set animation actor index.	
+animation_set_actor_index	objects	Sets the current animation actor index and clears the node list when it changes.	
+animation_count_nodes	objects	Returns how many animation nodes belong to an actor, or -1 if there are none at all.	
+animation_hold_pauses	objects	Holds the pause counters of animated actors for one update; called while an NPC dialogue is open.	
+obj_animate_path	objects	Advances an animated actor along its path nodes, handling triggers, sounds, fades and rotation.	
+anim_camera_check_priority	objects	Returns true if an animation camera's priority is at least the highest seen this frame, and stores it.	
+animation_node_from_actor	objects	Copies a camera's or racer's transform into an animation node that is set to start from it.	
+animation_apply_node	objects	Applies an animation node's settings to its actor, including text, cutscene changes and triggers.	
+animation_start_actor	objects	Starts the waiting actor with the given index.	
+cutscene_get_signal	objects	Returns the cutscene end-signal count recorded during the previous update.	
+animation_actor_finished	objects	Handles an actor that reached the end of its path: waits, then hides and resets it to its first node.	
+animation_place_on_path	objects	Places an actor on its spline path from its current node progress; returns true if it has no usable path.	
+catmull_rom_interpolation	objects	Evaluates a Catmull-Rom spline through four values at x (0-1).	
+cubic_spline_interpolation	objects	Evaluates a spline at x and also returns its derivative there.	
+catmull_rom_derivative	objects	Returns the derivative of the Catmull-Rom spline at x.	
+lerp	objects	Linearly interpolates between two values.	
+lerp_and_get_derivative	objects	Linearly interpolates between two values and returns their difference as the derivative.	
+do_nothing_func_800228DC	objects	Unused empty function.	
+init_racer_for_challenge	objects	Prepares the player racer for a Taj Challenge race.	
+mode_init_taj_race	objects	Starts a Taj challenge race: moves the racers to the start and resets the race variables.	
+obj_taj_create_balloon	objects	Moves the matching golden balloon to Taj's position after a challenge.	
+mode_end_taj_race	objects	Ends the Taj challenge race and undoes the changes made when it started.	
+racer_reset_to_start	objects	Puts a racer back at the last checkpoint, or at the first start point if the level has none, and clears its motion.	
+is_taj_challenge	objects	Returns true if a taj challenge is currently active.	
+find_furthest_telepoint	objects	Returns the teleport anchor furthest from a position.	
+get_boss_race_id	objects	Returns the boss race ID plus one during boss races, or 0.	
+obj_door_override	objects	Returns whether doors are currently forced open.	
+obj_door_open	objects	Sets whether doors are forced open.	
+get_object_property_size	objects	Returns the size of the per-behaviour data an object needs.	
+run_object_init_func	objects	Runs the init function that matches a new object's behaviour ID.	
+obj_init_property_flags	objects	Returns the setup flags (shading, shadow, animation and so on) for a behaviour ID.	
+run_object_loop_func	objects	Runs the per-frame loop function that matches an object's behaviour ID.	
+do_nothing_func_8002458C	objects	Unused empty function.	
+get_object_history	objects	Returns the ring buffer of recently used object types, for the crash screen.	
+add_object_history	objects	Records an object type in the ring buffer read by the crash screen.	
+obj_shade_fast	obj_shade_fast	Lights a model's vertices from one ambient and one directional light (handwritten assembly).	
+calc_dynamic_lighting_for_object_2	obj_shade_fast	Computes per-vertex object lighting from a transformed light direction (handwritten assembly).	
+set_scene_viewport_num	tracks	Sets the number of expected viewports in the scene.	
+init_track	tracks	Loads the level geometry, spawns its objects and sets up shadows, waves and the void.	
+render_scene	tracks	Draws the whole scene for every viewport.	trackDraw
+void_init	tracks	Allocates the data and mesh of the void, the fill drawn beyond the level edges.	
+void_free	tracks	Frees the data and mesh of the void.	
+void_check	tracks	Finds the edges of the level geometry in view and draws the void that fills the gaps beyond them.	
+void_clip_segment_box	tracks	Clips a segment's bounding box against the view plane and adds the resulting span to the void edge list.	
+void_clip_segment_tris	tracks	Adds the crossings of a segment's collision triangles with the view plane to the void edge list.	
+void_add_point	tracks	Inserts a point into the sorted void edge list.	
+void_generate_span	tracks	Turns the active void edges between two positions into void primitives.	
+void_generate_primitive	tracks	Adds one coloured void quad to the display list.	
+is_camera_behind_wall	tracks	Returns true if a level triangle lies between the active racer and its camera.	
+ttcam_update	tracks	Places the camera of the fourth viewport when T.T. Cam is used in three-player games.	
+track_tex_anim	tracks	Advances the animated textures of the level geometry.	
+skydome_spawn	tracks	Spawns and initialises the skydome object.	initSky
+set_skydome_visbility	tracks	Sets whether the skydome is drawn.	trackSkySet
+trackbg_render_flashy	tracks	Draws the flashing sky background used in the second Wizpig race.	
+trackbg_render_gradient	tracks	Draws a vertex coloured gradient background instead of a skydome, using the level header's colours.	
+skydome_render	tracks	Moves the skydome to the camera and draws it if it is visible.	
+initialise_player_viewport_vars	tracks	Prepares the viewport, camera and active racer variables for drawing one player's view.	
+set_anti_aliasing	tracks	Enables or disables anti-aliasing.	
+render_level_geometry_and_objects	tracks	Works out which segments are visible, then draws the level geometry and the objects in order.	
+render_level_segment	tracks	Draws the opaque or the translucent batches of one level segment.	
+traverse_segments_bsp_tree	tracks	Walks the level's BSP tree to list the segments in drawing order.	
+add_segment_to_order	tracks	Adds a segment to the drawing order if it is in view of the camera.	
+check_if_inside_segment	tracks	Returns whether the active camera is inside a segment, with a small margin (unused).	
+get_level_segment_index_from_position	tracks	Returns the index of the level segment that contains a position.	trackGetBlock
+get_inside_segment_count_xz	tracks	Lists the segments that contain a position in X and Z and returns how many there are.	
+get_inside_segment_count_xyz	tracks	Lists the segments that contain a position in X, Y and Z and returns how many there are.	trackGetCubeBlockList
+block_get	tracks	Returns the level segment with the given index (unused).	
+block_boundbox	tracks	Returns the bounding box of the level segment with the given index.	trackBlockDim
+compute_frustum_planes	tracks	Computes the view frustum planes for the active camera.	
+block_visible	tracks	Returns whether a segment's bounding box is within the camera's view planes.	
+check_if_in_draw_range	tracks	Returns whether an object is within its draw distance and fades it near the limit.	
+segment_set_visibility_bit_unused	tracks	Sets or clears one segment's visibility bit for another segment (unused).	
+get_collision_candidate_data	tracks	Returns pointers to the collision candidate lists (unused).	
+set_collision_mode	tracks	Sets how the collision code responds to walls.	
+get_collision_normal	tracks	Writes the surface normal of the last collision and returns whether a wall was hit.	
+get_wave_properties	tracks	Writes the height and surface normal of the water found at a position.	
+get_level_segment_waves	tracks	Finds the water surfaces of a level segment at a position, sorted by height, and returns how many there are.	
+get_water_height	tracks	Writes the water height at an object's position, using the wave height where waves exist, and the surface normal.	
+collision_get_y	tracks	Writes the heights of every level surface at a position, in order, and returns how many there are.	
+generate_track	tracks	Loads a level model from ROM, turns its offsets into pointers and builds its collision data.	
+segment_init_water	tracks	Lists a segment's water batches and stores its highest water level.	
+get_current_level_model	tracks	Returns the current loaded level geometry.	trackGetTrack
+free_track	tracks	Frees and unloads level data from RAM.	
+segment_init_grid_masks	tracks	Computes the 8x8 grid mask of each triangle in a segment for fast collision checks.	
+track_init_collision	tracks	Computes the collision planes of a segment's triangles and returns their size.	
+trackMakeAbsolute	tracks	Recursively turns the offsets of the segment BSP tree into pointers (unused).	
+shadow_render	tracks	Draws an object's shadow on the ground as a decal.	
+watereffect_render	tracks	Draws the ripple texture on the water surface around a vehicle.	
+shadow_update	tracks	Updates the shadow and water effect of each relevant object in the scene.	
+obj_update_ground_shade	tracks	Moves an object's light level towards that of the ground triangle beneath it.	
+shadow_generate	tracks	Generates shadow geometry for an object.	
+shadow_clip_segment	tracks	Clips an object's shadow square against the ground triangles of a segment.	
+shadow_clip_waves	tracks	Clips an object's water effect square against the wave tiles of a segment.	
+shadow_compute_heights	tracks	Computes the heights of the clipped shadow vertices from their triangle planes.	
+shadow_build_mesh	tracks	Builds the shadow mesh from the clipped polygons, fading and growing it with height.	
+shadow_get_ground_shade	tracks	Returns an object's light level from the shade of the ground under its shadow, weighted by the area of each shadow polygon.	
+points_overlap_rect	tracks	Returns -1 if a set of points overlaps a rectangle in XZ, else 0.	
+polygon_clip	tracks	Clips a triangle against a quad in XZ and returns the resulting point count.	
+shadow_find_ground	tracks	Updates the ground height beneath the shadow object if a triangle lies under it.	
+set_fog	tracks	Sets a player's fog colour and range immediately.	trackSetFog
+get_fog_settings	tracks	Writes the current fog settings to the arguments.	trackGetFog
+reset_fog	tracks	Sets a player's fog to the default values.	trackSetFogOff
+update_fog	tracks	Moves each viewport's fog towards its target while a fog change is active.	
+apply_fog	tracks	Writes the fog colour and range of the active viewport to the display list.	
+obj_loop_fogchanger	tracks	Sets a racer's fog target on passing; its timer ignores PAL, so fog changes 20% slower there.	trackChangeFog
+slowly_change_fog	tracks	Fades the fog to new settings over a time; the timer is not corrected for PAL.	trackFadeFog
+update_perspective_and_envmap	tracks	Updates the stored camera direction and the environment map vectors derived from it (unused).	
+compute_scene_camera_transform_matrix	tracks	Computes the camera direction used for environment mapping.	
+generate_collision_candidates	collision	Lists the level and object triangles near a moving object for resolve_collisions.	
+compute_grid_overlap_mask	collision	Returns a 16-bit mask of the grid cells of a segment's bounding box that a rectangle overlaps.	
+resolve_collisions	collision	Collides moving points with the candidate triangles and corrects their positions.	
+lights_free	lights	Frees all lights from RAM.	freeLights
+lights_init	lights	Allocates RAM for all buffers containing light source properties.	setupLights
+light_add_from_level_object_entry	lights	Creates a light source from a level object entry.	
+light_add_from_object_header	lights	Creates a light source from an entry of an object header and attaches it to the object.	addObjectLight
+light_disable	lights	Turns a light source off (unused).	turnLightOff
+light_enable	lights	Turns a light source on (unused).	turnLightOn
+light_toggle	lights	Switches a light source between on and off (unused).	
+light_setup_colour_change	lights	Starts a gradual colour change of a light source (unused).	
+light_setup_intensity_change	lights	Starts a gradual intensity change of a light source (unused).	
+light_update_all	lights	Loops through all active lights and updates their properties.	lightUpdateLights
+light_update	lights	Updates an active light's properties.	
+light_remove	lights	Removes a light from the active light list.	killLight
+light_count	lights	Returns the number of active lights.	lightGetLights
+light_update_shading	lights	Updates an object's shading from the lights near it.	
+light_update_ambience	lights	Mixes ambient lights into the first shading buffer entry, weighted by intensity.	
+light_distance_calc	lights	Returns a light's intensity at the current distance using its falloff type.	lightDistanceCalc
+light_direction_calc	lights	Returns how directly a light points at the current position (dot product, never negative).	lightDirectionCalc
+obj_init_scenery	object_functions	Level scenery init behaviour: sets rotation and scale based off spawn info.	
+obj_loop_scenery	object_functions	Level scenery loop behaviour: when hit by a racer, give it an elastic behaviour as feedback.	
+obj_init_fireball_octoweapon	object_functions	Bubbler boss obstacle init behaviour: sets hitbox info so it can be interacted with.	
+obj_loop_fireball_octoweapon	object_functions	Bubbler obstacle loop function: moves the mines and bubble traps that Bubbler throws during the race.	
+obj_init_lasergun	object_functions	Laser gun init function: sets the face direction and active behaviour modes based on entry data.	
+obj_loop_lasergun	object_functions	Laser gun loop behaviour: a static mounted gun that shoots laserbeams at wherever it's facing.	
+obj_init_laserbolt	object_functions	Laser bolt init function: sets hitbox data so it can be interacted with.	
+obj_loop_laserbolt	object_functions	Laser bolt loop function: moves until it times out or hits a racer or wall.	
+obj_init_torch_mist	object_functions	Torch / Mist init behaviour: sets scale and animation speed based off spawn info.	
+obj_loop_torch_mist	object_functions	Torch / Mist loop behaviour: updates the animation frame based on spawn info's animation speed.	
+obj_init_effectbox	object_functions	Effect box init behaviour: does nothing.	
+obj_loop_effectbox	object_functions	Effect box loop behaviour: searches for any racers that are inside the region.	
+obj_init_trophycab	object_functions	Trophy cabinet init function: sets rotation and hitbox data so it can be collided with.	
+obj_loop_trophycab	object_functions	Trophy cabinet loop function: opens its dialogue when a player runs into it.	
+obj_init_collectegg	object_functions	Fire Mountain egg init function: sets up hitbox data so it can be picked up.	
+obj_loop_collectegg	object_functions	Fire Mountain egg loop function: falls when dropped and hatches after a while when it lies in a player's nest.	
+obj_init_eggcreator	object_functions	Egg Spawner init behaviour: does nothing.	
+obj_loop_eggcreator	object_functions	Egg spawner loop function: spawns an egg whenever it has no egg child.	
+obj_init_lighthouse_rocketsignpost	object_functions	Trophy Race Sign init behaviour: sets size and rotation based off spawn info.	
+obj_loop_rocketsignpost	object_functions	Trophy Race Sign loop behaviour: checks if the player is nearby and if they have tried to initiate dialogue.	
+obj_init_airzippers_waterzippers	object_functions	Air/Water Zipper init behaviour: sets scale and angle based on entry data.	
+obj_loop_airzippers_waterzippers	object_functions	Air/Water Zipper loop behaviour: searches for a racer among its interactions.	
+obj_init_groundzipper	object_functions	Ground Zipper init behaviour: sets scale and angle based on entry data.	
+obj_loop_groundzipper	object_functions	Ground Zipper loop behaviour: searches for a racer among its interactions.	
+obj_init_timetrialghost	object_functions	Time Trial Ghost init function: sets the timestamp frame to 0.	
+obj_loop_timetrialghost	object_functions	Time Trial Ghost loop function: reads the ghost data associated with the header, then has the position and rotation manually set to simulate time trial playback.	
+obj_init_characterflag	object_functions	Character World Portrait init function: sets the scale, but the actual geometry data is built during the update loop.	
+obj_loop_characterflag	object_functions	Character portrait loop function: builds the portrait and picks the texture of the player's character.	
+try_to_collect_egg	object_functions	Attaches the egg to a racer that touches it and is not already carrying one, and hides it.	
+obj_init_stopwatchman	object_functions	Hub world T.T. init behaviour: sets hitbox data to make him solid.	
+obj_loop_stopwatchman	object_functions	Hub world T.T. loop function: walks around, approaches the player and handles his dialogue.	
+play_tt_voice_clip	object_functions	Plays a T.T. voice clip, stopping the one that is playing.	
+obj_init_fish	object_functions	Fish init function: sets the swim path size, height and speed and builds the two-frame fish mesh.	
+obj_loop_fish	object_functions	Fish loop function: swims an oval path with random height changes and a waving tail; removed in multiplayer.	
+obj_init_lavaspurt	object_functions	Lava spurt init function: sets the delay between bursts and the wait before the first one.	
+obj_loop_lavaspurt	object_functions	Lava spurt loop function: plays its animation, then waits for a partly random time.	
+obj_init_posarrow	object_functions	Position arrow init function: starts hidden.	
+obj_loop_posarrow	object_functions	Position arrow loop function: shown over the computer racer in its race position.	
+obj_init_animator	object_functions	Object animator init function: sets up the initial properties of the animator, then calls the loop function once.	animInit
+obj_loop_animator	object_functions	Texture animator loop function: scrolls the texture coordinates of one batch of a level segment.	
+obj_init_animation	object_functions	Animation node init function: sets transform, actor index, cutscene channel and node order.	
+obj_loop_animobject	object_functions	Animated actor loop function: advances it along its path.	
+obj_loop_dooropener	object_functions	Door opener loop function: updates the global variable that indicates whether doors can be forced open.	
+obj_init_overridepos	object_functions	Position override init function: does nothing.	
+obj_loop_overridepos	object_functions	Position override loop function: does nothing (unused).	
+obj_init_wizpigship	object_functions	Wizpig ship init function: does nothing.	
+obj_loop_wizpigship	object_functions	Wizpig ship loop function: follows its path and periodically fires laser bolts forwards.	
+obj_loop_vehicleanim	object_functions	Cutscene Vehicle loop behaviour: performs its set behaviour while having its own handler for the attached vehicle parts.	
+obj_init_hittester	object_functions	Hit tester init function: sets up interaction properties such as flags and hitbox radius.	
+obj_loop_hittester	object_functions	Hit tester loop function: animates the object along its path.	
+obj_init_dynamic_lighting_object	object_functions	Dynamically Lit Prop init behaviour: sets hitbox to add solidity.	
+obj_init_unknown96	object_functions	Init function of two snowball behaviours: makes the object solid with a hitbox radius of 20.	
+obj_init_snowball	object_functions	Rolling snowball init behaviour: sets hitbox to add solidity.	
+obj_loop_snowball	object_functions	Rolling snowball loop behaviour: plays sound at the snowball's position, presumably the sound of it rolling.	
+obj_init_char_select	object_functions	Character select init behaviour: does nothing (unused).	
+obj_loop_char_select	object_functions	Character select loop function: animates the characters and the player signs they hold up.	
+obj_loop_animcamera	object_functions	Camera Animation loop function: follows a path and then writes to the view perspective.	
+obj_init_animcar	object_functions	Racer cutscene target init behaviour: does nothing (unused).	
+obj_loop_animcar	object_functions	Racer cutscene target loop function: serves as a point that racers drive to during cutscenes.	
+obj_init_infopoint	object_functions	Info point (sign) init function: sets rotation, radius, text ID, visibility and hitbox.	
+obj_loop_infopoint	object_functions	Info point loop function: shows its text when a nearby player presses Z.	
+obj_init_smoke	object_functions	Smoke init behaviour: does nothing.	
+obj_loop_smoke	object_functions	Smoke loop behaviour: updates the position and animation frame of the smoke object.	
+obj_init_unknown25	object_functions	Init function of behaviour 0x19: does nothing.	
+obj_loop_unknown25	object_functions	Loop function of behaviour 0x19: plays its sprite animation once and removes itself.	
+obj_init_wardensmoke	object_functions	Taj smoke init function: does nothing.	
+obj_loop_wardensmoke	object_functions	Taj smoke loop function: rises, plays its animation once and removes itself.	
+obj_init_bombexplosion	object_functions	Bomb explosion init function: sets the scale and timers of the explosion animation.	
+obj_loop_bombexplosion	object_functions	Bomb explosion loop function: grows, shrinks and fades the explosion, then removes it.	
+obj_init_teleport	object_functions	Future Fun Land Teleport init behaviour: sets hitbox data based off spawn info.	
+obj_loop_teleport	object_functions	Future Fun Land Teleport loop behaviour: triggers a warp to the space hub world when entered, if active.	
+obj_init_exit	object_functions	Exit init behaviour: sets scale, rotation and hitbox from spawn info.	
+obj_loop_exit	object_functions	Exit loop behaviour: waits for a racer to interact with it, then sets the exit ID for the racer, triggering a level transition on their end.	
+obj_init_cameracontrol	object_functions	Spectate Camera init function: sets the camera ID then signals to update the pathing systems which include spectate cameras.	
+obj_loop_cameracontrol	object_functions	Spectate Cameras loop function: does nothing since all the behaviour is handled globally.	
+obj_init_setuppoint	object_functions	Racer Spawnpoint init function: sets the spawn ID as well as racer index.	
+obj_loop_setuppoint	object_functions	Racer start point loop function: does nothing; the race setup reads these objects directly.	
+obj_init_dino_whale	object_functions	Dinosaur/whale init function: makes the object solid with a hitbox radius of 20.	
+obj_loop_dino_whale	object_functions	Dinosaur/whale loop function: walks or swims along its path, playing footsteps and roaring when a player is near.	
+obj_init_parkwarden	object_functions	Hub world Taj init behaviour: sets hitbox data to give him solidity.	
+set_taj_voice_line	object_functions	Sets the sound ID of Taj's next voice line when spoken to.	
+obj_loop_parkwarden	object_functions	Hub world Taj loop function: walks around, approaches the player and handles his dialogue and challenges.	
+play_taj_voice_clip	object_functions	Plays a Taj voice clip, stopping the one that is playing.	
+obj_loop_gbparkwarden	object_functions	Taj balloon cutscene loop function: does nothing.	
+get_npc_pos_y	object_functions	Returns the Y pos of an NPC when they're in dialogue.	
+obj_init_checkpoint	object_functions	Checkpoint init function: sets direction and scale from its entry and requests a checkpoint rebuild.	
+obj_loop_checkpoint	object_functions	Checkpoint loop function: does nothing; racers check the checkpoints themselves.	
+obj_init_modechange	object_functions	Vehicle changer init function: sets its direction and vehicle ID from its entry.	
+obj_loop_modechange	object_functions	Vehicle changer loop function: changes the vehicle of racers that pass through it.	
+obj_init_bonus	object_functions	Bonus trigger init function: sets its size, facing plane and hitbox.	
+obj_loop_bonus	object_functions	Bonus trigger loop function: raises the bananas of a racer that crosses it to ten if it has fewer.	
+obj_init_goldenballoon	object_functions	Golden Balloon init function: assigns the balloon ID either from the entry, or from the balloon ID table.	
+obj_loop_goldenballoon	object_functions	Golden balloon loop function: hides itself when not available and handles being collected.	
+obj_init_door	object_functions	Door init function: sets all door parameters, which include type, direction and number of balloons needed to open.	
+obj_loop_door	object_functions	Door loop function: if the requirement to open the door is not met, play a jingle and show a message.	
+obj_init_ttdoor	object_functions	T.T. Door init function: a much simpler version of the regular door, but has many of the same attributes.	
+obj_loop_ttdoor	object_functions	T.T. door loop function: opens once the player has the complete T.T. amulet and all 47 balloons.	
+obj_init_trigger	object_functions	Trigger init function: registers itself in the door table and sets its size, facing plane and hitbox.	
+obj_loop_trigger	object_functions	Trigger loop function: when a racer crosses it, shows a text and/or starts an animation actor, once per save in the hub.	
+obj_init_bridge_whaleramp	object_functions	Moving Bridge init function: sets hitbox info and the model from spawn info.	
+obj_loop_bridge_whaleramp	object_functions	Moving bridge loop function: raises or lowers the bridges of Whale Bay and Boulder Canyon.	
+obj_init_rampswitch	object_functions	Ramp switch init function: sets interaction attributes.	
+obj_loop_rampswitch	object_functions	Ramp switch loop function: raises the drawbridge when a player passes through it.	
+obj_init_seamonster	object_functions	Sea monster init function: does nothing, as the sea monster is an unused object.	
+obj_loop_seamonster	object_functions	Sea monster loop function: does nothing, as the sea monster is an unused object.	
+obj_init_fogchanger	object_functions	Fog changer init function: sets the fog's radius.	fogInit
+obj_init_skycontrol	object_functions	Skydome control init behaviour: sets hitbox data and on or off setting based off spawn info.	
+obj_loop_skycontrol	object_functions	Skydome control loop behaviour: when a player goes through this object, enable or disable rendering the skydome depending on setting.	
+obj_init_ainode	object_functions	AI node init function: adds itself to the node list, and then tells the game AI nodes exist.	
+obj_loop_ainode	object_functions	AI node loop function: does nothing.	
+obj_init_treasuresucker	object_functions	Smokey Castle treasure chest init function: sets the owning player from its entry.	
+obj_loop_treasuresucker	object_functions	Smokey Castle treasure chest loop function: takes a nearby player's bananas and spawns the coins that fly into it.	
+obj_init_flycoin	object_functions	Smokey Castle flying coin init function.	
+obj_loop_flycoin	object_functions	Smokey Castle flying coin loop function: flies towards the treasure chest with its given velocity.	
+obj_init_bananacreator	object_functions	Smokey Castle banana spawner init function.	
+obj_loop_bananacreator	object_functions	Smokey Castle banana spawner loop function: spawns a banana whenever its last one is gone.	
+obj_init_banana	object_functions	Banana init function: sets the interaction properties.	
+obj_loop_banana	object_functions	Banana loop function: moves dropped bananas and adds the banana to a racer that touches it.	
+obj_init_silvercoin_adv2	object_functions	Adventure Two silver coin init function: active only in the silver coin challenge of that mode, otherwise removed.	
+obj_init_silvercoin	object_functions	Silver coin init function: active only in the silver coin challenge of the first adventure, otherwise removed.	
+obj_loop_silvercoin	object_functions	Silver coin loop function: rotates and can be collected by human players.	
+obj_init_worldkey	object_functions	Challenge Key init behaviour: sets hitbox info based off spawn info.	
+obj_loop_worldkey	object_functions	Challenge Key loop behaviour: rotates the key and checks to see if the player grabbed it.	
+obj_init_weaponballoon	object_functions	Weapon Balloon init behaviour: sets scale and rotation based off spawn info.	
+obj_loop_weaponballoon	object_functions	Weapon balloon loop function: gives an item to a racer that touches it, then respawns after a while.	
+obj_init_wballoonpop	object_functions	Balloon Burst Effect init behaviour: does nothing.	
+obj_loop_wballoonpop	object_functions	Balloon Burst Effect loop behaviour: does nothing.	
+obj_init_weapon	object_functions	Racer weapon init behaviour: sets hitbox info so racers can interact with it.	
+obj_loop_weapon	object_functions	Weapon loop function: moves rockets and updates traps according to the weapon type.	
+weapon_projectile	object_functions	Moves rockets: standard ones fly forward, homing ones follow the checkpoints, and hits launch the racer.	
+rocket_prevent_overshoot	object_functions	Snaps a level 1 or 3 rocket onto its target when it would overshoot, so that it hits this frame.	
+homing_rocket_prevent_overshoot	object_functions	Snaps a homing rocket onto its target when it would overshoot, so that it hits this frame.	
+reset_rocket_sound_timer	object_functions	Sets the rocket sound timer back to zero.	
+decrease_rocket_sound_timer	object_functions	Counts the rocket sound timer down by one.	
+play_rocket_trailing_sound	object_functions	Plays or updates the flying rocket sound for players close enough to hear it.	
+weapon_trap	object_functions	Handles all the trap weapon behaviour.	
+obj_spawn_effect	object_functions	Creates a special effect at the given position.	
+obj_init_audio	object_functions	Audio object init function: creates an audio point, then removes the object.	
+obj_init_audioline	object_functions	Audio line init function: adds a vertex to an audio line, then removes the object.	audioLineInit
+obj_init_audioreverb	object_functions	Reverb line init function: adds a vertex to a reverb line, then removes the object.	
+obj_init_texscroll	object_functions	Texture scroller init function: sets which level texture to scroll and how fast.	texscrollInit
+obj_loop_texscroll	object_functions	Texture scroller loop function: scrolls the texture coordinates of every level triangle that uses its texture.	
+obj_init_rgbalight	object_functions	Light init function: creates a light source from the level entry.	rgbalightInit
+obj_init_buoy_pirateship	object_functions	Floating buoy init behaviour: sets hitbox data from spawn info.	
+obj_loop_buoy_pirateship	object_functions	Floating buoy loop function: bobs on the waves as a boundary marker of water courses.	
+obj_init_log	object_functions	Spinning log init behaviour: sets scale, angle and hitbox data based off the spawn info.	
+obj_loop_log	object_functions	Spinning log loop function: floats as an obstacle and spins when it is hit.	
+obj_init_weather	object_functions	Weather init function: sets the radius of the weather object.	weatherInit
+obj_loop_weather	object_functions	Weather updater loop behaviour: when passed through by the player, it will update the current weather settings.	
+obj_init_lensflare	object_functions	Lens flare init function: registers the object as the lens flare source.	
+obj_init_lensflareswitch	object_functions	Lens flare switch init function: registers an area in which the lens flare is hidden.	
+obj_init_wavegenerator	object_functions	Wave generator init function: adds a wave source to the wave system.	
+obj_init_butterfly	object_functions	Butterfly init function: resets its state and builds the two-winged mesh.	
+obj_loop_butterfly	object_functions	Butterfly loop function: flies around, reacts to nearby racers and flaps its wings.	
+obj_init_midifade	object_functions	Music fade box init function: computes its trigger plane and bounding box and copies the channel settings.	
+obj_init_midifadepoint	object_functions	Music fade point init function: sets its inner and outer radius and channel settings.	
+obj_init_midichset	object_functions	Music channel set init function: stores its channel mask and settings.	
+obj_init_bubbler	object_functions	Init function of the bubble particle emitter (not the boss of that name).	bubblerInit
+obj_loop_bubbler	object_functions	Loop function of the bubble particle emitter: switches its emitter on and off at random.	
+obj_init_boost	object_functions	Boost object init function: points it at the boost data of its racer.	
+obj_init_unknown94	object_functions	Init function of behaviour 0x5E: does nothing.	
+obj_loop_unknown94	object_functions	Loop function of behaviour 0x5E: does nothing.	
+obj_init_rangetrigger	object_functions	Ranged particle emitter init function: does nothing.	
+obj_loop_rangetrigger	object_functions	Ranged particle emitter loop function: emits its particles while a racer is in range.	rangetriggerControl
+obj_init_frog	object_functions	Overworld Frog init function: sets the home position to where it is currently.	
+obj_loop_frog	object_functions	Overworld frog loop function: hops, skips, jumps around.	
+obj_loop_pigrocketeer	object_functions	Wizpig rocket loop function: updates the boost flames coming out of the rocket.	
+obj_init_levelname	object_functions	Level name init function: sets the level ID and radius from its entry.	
+obj_loop_levelname	object_functions	Level name loop function: shows the level's name on screen when a player is near its entrance.	
+obj_loop_wizghosts	object_functions	Wizpig ghost loop function: moves along its path while cycling its sprite animation.	
+racer_ai_decide	racer	Main AI racer decision code: rubber-banding, item use and lane choice based on the AI behaviour table.	
+increment_ai_behaviour_chances	racer	Raises the action chances in the AI behaviour table by their step values.	
+racer_AI_pathing_inputs	racer	Calls the AI input function that matches the race type.	
+roll_percent_chance	racer	Returns true with the given percent chance.	
+racer_ai_challenge	racer	AI input for the battle and banana challenges.	
+racer_update_eggs	racer	Updates the egg challenge state shared by all racers: hatching, held and hatched eggs.	
+racer_ai_eggs	racer	AI input for the egg challenge, which steers straight at its current target instead of following a path.	
+racer_ai_race	racer	AI input for normal races: steers along the checkpoint spline, then runs the AI decision code.	
+update_hovercraft	racer	Hovercraft vehicle physics and input.	
+racer_attack_handler_hovercraft	racer	Applies the effect of a hit or attack to a racer in a hovercraft.	
+update_camera_hovercraft	racer	Handles the camera movement when the player is driving a hovercraft.	
+rotate_racer_in_water	racer	Tilts a racer floating on water according to the waves and its turning direction.	
+update_plane	racer	Plane vehicle physics and input.	
+apply_plane_tilt_anim	racer	Leans the driver when a plane turns left or right.	
+racer_attack_handler_plane	racer	Applies the effect of a hit or attack to a racer in a plane.	
+update_camera_plane	racer	Handles the camera behind a plane.	
+update_loop_the_loop	racer	Moves a racer through a loop-the-loop.	
+update_camera_loop	racer	Handles the camera movement when the player is on a loop-the-loop.	
+update_carpet	racer	Updates the carpet that Taj rides during his hub world challenges.	
+obj_init_racer	racer	Initialises the basic properties of each racer object.	
+update_player_racer	racer	Main update function of player controlled racers.	
+set_racer_tail_lights	racer	Turns a car's tail lights on while braking or driving in dark places.	
+update_car	racer	Car vehicle physics and input for players, AI racers and car type bosses.	
+racer_approach_object	racer	Moves a racer onto its approach target object, copying the rotation and deriving the velocity from the distance.	
+apply_vehicle_rotation_offset	racer	Applies the visual tilt of a vehicle.	
+update_player_car_velocity_ground	racer	Computes a player car's velocity from engine, steering and surface grip while on the ground.	
+should_taj_teleport	racer	Returns true if Taj has been told to teleport.	
+set_taj_status	racer	Sets Taj's interaction status.	
+handle_racer_head_turning	racer	Turns a racer's head towards a nearby racer.	
+slowly_reset_head_angle	racer	Turns a racer's head back to the front over time.	
+turn_head_towards_object	racer	Sets a racer's head angle target so that the character looks at an object.	
+update_car_driver_anim	racer	Chooses and runs the car driver's animation from steering, braking, item use and damage state.	
+play_car_driver_anim	racer	Steps one car driver animation between its start and end frames.	
+racer_spinout_car	racer	Spins a car without steering control until the spinout timer runs out.	
+update_car_velocity_offground	racer	Computes a car's velocity while it is in the air or in water.	
+handle_car_steering	racer	Handles the steering input of all cars.	
+car_get_down_vector	racer	Computes the ground-relative down vector of a car from its rotation (stored in roll, yaw, pitch).	
+handle_car_velocity_control	racer	Turns the accelerate and brake input into throttle and brake values for cars.	
+update_car_wheels	racer	Animates a car's wheels: spin, steering, suspension height and size.	
+racer_attack_handler_car	racer	Applies the effect of a hit or attack to a racer in a car.	
+update_onscreen_AI_racer	racer	Full physics for AI racers that are on screen or nearby.	
+update_car_velocity_ground	racer	Computes an AI car's velocity while on the ground.	
+update_racer_collision	racer	Collides a racer's spheres with the level and objects, then updates its position, tilt, grounded wheels and surfaces.	
+onscreen_ai_racer_physics	racer	Runs the collision of an on-screen AI racer.	
+handle_racer_items	racer	Handles item use: activates the held weapon, magnet, shield or boost.	
+play_char_horn_sound	racer	Plays the character's horn sound.	
+racer_find_target	racer	Returns the best target racer for the magnet and homing rockets and writes its distance.	
+racer_activate_magnet	racer	Pulls a racer towards its magnet target until it gets close or the timer runs out.	
+racer_play_sound	racer	Plays a sound at a racer's position.	
+racer_play_sound_after_delay	racer	Queues a sound to be played by a racer after a delay.	
+play_random_character_voice	racer	Plays a random character voice clip from the given offset.	
+handle_racer_top_speed	racer	Sets a racer's top speed from its bananas and state; zero before the race starts.	
+racer_update_axes	racer	Computes a racer's forward, up and right vectors from its rotation.	
+drop_bananas	racer	Makes a racer that was hit drop up to two bananas on the ground.	
+handle_base_steering	racer	Moves the steering value towards the stick position.	
+update_player_camera	racer	Updates a player's camera by calling the function for its camera mode.	
+second_racer_camera_update	racer	Updates the racer camera once more after all racers have moved.	
+update_camera_car	racer	Handles the camera behind a car.	
+update_camera_finish_challenge	racer	Handles the camera movement when the player has finished a challenge.	
+update_camera_finish_race	racer	Handles the camera movement when the player has finished the race.	
+update_camera_fixed	racer	Keeps the camera in place while it turns to follow the racer.	
+set_position_goal_from_path	racer	Computes the point on the checkpoint path that an AI racer should head for.	
+racer_update_path_progress	racer	Tracks a racer's progress along the checkpoint path, going back over checkpoints and detecting wrong-way driving.	
+get_timestamp_from_frames	racer	Converts a frame count into minutes, seconds and hundredths.	
+allocate_ghost_data	racer	Allocates the ghost data heap into memory.	
+timetrial_reset_player_ghost	racer	Resets all the player ghost playback variables to default.	
+timetrial_swap_player_ghost	racer	Swaps the two player ghost buffers and stores the level ID of the ghost.	
+timetrial_map_id	racer	Returns the current map ID associated with the time trial ghost.	
+timetrial_load_player_ghost	racer	Loads the player ghost from the Controller Pak.	
+load_tt_ghost	racer	Loads the T.T. ghost nodes of a track from ROM.	
+timetrial_free_staff_ghost	racer	Frees the staff ghost from memory if it exists.	
+timetrial_write_player_ghost	racer	Writes the player ghost to the Controller Pak and returns the result.	
+timetrial_ghost_write	racer	Records the racer's position and rotation in the ghost data every half second.	
+timetrial_ghost_full	racer	Returns true if the time trial ghost has reached its size limit.	
+timetrial_ghost_read	racer	Moves a time trial ghost by interpolating its recorded half-second nodes; returns false at the end.	
+disable_racer_input	racer	Blocks the player's input until the end of the current update.	
+racer_set_dialogue_camera	racer	Makes the camera swing to the side for a dialogue.	
+drm_checksum_balloon	racer	Anti-tamper check that sums the code of obj_loop_goldenballoon and makes the racers' heads spin on a mismatch.	
+racer_enter_door	racer	Takes control away from the player and drives the racer through a door.	
+update_AI_racer	racer	Main update function of computer controlled racers.	
+update_offscreen_AI_racer	racer	Cheap movement for off-screen AI racers: follows the checkpoint spline without collision.	
+drm_vehicle_traction	racer	Anti-tamper penalty: sets the traction of the first surface type to 0.05.	
+racer_update_progress	racer	Updates a racer's lap and checkpoint progress when it passes a checkpoint.	
+racer_special_init	vehicle_tricky	Sets up the hitbox of a boss vehicle, removes its normal vehicle sound and resets the boss cutscene timer.	
+update_tricky	vehicle_tricky	Updates the Tricky boss vehicle (Dino Domain).	
+set_boss_voice_clip_offset	vehicle_tricky	Sets the voice clip table of the current boss.	
+racer_boss_sound_spatial	vehicle_tricky	Plays a random boss voice clip from the given group at a world position.	
+play_random_boss_sound	vehicle_tricky	Plays a random boss voice clip from the given group.	
+racer_boss_finish	vehicle_tricky	Starts the cutscene that follows a boss race and saves the result.	
+fade_when_near_camera	vehicle_tricky	Fades an object that is too close to the camera.	
+update_bluey	vehicle_bluey	Updates the Bluey boss vehicle (Snowflake Mountain).	
+update_smokey	vehicle_smokey	Updates the Smokey boss vehicle (Dragon Forest); also used for the pterodactyl vehicle.	
+spawn_boss_hazard	vehicle_smokey	Spawns a boss hazard when the boss passes one of the hazard points on the course.	
+update_bubbler	vehicle_bubbler	Updates the Bubbler boss vehicle (Sherbet Island).	
+update_wizpig	vehicle_wizpig	Updates the Wizpig vehicle of the first race against him.	
+update_rocket	vehicle_rocket	Updates the rocket that Wizpig rides in the rematch.	
+allocate_object_model_pools	object_models	Allocates the object model tables; also sums the code of render_scene as an anti-tamper check.	
+object_model_init	object_models	Loads an object model, or reuses it if already loaded, and returns a new instance of it.	
+model_instance_init	object_models	Creates an object's instance of a model, with its own vertex copies if it is animated or shaded.	createModelInstance
+free_3d_model	object_models	Drops a reference to an object model and frees it when none remain.	ModFreeModel
+free_model_data	object_models	Frees all associated meshes, textures and animations from the model.	
+model_init_collision	object_models	Builds the collision planes of an object model: face planes and edge bisector planes.	
+model_link_facets	object_models	Links each collision facet edge to the neighbouring triangle's plane.	
+model_find_adjacent_tri	object_models	Finds the triangle that shares an edge with another triangle; returns its index or -1.	
+model_edges_match	object_models	Returns nonzero if two edges use the same vertices or nearly the same positions.	
+model_init_normals	object_models	Computes the vertex normals of a model for its lit or environment-mapped batches; returns 0 on success.	
+model_anim_offset	object_models	Limits how many animations are loaded for the next models.	
+model_anim_init	object_models	Loads the animations listed for a model in the animation table.	
+obj_clamp_animation	object_models	Clamps an object's model index, animation ID and frame to valid values.	
+obj_animate	obj_animate	Builds an object's vertices for the current animation frame (handwritten assembly).	
+alCSPNew	libultra/audio/mips1/csplayer	Initialises a compressed sequence player.	
+__CSPVoiceHandler	libultra/audio/mips1/csplayer	Synthesiser callback of the compressed sequence player; processes the queued events that are due.	
+__CSPPostNextSeqEvent	libultra/audio/mips1/csplayer	Queues the time of the next event of the current sequence.	
+__CSPHandleNextSeqEvent	libultra/audio/mips1/csplayer	Reads the next event of the sequence and passes it to the matching handler.	
+__CSPHandleMIDIMsg	libultra/audio/mips1/csplayer	Handles a MIDI message of the sequence: notes, controllers, programs and pitch bend.	
+__CSPHandleMetaMsg	libultra/audio/mips1/csplayer	Handles a tempo change event of the sequence.	
+__CSPRepostEvent	libultra/audio/mips1/csplayer	Moves a queued event to a new time.	
+__setUsptFromTempo	libultra/audio/mips1/csplayer	Computes the microseconds per tick of the sequence from its tempo.	
+alSeqpSendCtrl5F	libultra/audio/mips1/unknown_064690	Posts a MIDI controller 0x5F message with the given value to a sequence player.	
+alSeqChOff	libultra/audio/mips1/seqchannel	Turns a channel of a sequence player off (not part of the standard library).	
+alSeqChOn	libultra/audio/mips1/seqchannel	Turns a channel of a sequence player on (not part of the standard library).	
+alCSPSetFadeIn	libultra/audio/mips1/cspsetfadein	Posts a MIDI controller 8 message, used here as a channel fade volume, to a compressed sequence player.	
+alCSPGetFadeIn	libultra/audio/mips1/cspgetfadein	Returns the fade volume of a channel of a compressed sequence player.	
+alFxPull	libultra/audio/mips1/reverb	Builds the audio commands of the effect (reverb/echo) unit for one frame.	
+alFxParam	libultra/audio/mips1/reverb	Sets a parameter of the effect unit, such as its source filter.	
+alFxParamHdl	libultra/audio/mips1/reverb	Changes one coefficient of the effect unit's delay line while it runs.	
+_loadOutputBuffer	libultra/audio/mips1/reverb	Loads one delay tap of the effect into DMEM, resampling it if it is modulated.	
+_loadBuffer	libultra/audio/mips1/reverb	Loads samples from the circular delay line of the effect.	
+_saveBuffer	libultra/audio/mips1/reverb	Saves samples to the circular delay line of the effect.	
+_filterBuffer	libultra/audio/mips1/reverb	Applies the low-pass filter of a delay tap.	
+_doModFunc	libultra/audio/mips1/reverb	Advances the triangle wave that modulates a delay tap.	
+alFxReverbSet	libultra/audio/mips1/reverb	Sets the global switch of the effect unit (not part of the standard library).	
+_alFxEnabled	libultra/audio/mips1/reverb	Returns the global switch of the effect unit.	
+init_lpfilter	libultra/audio/mips1/drvrnew	Computes the coefficients of a low-pass filter.	
+alFxNew	libultra/audio/mips1/drvrnew	Initialises the effect unit and its delay line from a preset or custom parameters.	
+alEnvmixerNew	libultra/audio/mips1/drvrnew	Initialises an envelope mixer filter.	
+alLoadNew	libultra/audio/mips1/drvrnew	Initialises the sample loading filter of a voice.	
+alResampleNew	libultra/audio/mips1/drvrnew	Initialises a resampling filter.	
+alAuxBusNew	libultra/audio/mips1/drvrnew	Initialises an auxiliary bus.	
+alMainBusNew	libultra/audio/mips1/drvrnew	Initialises the main bus.	
+alSaveNew	libultra/audio/mips1/drvrnew	Initialises the filter that saves the final output buffer.	
+alSynNew	libultra/audio/mips1/synthesizer	Initialises the synthesiser: voices, buses, effect unit and parameter updates.	
+alAudioFrame	libultra/audio/mips1/synthesizer	Builds the audio command list for one frame of output samples.	
+__allocParam	libultra/audio/mips1/synthesizer	Takes a parameter update from the synthesiser's free list.	
+__freeParam	libultra/audio/mips1/synthesizer	Returns a parameter update to the synthesiser's free list.	
+_collectPVoices	libultra/audio/mips1/synthesizer	Moves the physical voices waiting to be freed to the free list.	
+_freePVoice	libultra/audio/mips1/synthesizer	Puts a physical voice on the list of voices waiting to be freed.	
+__timeToSamplesNoRound	libultra/audio/mips1/synthesizer	Converts microseconds to a sample count without rounding (named _timeToSamplesNoRound in the other builds' symbols).	
+_timeToSamples	libultra/audio/mips1/synthesizer	Converts microseconds to a sample count that is a multiple of the audio block size.	
+__nextSampleTime	libultra/audio/mips1/synthesizer	Finds the sequence player whose callback is due next.	
+alSynAllocFX	libultra/audio/mips1/synallocfx	Allocates an effect unit on an auxiliary bus.	
+alAuxBusPull	libultra/audio/mips1/auxbus	Builds the audio commands of the sources of an auxiliary bus.	
+alAuxBusParam	libultra/audio/mips1/auxbus	Adds or removes a source of an auxiliary bus.	
+alSynMoveAuxBus	libultra/audio/mips1/auxbus	Moves a voice from its current auxiliary bus to another one.	
+alSynSetPan	libultra/audio/mips1/synsetpan	Sets the pan of a voice.	
+set_stereo_pan_mode	libultra/audio/mips1/synstartvoiceparam	Sets how panning is applied: 0 stereo, 1 mono, 2 reduced width (not part of the standard library).	
+get_stereo_pan_mode	libultra/audio/mips1/synstartvoiceparam	Returns the panning mode.	
+modify_panning	libultra/audio/mips1/synstartvoiceparam	Adjusts a pan value for the panning mode: unchanged, centred or halved.	
+alSynStartVoiceParams	libultra/audio/mips1/synstartvoiceparam	Starts a voice with a given wavetable, pitch, volume, pan and effect mix.	
+mainproc	main	Boot function: initialises the OS and starts the main (idle) thread.	boot
+thread1_main	main	Creates the crash handler and game threads, then idles at priority zero.	
+thread3_verify_stack	main	Checks the guard values at both ends of the game thread's stack and reports an overflow.	bootCheckStack
+cam_init	camera	Sets up the matrix stack, cameras and default projection; also compares a boot code word in ROM and sets a flag that spoils the viewport on mismatch.	camInit
+cam_set_zoom	camera	Sets the zoom level of one of the four player cameras.	
+enable_pal_viewport_height_adjust	camera	Turns the PAL viewport height adjustment on or off; only effective on PAL consoles.	
+cam_shake_off	camera	Disables camera shake.	
+cam_shake_on	camera	Enables camera shake.	
+cam_get_fov	camera	Returns the current camera's field of view (unused).	camGetFOV
+cam_set_fov	camera	Sets the field of view and recalculates the perspective matrix.	camSetFOV
+cam_reset_fov	camera	Recalculates the default perspective matrix (unused).	
+mtx_get_modelmtx_s16	camera	Returns the current fixed-point model matrix (unused).	
+cam_get_viewport_layout	camera	Returns the number of active viewports.	
+get_current_viewport	camera	Returns the index of the active view.	camGetMode
+camera_init_tracks_menu	camera	Initialises the cameras for the track select menu.	
+get_distance_to_active_camera	camera	Returns the distance from a position to the active camera.	
+camera_reset	camera	Resets the active camera to a position and rotation.	
+write_to_object_render_stack	camera	Places one of the cutscene cameras at a position and rotation and switches to the cutscene cameras (its name is misleading).	
+check_if_showing_cutscene_camera	camera	Checks if the misc camera view is active.	camIsUserView
+disable_cutscene_camera	camera	Disables the cutscene camera, returning it to the conventional mode.	
+cam_set_layout	camera	Sets the viewport layout and returns its number of cameras.	
+set_active_camera	camera	Selects the active camera (0-3).	camSetView
+copy_viewports_to_stack	camera	Converts each player's view frame to RSP viewports for the coming frame.	
+camEnableUserView	camera	Enables a custom viewport, optionally with extended background drawing.	
+camDisableUserView	camera	Disables a custom viewport.	
+check_viewport_background_flag	camera	Returns whether the current viewport draws an extended background.	
+viewport_menu_set	camera	Sets a viewport to the given edges.	camSetUserView
+set_viewport_properties	camera	Sets the selected viewport's coordinate offsets and view size.	
+copy_viewport_background_size_to_coords	camera	Writes the scissor area of a viewport to the arguments, for drawing backgrounds.	camGetVisibleUserView
+copy_viewport_frame_size_to_coords	camera	Writes the area of a viewport to the arguments.	camGetUserView
+copy_framebuffer_size_to_coords	camera	Writes the framebuffer area to the arguments (unused).	camGetWindowLimits
+viewport_main	camera	Sets the RSP viewport and scissor for the active camera's screen area and applies its matrices.	
+viewport_scissor	camera	Sets the RDP scissor to the area of the active menu viewport.	camSetScissor
+cam_update_matrices	camera	Builds the view, projection and inverse view matrices of the active camera.	camGetPlayerProjMtx / camSetProjMtx
+set_ortho_matrix_height	camera	Sets the Y value of the Y axis in the matrix to the passed value.	camOrthoYAspect
+mtx_ortho	camera	Loads a matrix for 2D drawing.	camStandardOrtho
+mtx_perspective	camera	Loads the perspective matrix.	camStandardPersp
+viewport_rsp_set	camera	Sets the RSP viewport onscreen to the given properties.	camSetViewport
+viewport_reset	camera	Resets the viewport back to default.	camResetView
+mtx_world_origin	camera	Loads the camera matrix with its position at the world origin.	camOffsetZero
+cam_set_sprite_anim_mode	camera	Sets the sprite animation mode.	
+render_sprite_billboard	camera	Renders a sprite in 3D space as a billboard.	
+render_ortho_triangle_image	camera	Draws a menu image made of triangles at a position, rotation and scale on screen.	
+mtx_shear_push	camera	Pushes a model matrix with rotation, scale and shear and loads it to the RSP.	
+mtx_cam_push	camera	Pushes an object's model matrix, combines it with the camera matrices and loads the result to the RSP.	camPushModelMtx
+mtx_head_push	camera	Pushes the matrix that turns a character's head and loads it to the RSP.	
+get_modelmatrix_vector	camera	Writes the camera-relative position stored with the current model matrix to the arguments (unused).	
+mtx_pop	camera	Pops the model matrix stack and reloads the matrix below it.	
+cam_move	camera	Moves the camera with the given velocities (unused).	
+cam_move_dir	camera	Moves the camera with velocities accounting for face direction (unused).	
+cam_rotate	camera	Rotates the camera with the given angles (unused).	
+cam_get_active_camera_no_cutscenes	camera	Returns the active player camera, ignoring cutscene cameras.	
+cam_get_active_camera	camera	Returns the active camera.	camGetPtr
+cam_get_cameras	camera	Returns the camera array, or the cutscene cameras while one is active.	camGetListPtr
+get_projection_matrix_f32	camera	Returns the current floating point projection matrix.	camGetInvProjMtx
+get_projection_matrix_s16	camera	Returns the current fixed point projection matrix.	camGetProjOrgMtx
+get_camera_matrix	camera	Returns the current camera matrix.	camGetRotationMtx
+get_distance_to_camera	camera	Returns the view-space depth of a position.	
+set_camera_shake_by_distance	camera	Shakes the cameras near a source according to their distance.	
+set_camera_shake	camera	Applies a shake to all active cameras.	
+debug_print_fixed_matrix_values	camera	Prints a fixed point matrix to the debug output (unused).	
+debug_print_float_matrix_values	camera	Prints a floating point matrix to the debug output (unused).	
+si_mesg	joypad	Returns the serial interface message queue.	joyMessageQ
+input_init	joypad	Initialises the controllers and returns the status.	joyInit
+input_update	joypad	Runs the pending save reads and writes selected by the flags, then reads the controllers.	joyRead
+input_assign_players	joypad	Maps the first four players to the controllers in port order.	joyResetMap
+charselect_assign_players	joypad	Maps players to controllers so that the ones that joined on the character select screen come first.	joyCreateMap
+input_player_id	joypad	Returns the controller assigned to a player.	joyGetController
+input_swap_id	joypad	Swaps the controllers of players one and two.	
+input_held	joypad	Returns the buttons that are currently pressed down on the controller.	joyGetButtons
+input_pressed	joypad	Returns the buttons that are newly pressed during that frame.	joyGetPressed
+input_released	joypad	Returns the buttons that are no longer pressed in that frame.	joyGetReleased
+input_clamp_stick_x	joypad	Returns a player's horizontal stick value with dead zone, limited to +/-70.	joyGetStickX
+input_clamp_stick_y	joypad	Returns a player's vertical stick value with dead zone, limited to +/-70.	joyGetStickY
+input_clamp_stick_mag	joypad	Applies the dead zone to a stick value and limits it to +/-70.	
+drm_disable_input	joypad	Anti-tamper penalty that masks out newly pressed and released buttons; called when the check in level_global_init fails.	joySetSecurity
+level_global_init	game	Builds the level table from the level headers, loads the level names and sums the code of viewport_rsp_set as an anti-tamper check.	
+leveltable_header_b0	game	Returns field 0xB0 of a level header from the level table, 3600 in every level, or 3600 for an invalid level ID (unused).	
+search_level_properties_forwards	game	Searches the level table forwards for a level with the given properties (unused).	
+search_level_properties_backwards	game	Searches the level table backwards for a level with the given properties (unused).	
+leveltable_non_challenge_count	game	Returns the number of tracks that aren't challenge maps (unused).	
+leveltable_world_level_count	game	Returns the number of levels that belong to one hub world (unused).	
+leveltable_vehicle_default	game	Returns the default vehicle of a level.	
+leveltable_vehicle_usable	game	Returns the vehicles that may be used in a level.	
+leveltable_type	game	Returns the race type of a level.	
+leveltable_world	game	Returns the world a level belongs to.	
+level_world_id	game	Returns the ID of the current hub world.	
+level_count	game	Writes the level and hub count to the two arguments passed through.	
+level_is_race	game	Returns true if the current event is a regular race or a boss race.	
+level_load	game	Loads a level: header, music, fog, weather and geometry; also picks boss and Wizpig intro cutscenes.	levelInit
+level_music_start	game	Starts the level's music if it has any.	
+level_id	game	Returns the current map ID.	
+level_type	game	Returns the race type ID of the current level.	levelGetType
+level_header	game	Returns the header data of the current level.	levelGetLevel
+level_header_count	game	Returns the amount of level headers there are in the game (unused).	
+level_name	game	Returns the name of the level from the passed ID.	
+level_free	game	Stops the audio and frees the track, weather and wave data.	
+aitable_init	game	Loads the AI behaviour table for the race type and difficulty.	
+aitable_free	game	Frees the AI behaviour table from memory.	
+aitable_get	game	Returns the behaviour value table for AI racers.	
+race_is_adventure_2P	game	Returns whether it is a standard race with two players in adventure mode.	
+level_properties_push	game	Pushes the current level data onto a stack.	
+level_properties_pop	game	Reads the level data from the stack, then pops it.	
+level_properties_reset	game	Clears the level property stack.	
+level_properties_get	game	Returns the position of the level property stack.	
+level_get_start_flag	game	Returns a level start flag set by level_load for replayed Wizpig races; its first read after that returns 0.	
+thread3_main	thread3_main	Game thread: initialises the game and runs the main loop until reset is pressed.	mainThread
+init_game	thread3_main	Initialises memory, controllers, video, audio and the core assets at boot.	mainInitGame
+main_game_loop	thread3_main	Runs one frame: updates the active game mode, builds the display list, draws and swaps buffers.	
+load_next_ingame_level	thread3_main	Loads the next level for play with the given settings.	
+load_level_game	thread3_main	Loads a level for play with the current cutscene ID, setting up HUD, sound and particles.	
+unload_level_game	thread3_main	Frees the level and everything allocated for play.	
+mode_game	thread3_main	Runs the in-game mode: updates objects, draws the scene and HUD, and handles pausing and level changes.	
+set_drumstick_unlock_transition	thread3_main	Starts the transition to the cutscene that shows the unlocked Drumstick.	
+race_postrace_type	thread3_main	Selects the post-race viewport style from the way the race finished.	
+apply_level_settings	thread3_main	Loads the next level's map, entrance and cutscene from the pending level settings.	
+set_level_settings_from_exit	thread3_main	Copies the destination data of an exit object to the pending level settings.	
+get_game_mode	thread3_main	Returns the current game mode.	
+set_game_mode	thread3_main	Sets the current game mode (unused).	mainSetMode
+load_menu_with_level_background	thread3_main	Starts a menu with a level loaded behind it.	
+set_level_default_vehicle	thread3_main	Sets the default vehicle option from the current loaded level.	
+set_vehicle_id_for_menu	thread3_main	Sets the vehicle used by the next level loaded for a menu.	
+get_level_default_vehicle	thread3_main	Gets the default vehicle option, set by a loaded level.	
+load_level_menu	thread3_main	Loads a level for use behind a menu.	
+unload_level_menu	thread3_main	Frees the level loaded behind a menu.	
+update_menu_scene	thread3_main	Updates and draws the level shown behind a menu.	
+mode_menu	thread3_main	Runs the menu mode: updates the current menu and starts levels or other modes when it asks for them.	
+load_level_for_menu	thread3_main	Replaces the level shown behind the current menu.	
+calc_and_alloc_heap_for_settings	thread3_main	Allocates the global game settings block with space for every level's records.	
+init_racer_headers	thread3_main	Sets the init values for each racer based on which character they are and which player they are.	
+clear_lap_records	thread3_main	Clears the best lap and/or course times according to the flags.	
+clear_game_progress	thread3_main	Sets all game progression values to their default, as if it were a new game.	
+reset_save_data	thread3_main	Calls functions to set all game save data to the default (unused).	
+get_settings	thread3_main	Returns the global game settings.	
+is_game_paused	thread3_main	Returns the value in gIsPaused.	
+is_postrace_viewport_active	thread3_main	Returns whether the shrunken post-race viewport is shown.	
+is_reset_pressed	thread3_main	Returns nonzero once the console's reset button has been pressed.	mainResetPressed
+get_ingame_map_id	thread3_main	Returns the current level ID while in-game.	
+mark_to_read_flap_times	thread3_main	Marks a flag to read flap times from the eeprom (unused).	
+mark_to_read_course_times	thread3_main	Marks a flag to read course times from the eeprom (unused).	
+mark_to_read_flap_and_course_times	thread3_main	Marks a flag to read both flap times and course times from the eeprom.	
+mark_read_save_file	thread3_main	Flags one save file to be read from EEPROM.	
+mark_read_all_save_files	thread3_main	Flags all save files to be read from EEPROM.	
+mark_to_write_flap_times	thread3_main	Marks a flag to write flap times to the eeprom.	
+mark_to_write_course_times	thread3_main	Marks a flag to write course times to the eeprom.	
+mark_to_write_flap_and_course_times	thread3_main	Marks a flag to write both flap times and course times to the eeprom.	
+force_mark_write_save_file	thread3_main	Flags a save file to be written to EEPROM, without conditions.	mainSaveGame
+safe_mark_write_save_file	thread3_main	Flags a save file to be written, unless in tracks mode or outside normal gameplay.	mainSaveGame2
+mark_save_file_to_erase	thread3_main	Flags a save file to be erased from EEPROM.	
+mark_read_eeprom_settings	thread3_main	Flags the EEPROM settings to be read; the flag bits overlap the save file number (a bug) (unused).	
+mark_write_eeprom_settings	thread3_main	Flags the EEPROM settings to be written; the flag bits overlap the save file number (a bug).	
+alloc_displaylist_heap	thread3_main	Allocates the display list buffers for the given number of players.	
+drm_validate_dmem	thread3_main	Anti-tamper check at boot that the first word of RSP DMEM is -1; a failure adds a delay loop to every frame.	
+default_alloc_displaylist_heap	thread3_main	Allocates the display list buffers for four players.	
+level_transition_begin	thread3_main	Starts a screen transition and schedules the level change that follows it.	
+level_restart_transition_unused	thread3_main	Starts a fade out and a delayed level reload of type 1 (unused).	
+begin_trophy_race_teleport	thread3_main	Starts the transition to a trophy race.	
+begin_lighthouse_rocket_cutscene	thread3_main	Starts the lighthouse rocket cutscene if the trophy races and Wizpig 1 are done and it has not played yet.	
+begin_level_teleport	thread3_main	Starts a transition to the given level.	
+set_pause_lockout_timer	thread3_main	Sets how many frames pausing stays disabled.	
+swap_lead_player	thread3_main	Swaps the data of players one and two in two-player adventure.	
+set_frame_blackout_timer	thread3_main	Skips the display of the next two frames.	
+mode_intro	thread3_main	Waits a few frames for START (which opens the Controller Pak menu), then loads the intro.	
+is_controller_missing	thread3_main	Returns TRUE if the game doesn't detect any controllers.	mainDemoOnly
+drm_validate_imem	thread3_main	Anti-tamper check at boot that the first word of RSP IMEM is 0x17D7, left there when the console starts with a CIC-6103.	
+interrupts_disable	math_util	Disables interrupts and returns the previous mask.	disableInterrupts
+interrupts_enable	math_util	Restores an interrupt mask returned by interrupts_disable.	enableInterrupts
+set_gIntDisFlag	math_util	Sets the flag that lets interrupts_disable and interrupts_enable have an effect.	setIntDisFlag
+get_gIntDisFlag	math_util	Returns the flag that lets interrupts_disable and interrupts_enable have an effect (unused).	getIntDisFlag
+mtx_to_mtxs	math_util	Converts an RSP format matrix into a 4x4 matrix of 16.16 fixed-point integers (unused).	
+mtxf_to_mtxs	math_util	Converts a floating-point matrix into a 4x4 matrix of 16.16 fixed-point integers.	
+mtxf_transform_point	math_util	Transforms a point by a floating-point 4x4 matrix.	mathMtxXFMF
+mtxf_transform_dir	math_util	Transforms a direction by the rotation part of a floating-point 4x4 matrix.	mathMtxFastXFMF
+mtxf_mul	math_util	Multiplies two floating-point 4x4 matrices.	mathMtxCatF
+mtxf_to_mtx	math_util	Converts a floating-point matrix to the RSP fixed-point format.	mathMtxF2L
+set_rng_seed	math_util	Sets the random number seed.	mathSeed
+save_rng_seed	math_util	Saves the current random number seed.	
+load_rng_seed	math_util	Restores the saved random number seed.	
+get_rng_seed	math_util	Returns the current random number seed (unused).	
+rand_range	math_util	Returns a random integer in an inclusive range.	mathRnd
+vec3s_reflect	math_util	Reflects a vector about a normal.	fastShortReflection
+mtx_to_mtxs_2	math_util	Converts an RSP format matrix into a 4x4 matrix of 16.16 fixed-point integers (second copy) (unused).	
+mtxs_transform_point	math_util	Transforms a point of 16-bit integers by a 16.16 fixed-point matrix (unused).	
+mtxs_transform_dir	math_util	Transforms a direction of 16-bit integers by a 16.16 fixed-point matrix.	
+mtxf_from_transform	math_util	Builds a matrix from an object transform (position, rotation, scale).	
+mtxf_scale_y	math_util	Scales the Y row of a matrix; one element is read through $a3, which must still hold the matrix pointer.	mathSquashY
+mtxf_translate_y	math_util	Moves a matrix along its local Y axis.	mathTransY
+mtxf_from_inverse_transform	math_util	Builds an inverse matrix from an already negated object transform.	mathRpyXyzMtx
+mtxf_from_rotation_unused	math_util	Cut-down rotation matrix builder: computes the sines and cosines but only writes the fourth matrix column (unused).	
+mtxf_billboard	math_util	Builds a matrix that rotates about Z and scales, used for camera-facing sprites.	
+vec3s_rotate_rpy	math_util	Rotates a 16-bit integer vector in place in roll, pitch, yaw order.	
+vec3f_rotate	math_util	Rotates a floating-point vector in place in roll, pitch, yaw order.	mathOneFloatRPY
+vec3f_rotate_ypr	math_util	Rotates a floating-point vector in place in yaw, pitch, roll order (the inverse order).	mathOneFloatYPR
+vec3f_rotate_py	math_util	Rotates a forward vector of the given length by pitch and yaw.	mathOneFloatPY
+tri2d_xz_contains_point	math_util	Returns whether a point lies inside a triangle in the XZ plane.	mathXZInTri
+mtxf_from_translation	math_util	Creates a translation matrix that moves points by the specified (x, y, z) offset.	mathTranslateMtx
+mtxf_from_scale	math_util	Creates a scaling matrix with the specified scale factors along the X, Y, and Z axes.	mathScaleMtx
+atan2s	math_util	Returns the 16-bit angle of the integer vector (a0, a1) using an arctangent table.	
+arctan2_f	math_util	Returns the 16-bit angle of a floating-point vector by scaling it by 255 and calling atan2s.	
+fix32_sqrt	math_util	Returns the square root of a 16.16 fixed-point number in the same format (unused).	
+bad_int_sqrt	math_util	Computes the square root of a 16.16 fixed-point number through floating point (unused).	
+sins_f	math_util	Returns the sine of a 16-bit angle as a float.	
+coss_f	math_util	Returns the cosine of a 16-bit angle as a float.	
+coss_s16	math_util	Returns the cosine of a 16-bit angle scaled to 0x10000; falls through into sins_s16.	
+sins_s16	math_util	Returns the sine of a 16-bit angle scaled to 0x10000, interpolating between table entries.	
+coss_2	math_util	Returns the cosine of a 16-bit angle scaled to 0x10000 without interpolation; falls through into sins_2 (unused).	
+sins_2	math_util	Returns the sine of a 16-bit angle scaled to 0x10000 without interpolation.	
+calc_dyn_lighting_for_level_segment	math_util	Computes dynamic lighting for the vertices of a level segment (unused).	
+area_triangle_2d	math_util	Returns the area of a triangle in the XZ plane using Heron's formula.	
+set_breakpoint	math_util	Sets a CPU data breakpoint on an address through the WatchLo and WatchHi registers (unused).	
+dmacopy_doubleword	math_util	Copies memory 16 bytes at a time from source to destination up to an end address.	
+mempool_init_main	memory	Creates the main memory pool.	mmInit
+mempool_new_sub	memory	Creates a memory pool inside the main one.	mmAllocRegion
+mempool_init	memory	Initialises a memory pool in a block of RAM.	
+mempool_alloc_safe	memory	Allocates memory from the main pool; a zero size or a full pool is reported to dump_memory_to_cpak.	
+mempool_alloc	memory	Allocates memory from the main pool, or returns NULL.	
+mempool_slot_find	memory	Finds a free slot large enough for a request, allocates it and returns its address.	
+mempool_alloc_pool	memory	Allocates memory from a specific pool.	mmAllocR
+mempool_alloc_fixed	memory	Allocates memory from the main pool at a fixed address.	mmAllocAtAddr
+mempool_free_timer	memory	Sets how long freed blocks wait in the free queue; zero empties the queue and frees at once.	mmSetDelay
+mempool_free	memory	Frees a block, either at once or through the delayed free queue.	mmFree
+mempool_free_queue_clear	memory	Frees all the addresses in the free queue.	mmFreeTick
+mempool_free_addr	memory	Finds the slot of an address and frees it.	
+mempool_free_all_unused	memory	Frees every used slot of every memory pool, stopping at a slot it may not free (unused).	
+mempool_free_queue	memory	Adds a block to the queue of blocks to be freed later.	
+mempool_locked_set	memory	Marks the block at an address as locked, so that it cannot be freed.	
+mempool_locked_unset	memory	Marks the block at an address as unlocked.	
+mempool_get_pool	memory	Returns the index of the memory pool that contains an address.	
+mempool_slot_clear	memory	Frees a memory slot and merges it with free neighbours.	
+get_memory_pool_address	memory	Returns the address of the first slot of a given memory pool (unused).	mmGetSlotPtr
+mempool_slot_assign	memory	Marks a memory slot as used and splits off the space that is left over.	
+align16	memory	Returns the passed in address aligned to the next 16-byte boundary.	mmAlign16
+align8	memory	Returns the passed in address aligned to the next 8-byte boundary (unused).	mmAlign8
+align4	memory	Returns the passed in address aligned to the next 4-byte boundary (unused).	mmAlign4
+find_active_pool_slot_colours	memory	Counts the used memory slots of every pool by colour tag (unused).	
+get_memory_colour_tag_count	memory	Counts the memory slots that carry a colour tag.	
+mempool_print_tags_usb	memory	Counts the slots of each colour tag in the main pool for a removed debug printout (unused).	
+mempool_print_tags_screen	memory	Draws the slot count of each colour tag on screen (unused).	
+mmSlotPrint	memory	Walks every slot of every memory pool without doing anything; the printing was removed (unused).	
+mempool_print_stub	memory	Loops over the memory pools without doing anything (unused).	
+osMotorStop	libultra/io/motor	Stops the motor of a Rumble Pak.	
+osMotorStart	libultra/io/motor	Starts the motor of a Rumble Pak.	
+_MakeMotorData	libultra/io/motor	Builds the PIF command block that writes one value to the Rumble Pak motor address.	
+osMotorInit	libultra/io/motor	Checks for a Rumble Pak on a controller and prepares it for use.	
+input_get_id	save_data	Returns the controller number of a player for the save data code.	
+rumble_init	save_data	Resets the rumble state of all controllers and sets whether rumble is allowed.	
+rumble_exists	save_data	Checks if the controller has a rumble pak inserted (unused).	
+rumble_set	save_data	Starts a rumble effect of the given type on a player's controller.	
+rumble_set_fade	save_data	Starts a rumble effect of the given type with its strength scaled by a factor from 0 to 1.	
+rumble_start	save_data	Starts a rumble effect if rumble is allowed for the player.	
+rumble_stop	save_data	Stops ongoing rumble for the given controller (unused).	
+rumble_kill	save_data	Stops the rumble of every controller.	
+rumble_update	save_data	Runs the rumble motors for this frame and looks for newly connected Rumble Paks.	
+savedata_read_bits	save_data	Reads the given number of bits from the save data bit stream.	
+savedata_write_bits	save_data	Writes a value with the given number of bits to the save data bit stream.	
+populate_settings_from_save_data	save_data	Decodes a 40-byte adventure save into the game settings if its checksum is valid.	
+populate_save_data_from_settings	save_data	Encodes the adventure progress of the game settings into a 40-byte save with checksum.	
+populate_settings_from_time_data	save_data	Decodes the best lap and/or course times and initials from the EEPROM time data.	
+populate_time_data_from_settings	save_data	Encodes lap and course times and initials into two 192-byte blocks with checksums.	
+get_game_data_file_size	save_data	Returns the size of the Controller Pak adventure save (256 bytes).	
+get_time_data_file_size	save_data	Returns the size of the Controller Pak time data file (512 bytes).	
+get_file_extension	save_data	Picks an unused extension letter (A-Z) for a new DKRACING-ADV or DKRACING-TIMES file.	
+read_game_data_from_controller_pak	save_data	Reads adventure progress from a DKRACING-ADV Controller Pak file.	
+write_game_data_to_controller_pak	save_data	Writes adventure progress to a DKRACING-ADV Controller Pak file.	
+read_time_data_from_controller_pak	save_data	Reads lap and course times from a DKRACING-TIMES Controller Pak file.	
+write_time_data_to_controller_pak	save_data	Writes lap and course times to a DKRACING-TIMES Controller Pak file.	
+read_save_file	save_data	Reads one adventure save from EEPROM into the settings and returns whether it is a new game.	
+erase_save_file	save_data	Clears a save file's settings and fills its EEPROM blocks with 0xFF.	
+write_save_data	save_data	Writes one 40-byte adventure save to EEPROM blocks 0-4, 5-9 or 10-14.	
+read_eeprom_data	save_data	Reads the lap times (EEPROM blocks 0x10-0x27) and/or the course times (from block 0x28) as selected by the flags.	
+write_eeprom_data	save_data	Writes the lap times (EEPROM blocks 0x10-0x27) and/or the course times (from block 0x28) as selected by the flags.	
+calculate_eeprom_settings_checksum	save_data	Calculates the checksum of the EEPROM settings block.	
+read_eeprom_settings	save_data	Reads the global settings and unlocks from EEPROM block 15, resetting them if the checksum is wrong.	
+write_eeprom_settings	save_data	Writes the global settings and unlocks to EEPROM block 15.	
+calculate_ghost_header_checksum	save_data	Sums the bytes of a ghost header and its nodes, skipping the checksum field.	
+ghost_header_init	save_data	Fills in a ghost header, copies its nodes and stores the checksum.	
+get_ghost_data_file_size	save_data	Returns the size of the DKRACING-GHOSTS Controller Pak file (0x6700 bytes).	
+read_ghost_data_from_controller_pak	save_data	Looks for a track and vehicle's ghost in DKRACING-GHOSTS and loads it, or checks for free space if the file is missing.	
+create_ghost_file	save_data	Creates a DKRACING-GHOSTS file holding one ghost.	
+write_ghost_data_to_controller_pak	save_data	Writes a ghost into DKRACING-GHOSTS, replacing the slot for that track or creating the file.	
+erase_ghost_data	save_data	Erases one ghost slot from DKRACING-GHOSTS and closes the gap.	
+list_ghost_data	save_data	Lists the level, vehicle, character and checksum of the six ghost slots in DKRACING-GHOSTS.	
+get_si_device_status	save_data	Checks what is plugged into a controller and returns a Controller Pak status code.	packOpen
+start_reading_controller_data	save_data	Restarts controller polling after a pak access.	packClose
+init_controller_paks	save_data	Detects Controller and Rumble Paks at boot and resets the rumble state.	
+check_for_rumble_pak	save_data	Returns whether a Rumble Pak is plugged into a controller (unused).	packIsPresent
+repair_controller_pak	save_data	Checks and repairs the file system of a Controller Pak.	packRepair
+reformat_controller_pak	save_data	Reformats a Controller Pak.	packFormat
+get_controller_pak_file_list	save_data	Lists the names, extensions, sizes and types of the files on a Controller Pak.	packDirectory
+cpak_free_files	save_data	Frees the Controller Pak file list.	pakDirectoryFree
+get_free_space	save_data	Returns the free bytes and free notes of a Controller Pak.	packFreeSpace
+delete_file	save_data	Deletes a Controller Pak file.	packDeleteFile
+copy_controller_pak_data	save_data	Copies a file to another Controller Pak.	packCopyFile
+get_file_number	save_data	Finds a Controller Pak file by name and extension using the region's game code.	packOpenFile
+read_data_from_controller_pak	save_data	Reads data from an open Controller Pak file.	packReadFile
+write_controller_pak_file	save_data	Writes a Controller Pak file, creating it if needed.	packWriteFile
+get_file_size	save_data	Returns the size of a Controller Pak file.	packFileSize
+font_codes_to_string	save_data	Converts Controller Pak font codes to an ASCII string.	
+string_to_font_codes	save_data	Converts an ASCII string to Controller Pak font codes.	
+get_file_type	save_data	Returns which kind of game data a Controller Pak file holds, from its four letter signature.	
+pi_init	asset_loading	Sets up the peripheral interface message queues and scheduling.	piInit
+asset_table_load	asset_loading	Loads a whole asset section from ROM and returns its address.	piRomLoad
+asset_table_load_zipped	asset_loading	Loads and decompresses a gzip compressed asset section (unused).	piRomLoadCompressed
+asset_table_load_addr	asset_loading	Loads an asset section to a given address (unused).	
+asset_load	asset_loading	Loads part of an asset section to a given address.	piRomLoadSection
+asset_rom_offset	asset_loading	Returns the ROM address of an offset within an asset section.	piRomGetSectionPtr
+asset_table_size	asset_loading	Returns the size of an asset section.	piRomGetFileSize
+dmacopy	asset_loading	Copies data from the cartridge to RAM.	romCopy
+divider_draw	borders	Renders the black borders that separate each viewport during multiplayer.	
+divider_clear_coverage	borders	Draws the multiplayer viewport borders again as invisible rectangles that only reset the coverage.	
+gfxtask_run_xbus	rcp_dkr	Sends a display list to the RSP with the F3DDKR XBUS microcode.	rcpFast3d
+gfxtask_run_xbus_2	rcp_dkr	Older XBUS task setup with its own task buffers (unused).	
+gfxtask_run_fifo	rcp_dkr	Sends a display list to the RSP with the F3DDKR FIFO microcode (unused).	
+gfxtask_run_fifo_2	rcp_dkr	Older FIFO task setup with its own task buffers (unused).	
+gfxtask_wait	rcp_dkr	Waits until the current graphics task has finished.	rcpWaitDP
+gfxtask_run_rdp	rcp_dkr	Sends a finished RDP command buffer straight to the RDP (unused).	
+bgdraw_primcolour	rcp_dkr	Sets the primitive colour for the cyclemode fillrect background.	rcpSetScreenColour
+bgdraw_fillcolour	rcp_dkr	Sets the fill colour for the fillmode fillrect background.	rcpSetBorderColour
+bgdraw_render	rcp_dkr	Clears the Z buffer and draws the selected background over the colour buffer.	rcpClearScreen
+rdp_init	rcp_dkr	Sends the display list that sets the initial RDP modes and the framebuffer segments.	
+rsp_init	rcp_dkr	Sends the display list that sets the initial RSP geometry mode state.	rcpInitSp or rcpInitDpNoSize
+gfxtask_init	rcp_dkr	Creates the message queues used to talk to the scheduler about graphics tasks.	
+bgdraw_texture_init	rcp_dkr	Sets one or two textures for the patterned world themed background.	
+bgdraw_texture	rcp_dkr	Draws the world themed tiled texture background.	rcpMosaicClear
+bgdraw_chequer_on	rcp_dkr	Enables the chequer background and sets up its properties (unused).	
+bgdraw_chequer_off	rcp_dkr	Disables the chequer background (unused).	
+bgdraw_chequer	rcp_dkr	Draws a chequered background in two alternating colours.	rcpCheckClear
+bgdraw_set_func	rcp_dkr	Sets a custom background drawing function.	
+texrect_draw	rcp_dkr	Draws a list of textures as 2D rectangles.	
+texrect_draw_scaled	rcp_dkr	Draws a list of textures as 2D rectangles with scaling.	
+osCreateScheduler	libultra/sc/sched	Creates the scheduler thread and its message queues and sets the video mode.	
+osScAddClient	libultra/sc/sched	Registers a client queue that is sent retrace messages by the scheduler.	
+osScRemoveClient	libultra/sc/sched	Removes a client from the scheduler.	
+osScGetCmdQ	libultra/sc/sched	Returns the queue on which the scheduler receives tasks.	
+osScGetInterruptQ	libultra/sc/sched	Returns the scheduler's interrupt message queue.	
+scGetAudioTaskTimers	libultra/sc/sched	Writes three audio task timing values measured by the scheduler to the arguments.	
+__scMain	libultra/sc/sched	Scheduler thread main loop: waits for retrace, RSP, RDP and reset messages and calls their handlers.	
+__scSchedule	libultra/sc/sched	Moves on to the next task: yields a running graphics task for waiting audio, or starts what can be scheduled.	
+dummy_80079808	libultra/sc/sched	Empty function.	
+dummy_80079810	libultra/sc/sched	Empty function.	
+__scHandleRetrace	libultra/sc/sched	Handles a retrace: collects new tasks, starts work and sends retrace messages to the clients.	
+__scHandleRSP	libultra/sc/sched	Handles the end or yield of an RSP task.	
+__scHandleRDP	libultra/sc/sched	Handles the end of an RDP task.	
+__scTaskReady	libultra/sc/sched	Returns a task if a free framebuffer is available for it.	
+__scTaskComplete	libultra/sc/sched	Sends the completion message of a finished task.	
+__scAppendList	libultra/sc/sched	Adds a task to the audio or graphics list of the scheduler.	
+__scExec	libultra/sc/sched	Starts an RSP and/or RDP task.	
+__scYield	libultra/sc/sched	Asks the running RSP graphics task to yield.	
+__scChooseTasks	libultra/sc/sched	Chooses the next RSP and RDP tasks that may run.	
+rsp_segment	set_rsp_segment	Sets the base address of an RSP segment.	segSetBase
+video_init	video	Sets up the framebuffers and the VI.	viInit
+fb_mode_set	video	Sets the current video mode to the id specified.	
+fb_mode	video	Returns the current video mode index (unused).	
+fb_mode_size	video	Changes the framebuffer dimensions (unused).	
+fb_size	video	Returns the framebuffer width and height packed in one value.	viGetCurrentSize
+fb_init_vi	video	Initialises the VI settings.	viSetTiming
+fb_alloc	video	Allocates one of the framebuffers.	
+video_delta_reset	video	Sets the video counters to their default values.	viFrameRateReset
+fb_update	video	Waits for the frame's graphics to finish, swaps the framebuffers and returns the number of video frames that passed.	viFrameSync
+video_set_max_delta	video	Sets the limit gVideoMaxDelta on the video frames counted per update.	
+vi_refresh_rate	video	Returns the video refresh rate (unused).	
+fb_swap	video	Swaps the drawing and display framebuffers.	
+fb_memcpy	video	Copies memory byte by byte.	
+tex_init_textures	textures_sprites	Loads the texture tables from ROM and allocates the texture and sprite caches.	
+tex_disable_modes	textures_sprites	Adds render flags to the set that is ignored when drawing.	texDisableModes
+tex_enable_modes	textures_sprites	Removes render flags from the set that is ignored when drawing.	texEnableModes
+tex_get_table_2D	textures_sprites	Returns the texture asset ID table for 2D textures (unused).	
+tex_get_table_3D	textures_sprites	Returns the texture asset ID table for 3D textures (unused).	
+sprite_table_size	textures_sprites	Returns the size of the sprite asset table (unused).	
+load_texture	textures_sprites	Loads a texture into memory and initialises display lists for texture loading.	texLoadTexture
+tex_free	textures_sprites	Drops a reference to a texture and frees it when none remain.	texFreeTexture
+set_texture_colour_tag	textures_sprites	Sets the memory colour tag given to textures loaded from now on.	setTexMemColour
+tex_cache_index	textures_sprites	Returns the texture at an index of the texture cache, or NULL if out of range or empty (unused).	
+rendermode_reset	textures_sprites	Resets all render settings to the default state.	texDPInit
+directional_lighting_on	textures_sprites	Selects combiners that use a separate directional light colour.	
+directional_lighting_off	textures_sprites	Selects the normal combiners again.	
+set_animated_texture_header	textures_sprites	Returns the texture frame at the given animation offset.	texFrame
+material_set_no_tex_offset	textures_sprites	Same as material_set but without a texture address offset.	
+material_set	textures_sprites	Sets the texture, combiner and render modes for a texture and set of render flags.	texDPTextureX
+material_set_blinking_lights	textures_sprites	Loads the texture and render settings for the blinking lights seen in Spaceport Alpha.	
+sprite_opaque	textures_sprites	Sets whether to use an opaque render mode for sprites.	
+material_load_simple	textures_sprites	Loads a texture with fixed, simple render modes.	
+tex_load_sprite	textures_sprites	Loads a sprite and its textures and builds the mesh and display list of each frame.	texLoadSprite
+sprite_cache_index	textures_sprites	Returns the sprite at an index of the sprite cache, or NULL if out of range or empty (unused).	
+tex_asset_size	textures_sprites	Returns the memory size of a texture asset including its display list space, reading the uncompressed size if needed.	
+tex_is_used_by_sprite_unused	textures_sprites	Returns whether a 2D texture is used by any sprite, building the lookup table on first use (unused).	
+tex_cache_asset_id	textures_sprites	Returns the asset ID of a texture cache entry (unused).	
+sprite_cache_asset_id	textures_sprites	Returns the asset ID of a sprite cache entry (unused).	
+load_sprite_info	textures_sprites	Reads a sprite's anchor, frame count, texture format and total texture size without keeping it loaded.	
+get_sprite_frame_size	textures_sprites	Returns the width, height and first texture size of one sprite frame.	
+sprite_free	textures_sprites	Drops a reference to a sprite and frees it when none remain.	texFreeSprite
+sprite_init_frame	textures_sprites	Creates a display list that renders the specified sprite frame.	
+material_init	textures_sprites	Builds the display list that loads a texture.	
+tex_palette_id	textures_sprites	Returns the address of a palette within the loaded colour index palettes.	
+tex_animate_texture	textures_sprites	Advances an animated texture's frame, forwards, back and forth or at random by its render flags.	texAnimateTexture
+init_colour_cycle	textures_sprites	Resets a colour cycle to its first colour and totals its duration.	
+update_colour_cycle	textures_sprites	Advances a colour cycle and blends between its current and next colours.	updateColourCycle
+init_pulsating_light_data	textures_sprites	Resets a pulsating light to its first step.	resetMixCycle
+update_pulsating_light_data	textures_sprites	Advances a pulsating light and interpolates its brightness.	updateMixCycle
+gfx_init_basic_xlu	textures_sprites	Sets the draw modes for simple translucent geometry.	
+screenimage_load	screen_asset	Loads a 320x240 RGBA16 image (unused).	screenLoad
+screenimage_draw	screen_asset	Draws a 320x240 RGBA16 image (unused).	screenDraw
+load_menu_text	menu	Loads the menu text of a language and points the menu tables at the strings.	
+menu_button_free	menu	Frees the panel geometry used by the menus.	
+menu_button_alloc	menu	Allocates the panel geometry used by the menus.	
+menu_button_uvs	menu	Changes the texture coordinates of the menu panels (unused).	
+menu_button_render	menu	Draws a menu panel with a bordered texture at the given position and size, or queues it when no display list is given.	
+menu_buttons_flush	menu	Draws the queued menu panels and flips their double buffer.	
+menu_geometry_end	menu	Resets the menu geometry after drawing and flips its double buffer.	
+menu_draw_border	menu	Draws a rectangular frame with four border colours.	
+init_save_data	menu	Allocates the save file settings and the menu text table and loads the cheat table.	
+reset_title_logo_scale	menu	Resets the timer of the title logo, so that it is hidden until the title sequence shows it.	
+menu_init	menu	Initialises the menu with the given ID.	
+menu_loop	menu	Runs the loop function of the current menu and returns the action it asks for.	
+menu_timestamp_render	menu	Draws a time as minutes, seconds and hundredths.	
+menu_number_render	menu	Draws a number at the given position.	
+postrace_offsets	menu	Selects the menu elements of the post-race screen and sets the timing of its animation.	
+postrace_render	menu	Draws the menu elements of the post-race screen.	
+draw_menu_elements	menu	Draws a list of menu elements.	
+trackmenu_set_records	menu	Combines the furthest progress of all save files for tracks mode.	
+menu_missing_controller	menu	Draws the message that no controller is connected.	
+menu_logos_screen_init	menu	Sets up the viewport and background of the screen with the rotating N64 and Rareware logos.	
+menu_logo_screen_loop	menu	Runs the 16 second screen with the rotating N64 and Rareware logos.	
+init_title_screen_variables	menu	Applies the EEPROM settings: Drumstick and T.T. unlocks, Adventure Two, subtitles and the menu language.	
+titlescreen_render_names	menu	Draws the character names shown during the title cinematic; jpn_v79 adds a Japanese line above each.	
+menu_title_screen_init	menu	Initialises the title screen menu.	
+render_title_screen	menu	Draws the game title with a scale that depends on the reveal timer.	
+menu_title_screen_loop	menu	Runs the title screen: cinematic, logo reveal, menu selection and demo changes.	
+titlescreen_free	menu	Frees the title screen assets and restores the audio.	
+menu_options_init	menu	Initialises the root options menu.	
+optionscreen_render	menu	Renders the text entries for the options menu.	
+menu_options_loop	menu	Draws the text list and accept input for going to specific option menus.	
+optionscreen_free	menu	Unloads all assets associated with the options menu.	
+menu_audio_options_init	menu	Initialises the audio options menu.	
+soundoptions_render	menu	Draws the audio options menu.	
+menu_audio_options_loop	menu	Runs the audio options menu.	
+soundoptions_free	menu	Frees all assets associated with the audio options menu.	
+menu_save_options_init	menu	Allocates space for the pak filesystem to load its results into, then resets all the other variables related to the save options.	
+savemenu_render_element	menu	Draws one entry of the save options menu.	
+savemenu_render	menu	Renders all of the save option elements onscreen.	
+savemenu_check_space	menu	Checks that a Controller Pak has enough free space for the file.	
+savemenu_blank_save_destination	menu	Adds the blank save files on the cartridge to the list of destinations.	
+savemenu_load_sources	menu	Lists every save file, time record and Controller Pak file that can be copied.	
+savemenu_load_destinations	menu	Lists the possible destinations for the chosen save data.	
+savemenu_move	menu	Moves the entries of the save options menu while scrolling.	
+savemenu_write	menu	Writes the selected source file to the destination.	
+savemenu_render_error	menu	Renders an error message based on what the error itself is.	
+savemenu_input_source	menu	Scrolls the source blocks in the save menu.	
+savemenu_input_dest	menu	Scrolls the destination blocks in the save menu.	
+savemenu_input_confirm	menu	Allows the player to confirm their choice.	
+savemenu_input_message	menu	Handles input while the save options menu shows a message.	
+menu_save_options_loop	menu	Runs the save options menu for copying and deleting save data.	
+savemenu_free	menu	Frees the assets associated with the save options menu.	
+pakmenu_refresh	menu	Refreshes the boot Controller Pak menu: checks the pak for errors and reads its file list and free pages.	
+check_for_controller_pak_errors	menu	Checks the Controller Paks at boot and returns whether an error must be shown.	
+menu_boot_init	menu	Initialises boot screen menu.	
+menu_boot_loop	menu	Shows the boot screen for a few seconds.	
+bootscreen_free	menu	Frees the assets associated with the boot screen.	
+bootscreen_init_cpak	menu	Initialises the controller pak menu variables.	
+pakmenu_render	menu	Renders the controller pak menu.	
+menu_controller_pak_loop	menu	Runs the Controller Pak menu that is opened from the boot screen.	
+pakmenu_free	menu	Frees the assets of the boot Controller Pak menu.	
+menu_magic_codes_init	menu	Initialises the cheat code entry menu and its on-screen keyboard.	
+cheatmenu_render	menu	Renders the onscreen keyboard and selection options.	
+menu_magic_codes_loop	menu	Handles the cheat code menu.	
+cheatmenu_free	menu	Frees all assets associated with the cheat code menu.	
+menu_magic_codes_list_init	menu	Initialises the magic list menu.	
+cheatlist_render	menu	Draws the list of entered cheat codes.	
+cheatlist_exclusive	menu	Turns off cheat B if cheat A is active.	
+menu_magic_codes_list_loop	menu	Runs the list in which entered cheats are switched on and off.	
+cheatlist_free	menu	Frees the assets associated with the cheat code list.	
+cheatmenu_checksum	menu	Sums the ROM from 0x1000 onwards and prints the result; run by the cheat code entry menu.	
+charselect_prev	menu	Stores which menu the character select screen returns to.	
+titlescreen_controller_assign	menu	Sets which player controls the menus.	
+menu_character_select_init	menu	Initialises the character select menu.	
+charselect_render_text	menu	Draws the "Player Select" and "OK?" text in the character select menu.	
+charselect_new_player	menu	Lets a controller that is not taking part join with START or A.	
+charselect_pick	menu	Marks the selected character as taken and plays its voice.	
+charselect_input	menu	Handles the input of the taking part players on the character select screen.	
+charselect_assign_ai	menu	Chooses the characters of the AI racers; one of them is always Diddy Kong if he is free.	
+menu_character_select_loop	menu	Handles the character select menu, letting players pick their character.	
+charselect_move	menu	Moves the character select cursor if the target character is free.	
+charselect_free	menu	Frees all assets associated with the character select menu.	
+charselect_music_channels	menu	Fades the music channels to match the character last selected.	
+menu_caution_init	menu	Initialises the timer and transition for the controller pak warning screen.	
+menu_caution_loop	menu	Runs the caution screen.	
+caution_free	menu	Unloads all assets associated with the caution screen.	
+menu_game_select_init	menu	Initialises the menu that chooses between Adventure, Adventure Two and tracks mode.	
+gameselect_render	menu	Draws the buttons of the game select menu.	
+menu_game_select_loop	menu	Runs the menu that chooses between Adventure, Adventure Two and tracks mode.	
+gameselect_free	menu	Frees the assets of the game select menu.	
+menu_file_select_init	menu	Initialises the file selection menu.	
+fileselect_render_element	menu	Renders a screen element associated with file select onscreen.	
+fileselect_render	menu	Renders the file select buttons onscreen.	
+fileselect_input_root	menu	Handles input for choosing a file and the copy and erase options.	
+fileselect_input_copy	menu	Handles input while copying a save file, including the confirmation.	
+fileselect_input_erase	menu	Handles input while erasing a save file, including the confirmation.	
+menu_file_select_loop	menu	Runs the file select menu.	
+fileselect_free	menu	Frees all assets associated with the file select menu.	
+menu_init_vehicle_textures	menu	Sets the texture IDs of the vehicle ID elements.	
+menu_init_arrow_textures	menu	Sets the texture IDs of the menu arrow elements.	
+menu_input	menu	Reads the menu input of every player into the shared menu input variables.	
+trackmenu_active	menu	Returns whether the tracks menu is open (unused).	
+menu_track_select_init	menu	Initialises the track select menu, its assets, music and saved cursor position.	
+trackmenu_assets	menu	Allocates, resets or frees the track setup assets, or begins loading the race, by the mode given.	
+menu_track_select_loop	menu	Runs the track select menu: track choice, vehicle setup and course information.	
+menu_track_select_unload	menu	Unloads all assets associated with the track select menu.	
+trackmenu_render_background	menu	Draws the scrolling background of the track select menu.	
+trackmenu_render_2D	menu	Draws the text and the frame around the preview viewport.	
+trackmenu_render_names	menu	Renders the names of the worlds and tracks in the track selection menu.	
+trackmenu_track_view	menu	Asks the background loader for the selected track if it is not loaded, and shows its preview.	
+trackmenu_input	menu	Reads the menu input and moves the track cursor.	
+trackmenu_timetrial_sound	menu	Loops T.T.'s snoring sound while the time trial option is off.	
+trackmenu_setup_render	menu	Draws the player options shown before a race.	
+trackmenu_setup_input	menu	Handles input of the track setup screen: vehicle, time trial and racer count choices.	
+trackmenu_staff_beaten	menu	Returns whether the staff time has been beaten for this level.	
+menu_adventure_track_init	menu	Loads the track setup screen used when a track is entered in adventure mode.	
+adventuretrack_render	menu	Draws the track setup screen of adventure mode.	
+menu_adventure_track_loop	menu	Runs the track setup screen of adventure mode.	
+adventuretrack_free	menu	Frees the assets associated with the adventure track preview menu.	
+menu_pause_init	menu	Builds the list of pause menu options for the current level and mode.	
+pausemenu_render	menu	Draws the pause menu.	
+menu_pause_loop	menu	Runs the pause menu and returns the chosen action.	
+menu_dialogue_end	menu	Re-enables rumble, closes the menu dialogue box and clears it.	
+menu_close_dialogue	menu	Closes the menu dialogue box; same as menu_dialogue_end.	
+menu_racer_portraits	menu	Sets the racer portrait element textures for their respective characters.	
+postrace_start	menu	Resets the post-race variables.	
+postrace_load	menu	Loads and initialises the results display for the post-race screen.	
+postrace_music_fade	menu	Fades the music while the post-race screen appears.	
+postrace_viewport	menu	Resizes the viewport when shrinking it down.	
+postrace_message	menu	Sets the post-race message according to the state of the Controller Pak.	
+menu_postrace	menu	Runs the post-race screen with the shrunken viewport.	
+postrace_free	menu	Frees all assets associated with the postrace screen.	
+menu_results_init	menu	Initialises the race results menu.	
+results_render	menu	Draws the portraits and scoreboard of the multiplayer results screen.	
+menu_results_loop	menu	Runs the multiplayer results screen and its options.	
+results_free	menu	Frees any assets associated with the results page.	
+filename_decompress	menu	Unpacks a file name integer into a string.	
+filename_compress	menu	Packs a file name string into an integer.	
+filename_trim	menu	Removes the trailing spaces of a file name.	
+filename_init	menu	Initialises the name entry variables.	
+filename_render	menu	Draws the "enter your initials" screen of a new game.	
+filename_enter	menu	Runs the letter selection for entering a name.	
+menu_unload_bigfont	menu	Unloads the big font.	
+trophyround_adventure	menu	Sets up a trophy race started from the adventure hub.	
+menu_trophy_race_round_init	menu	Initialises the trophy race intro.	
+trophyround_render	menu	Draws the trophy race intro text.	
+menu_trophy_race_round_loop	menu	Runs the screen that shows the trophy race world and round number.	
+trophyround_free	menu	Frees any assets associated with the trophy race intro menu.	
+rankings_init_elements	menu	Fills in the trophy race results or rankings table with portraits and points.	
+menu_trophy_race_rankings_init	menu	Initialises trophy race points screen.	
+rankings_render_order	menu	Moves the highlight between the player portraits of the rankings screen.	
+menu_trophy_race_rankings_loop	menu	Shows the trophy race rankings.	
+rankings_free	menu	Frees all assets associated with the trophy race rankings screen.	
+get_trophy_race_world_id	menu	Returns the hub world ID of the trophy race.	
+ghostmenu_generate	menu	Reads the ghost list of a Controller Pak and checks it.	
+ghostmenu_erase	menu	Erases a ghost from the controller pak.	
+menu_ghost_data_init	menu	Initialises the ghost data menu and lists the ghosts on the Controller Pak.	
+ghostmenu_render	menu	Renders the list of existing ghost data.	
+menu_ghost_data_loop	menu	Runs the ghost data menu, where single ghosts can be erased.	
+ghostmenu_free	menu	Frees all assets associated with the ghost data menu.	
+cinematic_start	menu	Sets the levels and cutscenes that the cinematic menu will play and whether they can be skipped.	
+menu_cinematic_init	menu	Loads the first level of the cinematic and starts its cutscene.	
+menu_cinematic_loop	menu	Plays the queued cutscenes until they end or are skipped.	
+cinematic_free	menu	Frees all assets associated with the intro cutscene.	
+menu_credits_init	menu	Initialises credits sequence.	
+credits_fade	menu	Draws the fading rectangle between the levels shown in the credits.	
+menu_credits_loop	menu	Runs the credits.	
+credits_free	menu	Unloads associated assets with the credits scene.	
+menu_camera_centre	menu	Moves the first camera to the centre of the scene and updates the viewport.	
+do_nothing_func_8009BE54	menu	Unused empty function.	
+reset_controller_sticks	menu	Clears the menu stick inputs of every player.	
+update_controller_sticks	menu	Turns each player's stick position into menu directions, with a dead zone.	
+reset_character_id_slots	menu	Resets the character id number slots to the default.	
+get_save_file_index	menu	Returns the current save file index.	
+get_track_id_to_load	menu	Returns the track id that should be loaded.	
+get_character_id_from_slot	menu	Gets the character id from a slot index.	
+get_character_id_from_slot_unused	menu	Duplicate of get_character_id_from_slot (unused).	
+get_player_selected_vehicle	menu	Gets the selected vehicle index for a player.	
+set_player_selected_vehicle	menu	Sets the selected vehicle index for a player (unused).	
+charselect_status	menu	Returns the array of controllers that joined on the character select screen.	
+get_player_character	menu	Returns the character chosen by a player.	
+enable_tracks_mode	menu	Sets whether the game is in tracks mode (unused).	
+is_in_tracks_mode	menu	Returns if the player is playing in the tracks mode instead of adventure.	
+set_magic_code_flags	menu	Sets the active & unlocked magic code flags.	
+get_filtered_cheats	menu	Returns the active cheats without those that do not apply to the current mode.	
+get_number_of_active_players	menu	Returns the number of active players (gNumberOfActivePlayers).	
+get_active_player_count	menu	Returns the number of active players.	
+get_multiplayer_racer_count	menu	Returns the number of racers for a multiplayer match.	
+get_all_save_files_ptr	menu	Returns the array of save file data.	
+menu_title_reset	menu	Resets the variable that remembers whether the title screen has been shown (unused).	
+menu_assetgroup_free	menu	Frees every asset of a menu asset group.	
+menu_asset_free	menu	Frees one menu asset according to its type.	
+menu_assetgroup_load	menu	Loads every asset of a menu asset group.	
+menu_asset_load	menu	Loads one menu asset according to its type.	
+menu_imagegroup_load	menu	Loops through every image in the group and loads it into memory.	
+menu_image_load	menu	Loads a menu image into memory, then sets the base position.	
+menu_imagegroup_free	menu	Frees every menu image of a group (unused).	
+menu_element_render	menu	Draws one menu element of any type: text, number, texture, sprite or model.	
+render_track_selection_viewport_border	menu	Renders the border around the centre viewport in the track selection menu.	
+dialogue_npc_finish	menu	Ends the conversation with an NPC and starts closing the dialogue box.	
+dialogue_try_close	menu	Hides the dialogue box if closing it was requested.	
+npc_dialogue_loop	menu	Runs the dialogue of the NPC that the player is talking to.	
+set_option_text_colour	menu	Sets the text colour of a dialogue option according to whether it is selected.	
+render_dialogue_option	menu	Draws one dialogue option at a given height.	
+handle_menu_joystick_input	menu	Moves the dialogue selection with the stick.	
+dialogue_clear_unused	menu	Clears a variable that nothing reads (unused).	
+set_next_taj_challenge_menu	menu	Selects which Taj challenge dialogue is shown next.	
+set_menu_id_if_option_equal	menu	Changes the dialogue menu if the given option is selected.	
+taj_menu_loop	menu	Runs Taj's dialogue menus.	
+dialogue_race_defeat	menu	Shows the options after losing an adventure race.	
+tt_menu_loop	menu	Runs T.T.'s dialogue menus.	
+dialogue_tt_gamestatus	menu	Draws T.T.'s game status screen.	
+trophy_race_cabinet_menu_loop	menu	Runs the dialogue of the trophy cabinets in the hubs.	
+dialogue_open_stub	menu	Empty function called when a dialogue box is opened.	
+dialogue_close_stub	menu	Empty function called when a dialogue box is closed.	
+dialogue_ortho	menu	Draws the custom 2D contents of the current dialogue box, if it has any.	
+get_eeprom_settings_pointer	menu	Returns the address of the game settings bitfield.	
+set_eeprom_settings_value	menu	Sets bits in the EEPROM settings and flags them to be written.	
+unset_eeprom_settings_value	menu	Clears bits in the EEPROM settings and flags them to be written.	
+get_eeprom_settings	menu	Returns the game settings bitfield.	
+get_language	menu	Returns the current language being used by the game.	frontGetLanguage
+set_language	menu	Sets the language used by the game.	
+is_adventure_two_unlocked	menu	Returns TRUE if the player has adventure two unlocked.	
+is_in_adventure_two	menu	Returns nonzero if the current save is in Adventure Two.	
+is_in_two_player_adventure	menu	Returns 1 if the player is in the two player adventure mode.	
+is_tt_unlocked	menu	Returns 1 if T.T. is available to use, or 0 if not.	
+is_drumstick_unlocked	menu	Returns 1 if Drumstick is available to use, or 0 if not.	
+hud_init	game_ui	Loads the HUD assets and allocates the HUD data of each player.	
+hud_init_element	game_ui	Resets every HUD element to its default state at the start of a race.	
+hud_free	game_ui	Frees the HUD elements and player HUD data.	
+race_starting	game_ui	Returns the state of the race start sequence shown by the HUD.	
+hud_render_player	game_ui	Updates and draws the HUD of one player.	
+hud_audio_init	game_ui	Stops the HUD sounds and clears their handles.	
+hud_audio_update	game_ui	Plays the queued HUD voice clip when its delay has passed.	
+hud_main_race	game_ui	Draws the normal race HUD.	
+hud_course_arrows	game_ui	Draws the arrows that announce the next bend.	
+hud_main_treasure	game_ui	Draws the HUD of the Smokey Castle treasure challenge.	
+hud_main_eggs	game_ui	Draws the HUD of the egg challenge.	
+hud_draw_eggs	game_ui	Draws the portraits and egg counts of the egg challenge HUD.	
+hud_eggs_portrait	game_ui	Draws one character portrait with the eggs it has secured.	
+hud_main_battle	game_ui	Draws the HUD of the battle challenge.	
+hud_battle_portraits	game_ui	Renders the portraits and health in battle mode.	
+hud_lives_render	game_ui	Renders the portrait and life counter in the battle mode.	
+hud_main_boss	game_ui	Draws the boss race HUD, which has no bananas.	
+hud_main_taj	game_ui	Draws the HUD of a Taj challenge race.	
+hud_main_hub	game_ui	Draws the hub world HUD with the balloon count.	
+hud_main_time_trial	game_ui	Draws the time trial HUD: T.T. stopwatch, times and ghost messages.	
+hud_stopwatch_face	game_ui	Sets the face textures and animation of the T.T. stopwatch.	
+hud_speedometre_reset	game_ui	Resets the angle of the speedometre's needle to the starting position.	
+hud_speedometre	game_ui	Draws the speedometer in place of the minimap when it is selected.	
+hud_race_start	game_ui	Draws the "Get Ready" and "GO!" messages and times them.	
+hud_bananas	game_ui	Renders the banana counter on screen.	
+hud_treasure	game_ui	Draws the banked treasure of each player in the Smokey Castle challenge.	
+hud_silver_coins	game_ui	Renders the silver coin counter on the side of the screen.	
+hud_race_finish_1player	game_ui	Plays the finish fanfare and shows the finish position in single player races.	
+do_nothing_func_800A4C34	game_ui	Unused empty function.	
+hud_race_position	game_ui	Renders the current race position of the racer.	
+hud_lap_count	game_ui	Displays the current lap number onscreen.	
+hud_wrong_way	game_ui	Shows the wrong way sign and lets T.T. complain when a player drives the wrong way.	
+hud_finish_position	game_ui	Draws a player's result after finishing a multiplayer race or battle.	
+hud_race_finish_multiplayer	game_ui	Animates the finish position display after a player finishes in multiplayer.	
+hud_time_trial_message	game_ui	Plays and shows the finish message of a time trial, or "Race Record" when the record was beaten.	
+hud_time_trial_finish	game_ui	Draws the finish screen overlay of a time trial.	
+hud_balloons	game_ui	Renders the icon, and the number of collectable balloons onscreen.	
+hud_sound_play	game_ui	Plays a T.T. voice line if none is playing and the game is not paused (unused).	
+hud_sound_play_delayed	game_ui	Queues a voice clip to be played after a delay in seconds.	
+hud_sound_stop	game_ui	Stops the queued voice clip from playing from the HUD.	
+hud_weapon	game_ui	Draws the icon of the held weapon.	
+hud_magnet_reticle	game_ui	Draws a reticle over the racer targeted by a magnet.	
+hud_race_time	game_ui	Renders the lap time on the top right.	
+hud_timer_render	game_ui	Renders a time in minutes, seconds and hundredths of a second.	
+minimap_init	game_ui	Loads the level's minimap sprite and sets its colours.	
+hud_setting	game_ui	Returns the HUD setting for the current number of players.	
+hud_render_general	game_ui	Renders HUD elements concerning all players.	
+minimap_marker_pos	game_ui	Sets the position of the minimap marker based on object position.	
+hud_element_render	game_ui	Renders a HUD element onscreen.	
+hud_draw_model	game_ui	Draws a 3D model as part of the HUD.	
+minimap_fade	game_ui	Sets the opacity that the minimap fades towards.	
+minimap_opacity_set	game_ui	Sets the minimap opacity at once.	
+hud_reset_race_start	game_ui	Resets the race start sequence of the HUD (unused).	
+hud_visibility	game_ui	Sets whether the HUD other than the minimap is shown.	
+weather_init	weather	Clears the weather data.	initWeather
+weather_clip_planes	weather	Sets the near and far distances of the weather effects.	setWeatherLimits
+weather_free	weather	Frees the weather assets from memory.	freeWeather
+weather_reset	weather	Frees all existing weather data.	
+snow_init	weather	Places the snow particles at their starting positions.	
+weather_set	weather	Changes the current properties of the weather.	changeWeather
+weather_update	weather	Updates and draws the current weather.	doWeather
+snow_update	weather	Moves the snow particles.	
+snow_vertices	weather	Builds the vertices of the snow particles.	
+snow_render	weather	Draws the falling snow.	
+lensflare_off	weather	Disables lens flare rendering (unused).	
+lensflare_on	weather	Enables lens flare rendering, if possible (unused).	
+lensflare_remove	weather	Removes the lens flare source if it is the given object.	
+lensflare_init	weather	Registers an object as the lens flare source.	
+lensflare_render	weather	Draws the lens flare when the camera faces the light source.	
+lensflare_override_add	weather	Adds a lens flare switch object to the list.	
+lensflare_override_remove	weather	Removes a lens flare switch object from the list.	
+lensflare_override	weather	Returns whether the camera is inside an area that hides the lens flare.	
+rain_init	weather	Loads the rain assets and resets the rain variables.	
+free_rain_memory	weather	Frees the rain overlay and splash asset data from memory.	
+rain_set	weather	Starts a rain intensity change over the given time.	
+rain_fog	weather	Adjusts the fog to the strength of the rain.	rainSetFog
+rain_opacity_set	weather	Sets the current opacity of the rain overlay (unused).	
+rain_update	weather	Updates and draws the rain, splashes, sound and lightning (single player only).	
+rain_render_splashes	weather	Creates and draws rain splashes when the rain is strong enough.	
+rain_lightning	weather	Counts a random timer down and triggers lightning and thunder.	
+rain_sound	weather	Plays the looping rain sound around the camera.	
+rain_render	weather	Draws one scrolling rain plane on screen.	
+reset_particles	particles	Frees the particle buffers.	
+reset_particles_with_assets	particles	Frees the particle buffers and the particle assets (unused).	
+particle_free_dummy	particles	Frees the dummy particle.	
+free_particle_buffers	particles	Frees buffers allocated for particle objects.	
+free_particle_vertices_triangles	particles	Frees buffers allocated for triangles and vertices used in particle models.	
+free_particle_assets	particles	Unloads all assets related to particles.	
+init_particle_assets	particles	Loads all assets related to particles.	
+init_particle_buffers	particles	Allocates buffers for particle objects.	
+init_triangle_particle_model	particles	Generates a triangle shaped particle mesh.	
+init_rectangle_particle_model	particles	Generates a square shaped particle mesh.	
+init_line_particle_model	particles	Initialises the mesh of a line particle.	
+init_point_particle_model	particles	Initialises the mesh of a point particle.	
+set_triangle_texture_coords	particles	Sets texture coordinates for the triangle of a triangle particle.	
+set_rectangle_texture_coords	particles	Sets texture coordinates for the triangles of a rectangle particle.	
+emitter_change_settings	particles	Sets the particle type, behaviour, and position for the emitter.	
+emitter_init	particles	Initialises an emitter with a particle type and behaviour.	
+emitter_init_with_pos	particles	Initialises an emitter with a particle type, behaviour and position.	
+scroll_particle_textures	particles	Scrolls the textures of point and line particles.	
+obj_enable_emitter	particles	Initialises an object's emitter when it is switched on.	
+obj_disable_emitter	particles	Shuts down an object's emitter when it is switched off.	
+update_vehicle_particles	particles	Selects the particle effects of a vehicle, such as dust, tyre marks and wing trails.	
+obj_spawn_particle	particles	Updates the particle emitters of an object and spawns the particles that are due.	
+obj_trigger_emitter	particles	Generates particles from a specific emitter attached to the object.	
+setup_particle_velocity	particles	Sets the starting velocity of a particle.	
+setup_particle_position	particles	Sets the starting position of a particle.	
+create_point_particle	particles	Creates a point particle and initialises its fields.	
+create_line_particle	particles	Creates a line particle and initialises its fields.	
+create_general_particle	particles	Creates a triangle, rectangle or sprite particle and initialises its fields.	
+particle_allocate	particles	Allocates a particle of the given kind from the buffer.	
+particle_deallocate	particles	Deallocates the specified particle and frees its associated resources.	
+emitter_cleanup	particles	Frees all memory associated with the emitter.	
+particle_update	particles	Updates one particle: movement, colour, opacity, texture frame and lifetime.	
+delete_point_particle_from_sequence	particles	Removes a point particle from the list of its emitter.	
+update_line_particle	particles	Updates a line particle, which stretches between two points instead of moving as a whole.	
+update_particle_texture_frame	particles	Updates the current animation frame based on the animation flags.	
+move_particle_basic_parent	particles	Moves a particle by its velocity, relative to its parent object.	
+move_particle_attached_to_parent	particles	Keeps a particle at its parent's position and applies its rotation and scale velocities.	
+move_particle_with_acceleration	particles	Moves a particle by its velocity and acceleration.	
+move_particle_basic	particles	Moves a particle by its velocity and applies gravity.	
+move_particle_forward	particles	Moves a particle along the direction it faces.	
+render_active_particles	particles	Draws every active particle (unused).	
+render_particle	particles	Draws one particle as a sprite, billboard or mesh.	
+regenerate_point_particles_mesh	particles	Rebuilds the vertices of the point particles that belong to one emitter.	
+get_particle_asset_table	particles	Returns a specific particle asset table from the main table (unused).	
+get_next_particle_table	particles	Returns the particle asset table after an index (unused).	
+get_previous_particle_table	particles	Returns the previous particle table before the index (unused).	
+get_particle_behaviour	particles	Returns the particle behaviour ID from the behaviour table (unused).	
+get_next_particle_behaviour	particles	Returns the next particle behaviour ID from the behaviour table (unused).	
+get_previous_particle_behaviour	particles	Returns the previous particle behaviour ID from the behaviour table (unused).	
+increase_emitter_opacity	particles	Increases the opacity of all point particles spawned by the emitter.	
+decrease_emitter_opacity	particles	Decreases the opacity of all point particles spawned by the emitter.	
+strcpy	unused_string	Copies a string to a given location (unused).	
+strcat	unused_string	Appends a string to the end of a given string (unused).	
+strcasecmp	unused_string	Compares two strings without regard to case (unused).	
+strncasecmp	unused_string	Compares a limited number of characters of two strings without regard to case (unused).	
+memset	unused_string	Fills memory with a byte value (unused).	
+_itoa	printf	Converts an integer to digits in a given base.	
+sprintfSetSpacingCodes	printf	Sets whether vsprintf inserts fixed-width codes around numbers.	
+sprintf	printf	Formats text into a string (unused).	
+vsprintf	printf	Formats a variable argument list into a null-terminated string.	
+debug_text_init	printf	Loads the debug font textures and resets the debug text buffer.	diPrintfInit
+render_printf	printf	Adds formatted text to the on-screen debug text buffer.	diPrintf
+debug_text_print	printf	Draws the debug text collected during the frame.	diPrintfAll
+debug_text_reset	printf	Clears the debug text buffer and resets the print position (unused).	
+set_render_printf_colour	printf	Sets the colour of the current debug text (unused).	diPrintfSetCol
+set_render_printf_background_colour	printf	Sets the background colour of the current debug text.	diPrintfSetBG
+set_render_printf_position	printf	Sets the character position of further prints to the given coordinates.	diPrintfSetXY
+debug_text_width	printf	Returns the pixel width of a string in the small debug font (unused).	
+debug_text_parse	printf	Interprets the next character or control code of the debug text buffer.	
+debug_text_background	printf	Renders the background for the debug text.	
+debug_text_character	printf	Renders a character onscreen at the current debug text position.	
+debug_text_bounds	printf	Sets the upper and lower boundaries of the debug text.	
+debug_text_origin	printf	Sets the print position of the text back to top left.	
+debug_text_newline	printf	Moves the print position of the text down one line.	
+do_nothing_func_800B6F30	printf	Unused empty function.	
+__assert	libultra/debug/assert	Assertion handler; empty in this game.	
+thread0_create	thread0_epc	Creates and starts the crash handler thread.	diCpuTraceInit
+thread0_Main	thread0_epc	Crash handler thread: on a CPU fault or break, with the EPC cheat on, stops the other threads and saves the crash data; also creates the PI manager.	diCpuThread
+enable_interupts_on_main	thread0_epc	Raises the interrupt mask in the saved status register of the idle priority threads.	
+stop_all_threads_except_main	thread0_epc	Stops every running thread except the idle priority main thread.	
+write_epc_data_to_cpak	thread0_epc	Saves the registers, stack dumps and object history of a crash to the Controller Pak.	
+dump_memory_to_cpak	thread0_epc	Saves a crash report after a failed memory allocation if the EPC cheat is on.	
+update_object_stack_trace	thread0_epc	Records which object is being processed, for the crash screen.	
+get_lockup_status	thread0_epc	Returns whether a crash report should be shown; on the first call it loads the CORE file of the first Controller Pak, if any, and deletes it.	
+mode_lockup	thread0_epc	Moves the crash report to its next page every 60 frames.	diCpuTraceTick
+render_epc_lock_up_display	thread0_epc	Draws the crash screen pages: registers, stack dumps and object history.	
+stack_pointer	get_stack_pointer	Returns the current stack pointer.	diCpuTraceCurrentStack
+waves_free	waves	Frees all Wavegen data from memory.	
+waves_alloc	waves	Allocates and sets up pointers for all wave geometry and data.	
+waves_init_header	waves	Initialises wave controller variables using the level header.	
+waves_init	waves	Initialises the wave system for a level: tables, tile layout and view distance.	
+waves_visibility_reset	waves	Clears the wave visibility data.	
+waves_visibility	waves	Decides which wave tiles near the camera use animated geometry this frame.	
+waves_block_hq	waves	Returns whether a level segment has animated wave tiles and, if so, adds it to the visible list.	
+waves_update_vertices	waves	Updates the vertices of a segment's animated wave tiles from the height table.	
+waves_update_vertices_coloured	waves	Variant of waves_update_vertices that also sets the vertex colours; the height shading multiplies by zero, so they stay white.	
+waves_update	waves	Advances the wave height table and texture scrolling.	
+waves_update_fade	waves	Fades wave tiles between flat and animated for a viewport.	
+wave_load_material	waves	Loads the texture and render modes for the waves.	
+waves_render	waves	Draws the waves of a viewport.	
+waves_get_height	waves	Returns the wave height and surface normal at a position in a segment.	
+waves_init_level	waves	Prepares the wave data of a level: texture, segment list and grid layout.	
+waves_find_batch	waves	Finds the level's first wave batch, its bounding box, its texture and its colour cycle.	
+waves_init_grid	waves	Computes the bounds of the level's segments and maps wave segments onto the tile grid.	
+waves_init_edge_blend	waves	Builds the sine blend tables for wave tile edges and corners.	
+waves_init_vertex_strength	waves	Computes per-vertex wave strength so waves flatten at tiles without neighbours.	
+waves_get_triangles	waves	Collects the wave triangles under a rectangle and their planes, for water shadows.	
+obj_wave_init	waves	Precomputes the wave heights at a position so that an object can float there.	
+obj_wave_height	waves	Returns the current water height for a floating object from its precomputed wave heights.	
+waves_get_y	waves	Returns the height that the wave generators add at a grid position.	
+wavegen_destroy	waves	Removes a wave generator object.	
+wavegen_add	waves	Adds a wave generator object with the settings of its level entry.	
+wavegen_register	waves	Adds a wave generator object: finds a free slot, stores its position and radius and marks the wave tiles it reaches.	
+wavegen_move	waves	Moves a wave generator and updates the affected tiles (unused).	
+wavegen_scale	waves	Changes the radius, speed, wavelength and strength of a wave generator (unused).	
+wavegen_update	waves	Advances the phase of every wave generator.	
+obj_loop_wavepower	waves	Wave power loop function: when player one comes near, changes the strength of the level's waves.	
+enable_new_screen_transitions	fade_transition	Sets the value indicating that a new screen transition can be started.	
+disable_new_screen_transitions	fade_transition	Sets the value indicating new transitions will not be created.	
+check_fadeout_transition	fade_transition	Checks if there is currently a fadeout transition playing.	
+transition_begin	fade_transition	Starts a screen transition of the given type, colour and duration.	
+transition_update	fade_transition	Updates the current screen transition.	
+transition_render	fade_transition	Draws the current screen transition.	
+transition_end	fade_transition	Ends the current screen transition and frees its mesh.	
+transition_fullscreen_start	fade_transition	Sets the transition timer and opacity to positive or negative depending on whether to fade in or out.	
+transition_update_fullscreen	fade_transition	Raises or lowers the opacity of a full screen fade.	
+transition_render_fullscreen	fade_transition	Draws a simple fillrect covering the whole screen that fades in or out.	
+transition_init_shape	fade_transition	Allocates a transition mesh and builds it from the given vertex and triangle lists.	
+transition_update_shape	fade_transition	Moves the vertices of a transition mesh towards their targets.	
+transition_render_barndoor_hor	fade_transition	Draws the transition that closes in from the left and right.	
+transition_render_barndoor_vert	fade_transition	Draws the transition that closes in from the top and bottom.	
+transition_init_circle	fade_transition	Allocates and builds the geometry of the circle transition.	
+transition_update_circle	fade_transition	Moves the circle transition's vertices towards their target size.	
+transition_render_circle	fade_transition	Draws the circle transition.	
+transition_render_waves	fade_transition	Draws the wavy edged transition.	
+transition_render_barndoor_diag	fade_transition	Draws the transition that closes in from opposite screen corners.	
+transition_init_blank	fade_transition	Sets the transition colour target, then sets the velocity for the colour to fade to.	
+transition_update_blank	fade_transition	Shifts the colours of the transition over time while the timer ticks down.	
+transition_render_blank	fade_transition	Fills the whole screen with a solid colour.	
+init_dialogue_text	game_text	Sets the default values of dialogue and allocate memory for the active text entry.	
+free_message_box	game_text	Closes the current message and frees its text.	
+set_subtitles	game_text	Toggles an override that prevents subtitles from showing.	
+render_subtitles	game_text	Renders currently active subtitles on the screen.	
+find_next_subtitle	game_text	Gets the line count and text timer from the next message of the subtitle.	
+process_subtitles	game_text	Updates and advances the current subtitle.	
+load_game_text_table	game_text	Loads the text table into RAM.	
+free_game_text_table	game_text	Frees the text table from RAM.	
+set_textbox_display_value	game_text	Sets the variable used by the message boxes when trying to display an arbitrary number.	
+reset_delayed_text	game_text	Sets the delayed text timer back to 0.	
+set_delayed_text	game_text	Queues a message to be shown after a delay given in seconds.	
+set_current_text	game_text	Opens the message with the given ID.	
+textbox_visible	game_text	Returns nonzero if a textbox is visible.	
+process_onscreen_textbox	game_text	Top level function for handling message boxes and dialogue.	
+dialogue_challenge_loop	game_text	Draws the paged text of an on-screen message and handles closing or advancing it.	
+parse_text_commands	game_text	Applies the formatting codes in a message (font, box, colours, position, timers) and returns the next text index.	
+load_fonts	font	Loads the text asset data and sets the default values for each dialogue box in the list.	
+set_kerning	font	Sets text kerning to true or false.	
+load_font	font	Loads the textures of a font (not present in jpn_v79).	
+unload_font	font	Frees the textures of a font (not present in jpn_v79).	
+set_text_font	font	Sets the font of the current dialogue box's text.	
+get_loaded_font	font	Returns the address of the loaded font ID if it exists (unused).	
+set_text_colour	font	Sets the colour of the current dialogue box's text.	fontColour
+set_text_background_colour	font	Sets the colour of the current dialogue box's text background.	fontBackground
+draw_text_plain_unused	font	Draws a text without changing any settings (unused).	
+draw_text	font	Draws a text at a position with the current font, colours and the given alignment.	fontPrintWindowXY
+draw_dialogue_text_unused	font	Draws a text in a dialogue box (unused).	
+draw_dialogue_text_pos_unused	font	Draws a text in a dialogue box at a given position (unused).	
+render_text_string	font	Draws a string character by character, handling control codes, alignment and wrapping.	
+get_text_width	font	Returns the width of a line of text in a font.	fontStringWidth
+set_current_dialogue_box_coords	font	Sets the position and size of the current dialogue box.	fontWindowSize
+set_dialogue_font	font	Sets the font of the given dialogue box.	fontWindowUseFont
+set_current_dialogue_background_colour	font	Sets the background colour of the current dialogue box.	fontWindowColour
+set_current_text_colour	font	Sets the text colour of the current dialogue box.	fontWindowFontColour
+set_current_text_background_colour	font	Sets text background colour of the current dialogue box.	fontWindowFontBackground
+set_current_text_offset	font	Sets the positional text offset of the current dialogue box (unused).	
+reset_current_text_offset	font	Resets the positional text offset of the current dialogue box (unused).	
+render_global_dialogue_text	font	Draws the text of the global dialogue box (unused).	
+render_dialogue_text	font	Draws the text portion of a dialogue box that's passed through.	fontWindowAddStringXY
+move_dialogue_box_to_front	font	Moves a dialogue box to the front of the draw order (unused).	
+dialogue_clear	font	Clears all strings from this dialogue box ID.	fontWindowFlushStrings
+align_text_in_box	font	Sets the text offset of a dialogue box from alignment flags (unused).	
+open_dialogue_box	font	Marks the selected dialogue box as open.	
+dialogue_close	font	Marks the selected dialogue box as closed.	fontWindowDisable
+set_dialogue_box_unused_flag	font	Sets a flag bit of a dialogue box that nothing reads (unused).	
+dialogue_box_clear_unused_flag	font	Clears a flag bit of a dialogue box that nothing reads (unused).	
+enable_dialogue_box_vertices	font	Sets the flag that makes a dialogue box draw with triangles (unused).	
+clear_dialogue_box_open_flag	font	Clears the open flag from the dialogue box.	
+render_dialogue_boxes	font	Draws every open dialogue box.	fontWindowsDraw
+s32_to_string	font	Converts an integer to a string.	fontStringAddNumber
+render_fill_rectangle	font	Draws a filled rectangle, clipped at the top left screen edge.	
+render_dialogue_box	font	Draws one dialogue box: background first, then its texts.	fontWindowDraw
+parse_string_with_number	font	Copies a string and replaces each '~' with a number.	
+osCreatePiManager	libultra/io/pimgr	Creates the peripheral interface manager thread.	
+gzip_init	gzip	Allocates space for the decompression heap and file header.	
+byteswap32	gzip	Reads a 32-bit little endian value.	rzipUncompressSize
+gzip_size_uncompressed	gzip	Returns the uncompressed size of a gzip compressed asset.	rzipUncompressSizeROM
+gzip_inflate	gzip	Decompresses a gzip compressed asset and returns the output address.	rzipUncompress
+gzip_huft_build	gzip	Builds Huffman decoding tables.	huft_build
+gzip_inflate_block	gzip_asm	Reads a deflate block header and calls the function for its block type (handwritten assembly).	
+gzip_inflate_dynamic	gzip_asm	Decompresses a deflate block with dynamic Huffman tables.	
+gzip_inflate_fixed	gzip_asm	Decompresses a deflate block with the fixed Huffman tables.	
+gzip_inflate_stored	gzip_asm	Copies an uncompressed deflate block.	
+gzip_inflate_codes	gzip_asm	Decodes literals and length/distance pairs with the current Huffman tables.	
+__osLeoInterrupt	libultra/io/leointerrupt	Interrupt handler for the 64DD (disk drive) hardware.	
+bgload_init	thread30_bgload	Creates and starts the background loading thread.	
+bgload_kill	thread30_bgload	Stops the background loading thread.	amStop
+bgload_active	thread30_bgload	Returns whether a background level load is pending.	
+bgload_tick	thread30_bgload	Counts down the delay before a background load starts.	
+bgload_timer	thread30_bgload	Returns the delay left before a background load starts (unused).	
+bgload_start	thread30_bgload	Requests that a level is loaded in the background.	
+thread30_bgload	thread30_bgload	Background loading thread: waits for a request, then loads a level.	
+alHeapInit	libultra/audio/heapinit	Initialises an audio heap.	
+do_nothing_func_800C75A0	libultra/audio/bnkf	Empty function.	
+_bnkfPatchBank	libultra/audio/bnkf	Turns the offsets inside one bank (instruments, sounds, wavetables) into pointers.	
+alBnkfNew	libultra/audio/bnkf	Turns the offsets of an audio bank file into pointers.	
+alSeqFileNew	libultra/audio/bnkf	Turns the offsets of a sequence bank file into pointers.	
+alHeapDBAlloc	libultra/audio/heapalloc	Allocates aligned memory from an audio heap.	
+alCSPSetVol	libultra/audio/cspsetvol	Sets the volume of a compressed sequence player.	
+alCSPGetTempo	libultra/audio/cspgettempo	Returns the tempo of a compressed sequence player.	
+osGetCount	libultra/os/getcount	Returns the CPU count register.	
+alCSPSetChlPan	libultra/audio/cspsetpan	Sets the pan of a sequence channel.	
+alCSPSetChlVol	libultra/audio/cspsetchlvol	Sets the volume of a sequence channel.	
+alCSPGetChlVol	libultra/audio/cspgetchlvol	Returns the volume of a sequence channel.	
+alSeqpGetChlFXMix	libultra/audio/seqpgetfxmix	Returns the effect mix of a sequence channel.	
+alCSPSetTempo	libultra/audio/cspsettempo	Sets the tempo of a compressed sequence player.	
+alCSPGetState	libultra/audio/cspgetstate	Returns the state of a compressed sequence player.	
+alCSPSetBank	libultra/audio/cspsetbank	Sets the instrument bank of a compressed sequence player.	
+alCSeqGetLoc	libultra/audio/cseq	Stores the current position of a compressed sequence in a marker.	
+alCSeqSetLoc	libultra/audio/cseq	Moves a compressed sequence to a marker.	
+__getTrackByte	libultra/audio/cseq	Reads the next byte of a compressed sequence track, following back references.	
+__readVarLen	libultra/audio/cseq	Reads a variable length number from a compressed sequence track.	
+alCSeqNextEvent	libultra/audio/cseq	Returns the next event of a compressed sequence.	
+alCSeqNew	libultra/audio/cseq	Initialises a compressed sequence from its data.	
+alCSeqNewMarker	libultra/audio/cseq	Creates a marker at a tick position of a compressed sequence.	
+alCSeqGetTicks	libultra/audio/cseq	Returns the current tick position of a compressed sequence.	
+alCSeqSecToTicks	libultra/audio/cseq	Converts seconds to ticks at a given tempo.	
+alCSeqTicksToSec	libultra/audio/cseq	Converts ticks to seconds at a given tempo.	
+__alCSeqNextDelta	libultra/audio/cseq	Returns the ticks until the next event of a compressed sequence.	
+alCSPSetSeq	libultra/audio/cspsetseq	Sets the sequence that a compressed sequence player will play.	
+alCSPPlay	libultra/audio/cspplay	Starts a compressed sequence player.	
+alCSPStop	libultra/audio/cspstop	Stops a compressed sequence player.	
+osAiSetFrequency	libultra/io/aisetfreq	Sets the output sample rate of the audio interface and returns the exact rate.	
+alUnlink	libultra/audio/sl	Removes a node from an audio library list.	
+alLink	libultra/audio/sl	Inserts a node after another in an audio library list.	
+alClose	libultra/audio/sl	Shuts down the audio library.	
+alInit	libultra/audio/sl	Initialises the audio library and its synthesiser.	
+osCreateMesgQueue	libultra/os/createmesgqueue	Initialises a message queue.	
+osCreateThread	libultra/os/createthread	Initialises a thread without starting it.	
+osStartThread	libultra/os/startthread	Makes a thread runnable.	
+osStopThread	libultra/os/stopthread	Stops a thread.	
+osRecvMesg	libultra/os/recvmesg	Receives a message from a queue, optionally waiting for one.	
+osVirtualToPhysical	libultra/os/virtualtophysical	Converts a virtual address to a physical one.	
+osAiSetNextBuffer	libultra/io/aisetnextbuf	Queues the next audio output buffer, with a workaround for a hardware bug.	
+osAiGetLength	libultra/io/aigetlen	Returns the bytes left in the current audio output buffer.	
+osSendMesg	libultra/os/sendmesg	Sends a message to the end of a queue, optionally waiting for space.	
+osPiStartDma	libultra/io/pidma	Requests a cartridge DMA transfer from the PI manager.	
+alEvtqFlushType	libultra/audio/event	Removes the events of one type from an event queue.	
+alEvtqFlush	libultra/audio/event	Removes every event from an event queue.	
+alEvtqPostEvent	libultra/audio/event	Inserts an event into an event queue at a time offset.	
+alEvtqNextEvent	libultra/audio/event	Removes the next event from an event queue and returns the time to it.	
+alEvtqNew	libultra/audio/event	Initialises an event queue.	
+alSynAddPlayer	libultra/audio/synaddplayer	Adds a player (client) to the synthesiser.	
+_allocatePVoice	libultra/audio/synallocvoice	Finds a physical voice for a priority, taking one from a lower priority if necessary.	
+alSynAllocVoice	libultra/audio/synallocvoice	Allocates a voice from the synthesiser.	
+alSynSetVol	libultra/audio/synsetvol	Sets the target volume and ramp time of a voice.	
+alSynStartVoice	libultra/audio/synstartvoice	Starts a voice playing a wavetable.	
+alSynSetPitch	libultra/audio/synsetpitch	Sets the pitch ratio of a voice.	
+alSynSetFXMix	libultra/audio/synsetfxmix	Sets the wet/dry effect mix of a voice.	
+alSynStopVoice	libultra/audio/synstopvoice	Stops a voice.	
+alSynFreeVoice	libultra/audio/synfreevoice	Returns a voice to the synthesiser.	
+alCents2Ratio	libultra/audio/cents2ratio	Converts a pitch offset in cents to a frequency ratio.	
+osSetIntMask	libultra/os/setintmask	Sets the interrupt mask and returns the old one.	
+sqrtf	libultra/gu/sqrtf	Returns the square root of a float.	
+alSynSetPriority	libultra/audio/synsetpriority	Sets the priority of a voice.	
+__NOPS_NEEDED	pad	Padding, not a function: zero words that align the end of the game code.	
+__d_to_ll	libultra/libc/llcvt	Converts a double to a signed 64-bit integer.	
+__f_to_ll	libultra/libc/llcvt	Converts a float to a signed 64-bit integer.	
+__d_to_ull	libultra/libc/llcvt	Converts a double to an unsigned 64-bit integer.	
+__f_to_ull	libultra/libc/llcvt	Converts a float to an unsigned 64-bit integer.	
+__ll_to_d	libultra/libc/llcvt	Converts a signed 64-bit integer to a double.	
+__ll_to_f	libultra/libc/llcvt	Converts a signed 64-bit integer to a float.	
+__ull_to_d	libultra/libc/llcvt	Converts an unsigned 64-bit integer to a double.	
+__ull_to_f	libultra/libc/llcvt	Converts an unsigned 64-bit integer to a float.	
+rmon_printf_discard	libultra/libc/rmonPrintf	Output callback of rmonPrintf; discards the text and returns 1.	
+rmonPrintf	libultra/libc/rmonPrintf	Formatted debug print of the OS library.	
+bcopy	libultra/libc/bcopy	Copies memory; overlapping areas are handled.	
+alFilterNew	libultra/audio/filter	Initialises the common part of an audio filter.	
+alEnvmixerPull	libultra/audio/env	Builds the audio commands that apply volume, pan and effect mix to a voice.	
+alEnvmixerParam	libultra/audio/env	Sets a parameter of an envelope mixer.	
+_pullSubFrame	libultra/audio/env	Builds the audio commands of one envelope mixer step, updating the volume ramps of a voice.	
+_frexpf	libultra/audio/env	Splits a float into a fraction and a power of two.	
+_ldexpf	libultra/audio/env	Multiplies a float by a power of two.	
+_getRate	libultra/audio/env	Computes the rate of a volume ramp from start and target volume and its length.	
+_getVol	libultra/audio/env	Returns the volume reached after a number of samples of a ramp.	
+alLoadParam	libultra/audio/load	Sets a parameter of the sample loading filter, such as the wavetable.	
+alRaw16Pull	libultra/audio/load	Builds the audio commands that load uncompressed 16-bit samples.	
+_decodeChunk	libultra/audio/load	Builds the audio commands that load and decode one stretch of ADPCM data.	
+alAdpcmPull	libultra/audio/load	Builds the audio commands that load and decode ADPCM samples.	
+alResampleParam	libultra/audio/resample	Sets a parameter of the resampling filter.	
+alResamplePull	libultra/audio/resample	Builds the audio commands that resample a voice to its pitch.	
+alMainBusParam	libultra/audio/mainbus	Adds a source to the main bus.	
+alMainBusPull	libultra/audio/mainbus	Builds the audio commands that mix the sources of the main bus.	
+alSaveParam	libultra/audio/save	Sets a parameter of the output saving filter.	
+alSavePull	libultra/audio/save	Builds the audio commands that interleave and save the final output.	
+osInitialize	libultra/os/initialize	Initialises the OS: exception vectors, clock rate and hardware state.	
+osSetThreadPri	libultra/os/setthreadpri	Sets the priority of a thread.	
+guPerspectiveF	libultra/gu/perspective	Builds a floating-point perspective matrix.	
+guPerspective	libultra/gu/perspective	Builds a fixed-point perspective matrix.	
+osSetEventMesg	libultra/os/seteventmesg	Selects the queue and message sent when an OS event occurs.	
+osContInit	libultra/io/controller	Initialises the controllers and reports which are connected.	
+__osContGetInitData	libultra/io/controller	Decodes the replies of the controller status request.	
+__osPackRequestData	libultra/io/controller	Builds the PIF commands for a controller status or reset request.	
+osContStartReadData	libultra/io/contreaddata	Starts reading the state of all controllers.	
+osContGetReadData	libultra/io/contreaddata	Copies the controller states read last to the caller.	
+__osPackReadData	libultra/io/contreaddata	Builds the PIF commands that read all controllers.	
+__osSpSetStatus	libultra/io/spsetstat	Writes the RSP status register.	
+osDpSetStatus	libultra/io/dpsetstat	Writes the RDP status register.	
+osSetTime	libultra/os/settime	Sets the 64-bit system time.	
+osPfsIsPlug	libultra/io/pfsisplug	Reports which controllers have a pak plugged in.	
+__osPfsRequestData	libultra/io/pfsisplug	Builds the PIF commands for a pak status request.	
+__osPfsGetInitData	libultra/io/pfsisplug	Decodes the replies of a pak status request.	
+__osSiCreateAccessQueue	libultra/io/siacs	Creates the queue that guards the serial interface.	
+__osSiGetAccess	libultra/io/siacs	Waits for exclusive use of the serial interface.	
+__osSiRelAccess	libultra/io/siacs	Releases the serial interface.	
+__osSiRawStartDma	libultra/io/sirawdma	Starts a DMA transfer between RAM and the PIF.	
+__osContAddressCrc	libultra/io/crc	Computes the 5-bit checksum of a pak address.	
+__osContDataCrc	libultra/io/crc	Computes the 8-bit checksum of a 32-byte pak data block.	
+__osContRamWrite	libultra/io/contramwrite	Writes a 32-byte block to a Controller Pak.	
+__osPackRamWriteData	libultra/io/contramwrite	Builds the PIF command that writes a pak data block.	
+__osContRamRead	libultra/io/contramread	Reads a 32-byte block from a Controller Pak.	
+__osPackRamReadData	libultra/io/contramread	Builds the PIF command that reads a pak data block.	
+bcmp	libultra/libc/bcmp	Compares two blocks of memory.	
+memcpy	libultra/libc/string	Copies memory.	
+strlen	libultra/libc/string	Returns the length of a string.	
+strchr	libultra/libc/string	Finds a character in a string.	
+osEepromProbe	libultra/io/conteepprobe	Returns the type of EEPROM in the cartridge, or 0 if there is none.	
+osEepromRead	libultra/io/conteepread	Reads an 8-byte EEPROM block.	
+__osPackEepReadData	libultra/io/conteepread	Builds the PIF command that reads an EEPROM block.	
+osEepromWrite	libultra/io/conteepwrite	Writes an 8-byte EEPROM block.	
+__osPackEepWriteData	libultra/io/conteepwrite	Builds the PIF command that writes an EEPROM block.	
+__osEepStatus	libultra/io/conteepwrite	Reads the EEPROM status and type.	
+__ull_rshift	libultra/libc/ll	Shifts an unsigned 64-bit integer right.	
+__ull_rem	libultra/libc/ll	Returns the remainder of an unsigned 64-bit division.	
+__ull_div	libultra/libc/ll	Divides unsigned 64-bit integers.	
+__ll_lshift	libultra/libc/ll	Shifts a 64-bit integer left.	
+__ll_rem	libultra/libc/ll	Returns the remainder of a signed 64-bit division.	
+__ll_div	libultra/libc/ll	Divides signed 64-bit integers.	
+__ll_mul	libultra/libc/ll	Multiplies 64-bit integers.	
+__ull_divremi	libultra/libc/ll	Divides an unsigned 64-bit integer by a 16-bit one, giving quotient and remainder.	
+__ll_mod	libultra/libc/ll	Returns the signed 64-bit modulus.	
+__ll_rshift	libultra/libc/ll	Shifts a signed 64-bit integer right.	
+osPfsInit	libultra/io/pfsinit	Initialises access to the file system of a Controller Pak.	
+__osPfsGetStatus	libultra/io/pfsinit	Reads the pak status of one controller.	
+__osPfsGetNextPage	libultra/io/pfsreadwritefile	Finds the next page of a Controller Pak file, loading the page table of another bank if needed.	
+osPfsReadWriteFile	libultra/io/pfsreadwritefile	Reads or writes part of a Controller Pak file.	
+osPfsFreeBlocks	libultra/io/pfsfreeblocks	Returns the free space of a Controller Pak in bytes.	
+osPfsChecker	libultra/io/pfschecker	Checks and repairs the file system of a Controller Pak.	
+corrupted_init	libultra/io/pfschecker	Prepares the page table data used by osPfsChecker to find damaged files.	
+corrupted	libultra/io/pfschecker	Checks whether a page is referenced by more than one file or page.	
+osPfsReFormat	libultra/io/pfsreformat	Formats a Controller Pak.	
+osPfsNumFiles	libultra/io/pfsnumfiles	Returns the used and the maximum number of files of a Controller Pak.	
+bzero	libultra/libc/bzero	Fills memory with zeros.	
+osPfsFileState	libultra/io/pfsfilestate	Returns the size, codes and names of a Controller Pak file.	
+osPfsDeleteFile	libultra/io/pfsdeletefile	Deletes a Controller Pak file.	
+__osPfsReleasePages	libultra/io/pfsdeletefile	Marks the pages of a deleted file as free.	
+__osBlockSum	libultra/io/pfsdeletefile	Sums the bytes of a page of a Controller Pak.	
+osPfsFindFile	libultra/io/pfssearchfile	Finds a Controller Pak file by its codes and names.	
+osPfsAllocateFile	libultra/io/pfsallocatefile	Creates a Controller Pak file.	
+__osPfsDeclearPage	libultra/io/pfsallocatefile	Reserves free pages for a new Controller Pak file.	
+__osPfsClearPage	libultra/io/pfsallocatefile	Clears the first blocks of a newly reserved page (__osPfsClearPage in later library sources).	
+osInvalDCache	libultra/os/invaldcache	Invalidates a range of the data cache.	
+osWritebackDCacheAll	libultra/os/writebackdcacheall	Writes the whole data cache back to RAM.	
+osDpGetStatus	libultra/io/dpgetstat	Reads the RDP status register.	
+osDpSetNextBuffer	libultra/io/dpsetnextbuf	Queues the next RDP command buffer.	
+osCreateViManager	libultra/io/vimgr	Creates the video interface manager thread.	
+viMgrMain	libultra/io/vimgr	Video manager thread: handles retraces, the system time and the client messages.	
+osViSetMode	libultra/io/visetmode	Sets the video mode.	
+osViBlack	libultra/io/viblack	Blanks or unblanks the screen.	
+osViSetEvent	libultra/io/visetevent	Selects the queue and interval for retrace messages.	
+osSpTaskYielded	libultra/io/sptaskyielded	Returns whether an RSP task yielded or finished.	
+osViGetCurrentFramebuffer	libultra/io/vigetcurrframebuf	Returns the framebuffer on display.	
+osViGetNextFramebuffer	libultra/io/vigetnextframebuf	Returns the framebuffer shown after the next retrace.	
+_VirtualToPhysicalTask	libultra/io/sptask	Copies an RSP task and converts its addresses to physical ones.	
+osSpTaskLoad	libultra/io/sptask	Loads an RSP task header and boot code into RSP memory.	
+osSpTaskStartGo	libultra/io/sptask	Starts the loaded RSP task.	
+osGetTime	libultra/os/gettime	Returns the 64-bit system time.	
+osSpTaskYield	libultra/io/sptaskyield	Asks the running RSP task to yield.	
+osViSetSpecialFeatures	libultra/io/visetspecial	Turns video filters such as gamma, dithering and divot on or off.	
+osViSwapBuffer	libultra/io/viswapbuf	Sets the framebuffer to show after the next retrace.	
+__osGetActiveQueue	libultra/os/getactivequeue	Returns the list of all threads.	
+__osPiCreateAccessQueue	libultra/io/piacs	Creates the queue that guards the peripheral interface.	
+__osPiGetAccess	libultra/io/piacs	Waits for exclusive use of the peripheral interface.	
+__osPiRelAccess	libultra/io/piacs	Releases the peripheral interface.	
+osGetThreadPri	libultra/os/getthreadpri	Returns the priority of a thread.	
+__osDisableInt	libultra/os/interrupt	Disables interrupts and returns the old state.	
+__osRestoreInt	libultra/os/interrupt	Restores the interrupt state.	
+osPiRawStartDma	libultra/io/pirawdma	Starts a cartridge DMA transfer directly.	
+osEPiRawStartDma	libultra/io/epirawdma	Starts a DMA transfer on a given peripheral handle directly.	
+__osDevMgrMain	libultra/io/devmgr	Main loop of the PI manager thread; carries out the queued DMA requests.	
+__osViInit	libultra/io/vi	Initialises the video interface state.	
+alSynDelete	libultra/audio/syndelete	Shuts down the synthesiser.	
+__osDequeueThread	libultra/os/thread	Removes a thread from a thread queue.	
+__osExceptionPreamble	libultra/os/exceptasm	Code copied to the exception vectors; jumps to __osException.	
+__osException	libultra/os/exceptasm	Exception handler: saves the thread, decodes the cause and dispatches interrupts and faults.	
+send_mesg	libultra/os/exceptasm	Sends the message registered for an OS event from the exception handler.	
+handle_CpU	libultra/os/exceptasm	Handles a coprocessor unusable exception by enabling the FPU for the thread.	
+__osEnqueueAndYield	libultra/os/exceptasm	Saves the running thread, puts it on a queue and runs the next one.	
+__osEnqueueThread	libultra/os/exceptasm	Inserts a thread into a queue by priority.	
+__osPopThread	libultra/os/exceptasm	Removes the first thread of a queue.	
+__osDispatchThread	libultra/os/exceptasm	Restores and runs the highest priority runnable thread.	
+__osCleanupThread	libultra/os/exceptasm	Return address of every thread; destroys a thread whose function returned.	
+__osProbeTLB	libultra/os/probetlb	Looks an address up in the TLB.	
+__osAiDeviceBusy	libultra/io/ai	Returns whether the audio interface is busy.	
+osJamMesg	libultra/os/jammesg	Sends a message to the front of a queue.	
+osPiGetCmdQueue	libultra/io/pigetcmdq	Returns the command queue of the PI manager.	
+alCopy	libultra/audio/copy	Copies memory in the audio library.	
+_Putfld	libultra/libc/xprintf	Formats one conversion of _Printf (_Putfld in other library sources).	
+_Printf	libultra/libc/xprintf	Core of the formatted print functions.	
+__osSetSR	libultra/os/setsr	Writes the CPU status register.	
+__osGetSR	libultra/os/getsr	Reads the CPU status register.	
+__osSetFpcCsr	libultra/os/setfpccsr	Writes the FPU control register and returns the old value.	
+__osSiRawReadIo	libultra/io/sirawread	Reads a word from the serial interface.	
+__osSiRawWriteIo	libultra/io/sirawwrite	Writes a word to the serial interface.	
+osWritebackDCache	libultra/os/writebackdcache	Writes a range of the data cache back to RAM.	
+osInvalICache	libultra/os/invalicache	Invalidates a range of the instruction cache.	
+osMapTLBRdb	libultra/os/maptlbrdb	Maps the TLB entry used by the debugger hardware.	
+osPiRawReadIo	libultra/io/pirawread	Reads a word from the cartridge directly.	
+__osSetHWIntrRoutine	libultra/os/sethwinterrupt	Installs a handler for a hardware interrupt.	
+guMtxF2L	libultra/gu/mtxutil	Converts a floating-point matrix to the RSP fixed-point format.	
+guMtxIdentF	libultra/gu/mtxutil	Builds a floating-point identity matrix.	
+guMtxIdent	libultra/gu/mtxutil	Builds a fixed-point identity matrix.	
+guMtxL2F	libultra/gu/mtxutil	Converts an RSP fixed-point matrix to floating point.	
+cosf	libultra/gu/cosf	Returns the cosine of an angle in radians.	
+sinf	libultra/gu/sinf	Returns the sine of an angle in radians.	
+osSetTimer	libultra/os/settimer	Starts a timer that sends a message when it runs out.	
+__osTimerServicesInit	libultra/os/timerintr	Initialises the timer list and the system time.	
+__osTimerInterrupt	libultra/os/timerintr	Handles the counter interrupt: fires expired timers and sets the next one.	
+__osSetTimerIntr	libultra/os/timerintr	Sets the compare register for the next timer.	
+__osInsertTimer	libultra/os/timerintr	Inserts a timer into the timer list in order.	
+__osSiDeviceBusy	libultra/io/si	Returns whether the serial interface is busy.	
+__osSumcalc	libultra/io/contpfs	Sums the bytes of a block of memory.	
+__osIdCheckSum	libultra/io/contpfs	Computes the checksums of a Controller Pak ID block.	
+__osRepairPackId	libultra/io/contpfs	Rebuilds a damaged Controller Pak ID block.	
+__osCheckPackId	libultra/io/contpfs	Looks for an intact copy of the Controller Pak ID and restores the first one from it.	
+__osGetId	libultra/io/contpfs	Reads and checks the ID block of a Controller Pak.	
+__osCheckId	libultra/io/contpfs	Checks that the same Controller Pak is still plugged in.	
+__osPfsRWInode	libultra/io/contpfs	Reads or writes the page table of a Controller Pak bank.	
+__osPfsSelectBank	libultra/io/contpfs	Selects a memory bank of a Controller Pak.	
+__osDpDeviceBusy	libultra/io/dp	Returns whether the RDP is busy.	
+__osViGetCurrentContext	libultra/io/vigetcurrcontext	Returns the video context in use.	
+__osViSwapContext	libultra/io/viswapcontext	Writes the next video context to the hardware registers.	
+__osSpGetStatus	libultra/io/spgetstat	Reads the RSP status register.	
+__osSpSetPc	libultra/io/spsetpc	Sets the RSP program counter while the RSP is halted.	
+__osSpRawStartDma	libultra/io/sprawdma	Starts a DMA transfer between RAM and RSP memory.	
+__osSpDeviceBusy	libultra/io/sp	Returns whether the RSP DMA is busy.	
+__osResetGlobalIntMask	libultra/os/resetglobalintmask	Clears bits of the global interrupt mask.	
+osEPiRawWriteIo	libultra/io/epirawwrite	Writes a word to a peripheral device directly.	
+osYieldThread	libultra/os/yieldthread	Lets other threads of the same priority run.	
+osDestroyThread	libultra/os/destroythread	Removes a thread from the system.	
+_Litob	libultra/libc/xlitob	Converts an integer to text for _Printf.	
+_Genld	libultra/libc/xldtob	Lays out the digits of a floating-point number for _Printf.	
+_Ldtob	libultra/libc/xldtob	Converts a floating-point number to text for _Printf.	
+__osSetCompare	libultra/os/setcompare	Writes the CPU compare register.	
+lldiv	libultra/libc/ldiv	Divides 64-bit integers, returning quotient and remainder.	
+ldiv	libultra/libc/ldiv	Divides integers, returning quotient and remainder.	
+dmacopy_v1	asset_loading	Copies data from the cartridge to RAM in blocks of at most 0x5000 bytes (jpn_v79, us_v80 and pal_v80 only).	
+rumble_enable	save_data	Enables or disables rumble (jpn_v79, us_v80 and pal_v80 only).	
+draw_text_with_shadow	menu	Draws a text twice, the first copy offset as a shadow (jpn_v79 only).	
+jpfont_init	font	Allocates the Japanese glyph cache, loads the font table and reads the spacing of every glyph (jpn_v79 only).	
+jpfont_alloc_second_cache	font	Allocates a second Japanese glyph cache for text-heavy menus, freeing any earlier one (jpn_v79 only).	
+jpfont_free_second_cache	font	Frees the second Japanese glyph cache (jpn_v79 only).	
+jpfont_select_cache	font	Switches between the first and second Japanese glyph cache, if the second exists (jpn_v79 only).	
+jpfont_load_glyph	font	Finds a Japanese glyph in the caches or loads it from ROM into free slots; returns its slot or -1 (jpn_v79 only).	
+jpfont_build_glyph_dl	font	Builds the display list that loads a Japanese glyph texture (jpn_v79 only).	
+jpfont_draw_glyph	font	Adds a Japanese glyph's display list to the frame and writes its metrics to the arguments (jpn_v79 only).	
+jpfont_mark_glyph_used	font	Marks the cache slots of a Japanese glyph as used for the next two frames (jpn_v79 only).	
+jpfont_convert_string	font	Converts single byte characters of a string to two byte Japanese font codes (jpn_v79 only).	
+jpfont_age_caches	font	Ages every slot of the Japanese glyph caches by one frame; called from the game thread (jpn_v79 only).	
+_timeToSamplesNoRound	libultra/audio/mips1/synthesizer	Name of __timeToSamplesNoRound in the symbols of every build except us_v77.	

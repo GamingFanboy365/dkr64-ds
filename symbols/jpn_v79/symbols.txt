@@ -1,0 +1,4935 @@
+entrypoint = 0x80000400; // type:func
+
+// audio.c .text
+
+audio_init = 0x80000450; // type:func
+sound_volume_reset = 0x80000890; // type:func
+sound_volume_change = 0x80000968; // type:func
+music_change_off = 0x80000B18; // type:func
+music_change_on = 0x80000B28; // type:func
+music_play = 0x80000B34; // type:func
+music_voicelimit_set = 0x80000BE0; // type:func
+music_voicelimit_change_off = 0x80000C1C; // type:func
+music_voicelimit_change_on = 0x80000C2C; // type:func
+music_jingle_voicelimit_set = 0x80000C38; // type:func
+music_set_controller_5F = 0x80000C68; // type:func
+music_fade = 0x80000C98; // type:func
+music_volume_reset = 0x80000CBC; // type:func
+sound_update_queue = 0x80000D00; // type:func
+sound_play_delayed = 0x80000FDC; // type:func
+sound_clear_delayed = 0x80001050; // type:func
+music_channel_get_mask = 0x8000105C; // type:func
+music_dynamic_set = 0x80001074; // type:func
+music_channel_off = 0x80001114; // type:func
+music_channel_active = 0x8000114C; // type:func
+music_channel_on = 0x80001170; // type:func
+music_channel_pan_set = 0x800011A8; // type:func
+music_channel_volume_set = 0x800011E8; // type:func
+music_channel_volume = 0x80001228; // type:func
+music_channel_fade_set = 0x80001268; // type:func
+music_channel_fade = 0x800012A8; // type:func
+music_channel_reset_all = 0x800012E8; // type:func
+music_channel_crossfade_unused = 0x80001358; // type:func
+music_get_fx_mix_all_channels = 0x80001440; // type:func
+music_tempo_set_relative = 0x800014BC; // type:func
+music_tempo_set = 0x80001534; // type:func
+music_tempo = 0x800015B8; // type:func
+music_is_playing = 0x800015C8; // type:func
+music_animation_fraction = 0x800015F8; // type:func
+sound_get_properties = 0x80001728; // type:func
+music_jingle_play_safe = 0x80001784; // type:func
+sound_jingle_tempo_set = 0x800017D4; // type:func
+music_stop = 0x80001844; // type:func
+music_enabled_set = 0x80001878; // type:func
+music_can_play = 0x800018D0; // type:func
+music_jingle_stop = 0x800018E0; // type:func
+music_current_sequence = 0x80001918; // type:func
+music_next = 0x80001954; // type:func
+music_jingle_current = 0x80001980; // type:func
+music_volume_set = 0x80001990; // type:func
+music_volume_config_set = 0x80001A3C; // type:func
+music_volume = 0x80001AEC; // type:func
+music_volume_config = 0x80001AFC; // type:func
+music_jingle_volume_set = 0x80001B0C; // type:func
+music_jingle_pan_set = 0x80001B58; // type:func
+music_jingle_play = 0x80001BC0; // type:func
+music_jingle_playing = 0x80001C08; // type:func
+sound_channel_volume_all = 0x80001C5C; // type:func
+sound_distance = 0x80001CB8; // type:func
+sound_play = 0x80001D04; // type:func
+sound_play_spatial = 0x80001EA8; // type:func
+sound_play_direct = 0x80001F14; // type:func
+sound_volume_set_relative = 0x80001FB8; // type:func
+sound_volume_set = 0x8000208C; // type:func
+sound_pitch_set = 0x800020BC; // type:func
+sound_count = 0x800020E8; // type:func
+music_sequence_count = 0x80002110; // type:func
+sound_table_properties = 0x80002128; // type:func
+music_table_properties = 0x8000216C; // type:func
+sound_is_looped = 0x800021B0; // type:func
+sound_seqplayer_init = 0x80002224; // type:func
+music_sequence_start = 0x800022BC; // type:func
+music_sequence_init = 0x8000232C; // type:func
+music_sequence_stop = 0x80002570; // type:func
+sound_reverb_set = 0x80002608; // type:func
+sound_reverb_enabled = 0x80002630; // type:func
+
+//audiomgr.c .text
+
+amCreateAudioMgr = 0x80002660; // type:func
+audioStartThread = 0x80002A50; // type:func
+audioStopThread = 0x80002A74; // type:func
+__amMain = 0x80002A98; // type:func
+__amHandleFrameMsg = 0x80002C00; // type:func
+__amHandleDoneMsg = 0x80002DF8; // type:func
+__amDMA = 0x80002E38; // type:func
+__amDmaNew = 0x80003008; // type:func
+__clearAudioDMA = 0x80003040; // type:func
+
+//audiosfx.c .text
+
+sndp_set_global_volume = 0x80003160; // type:func
+sndp_get_global_volume = 0x8000317C; // type:func
+sndp_set_active_sound_limit = 0x8000318C; // type:func
+sndp_init_player = 0x800031C0; // type:func
+sndp_voice_handler = 0x800033C8; // type:func
+sndp_handle_event = 0x80003470; // type:func
+sndp_end = 0x8000410C; // type:func
+sndp_apply_pitch_slide = 0x8000418C; // type:func
+sndp_remove_events = 0x800041FC; // type:func
+sndp_get_state_counts = 0x800042CC; // type:func
+sndp_allocate = 0x80004384; // type:func
+sndp_deallocate = 0x80004520; // type:func
+sndp_set_priority = 0x80004604; // type:func
+sndp_get_state = 0x8000461C; // type:func
+sndp_play = 0x80004638; // type:func
+sndp_play_with_priority = 0x80004668; // type:func
+sndp_stop = 0x8000488C; // type:func
+sndp_stop_with_flags = 0x800048D8; // type:func
+sndp_stop_all = 0x80004998; // type:func
+sndp_stop_all_retrigger = 0x800049B8; // type:func
+sndp_stop_all_looped = 0x800049D8; // type:func
+sndp_set_param = 0x800049F8; // type:func
+sndp_get_group_volume = 0x80004A3C; // type:func
+sndp_set_group_volume = 0x80004A60; // type:func
+
+// audio_vehicle.c .text
+
+racer_sound_init = 0x80004B40; // type:func
+racer_sound_update = 0x800050D0; // type:func
+racer_sound_car = 0x80005254; // type:func
+racer_sound_hovercraft = 0x80005D08; // type:func
+racer_sound_plane = 0x800063EC; // type:func
+racer_sound_free = 0x80006AC8; // type:func
+racer_sound_doppler_effect = 0x80006BFC; // type:func
+racer_sound_update_all = 0x80006FC8; // type:func
+racer_sound_enable = 0x80007F78; // type:func
+racer_sound_disable = 0x80007F88; // type:func
+racer_sound_check = 0x80007F94; // type:func
+log = 0x80007FA4; // type:func
+
+// audio_spatial.c .text
+
+audspat_init = 0x80008040; // type:func
+audspat_jingle_off = 0x80008140; // type:func
+audspat_jingle_on = 0x80008168; // type:func
+audspat_reset = 0x80008174; // type:func
+audspat_update_all = 0x80008438; // type:func
+audspat_calculate_spatial_pan = 0x800090C0; // type:func
+audspat_distance_to_segment = 0x800092A8; // type:func
+audspat_play_sound_at_position = 0x80009558; // type:func
+audspat_play_sound_direct = 0x800095E8; // type:func
+audspat_point_set_position = 0x800096D8; // type:func
+audspat_point_stop = 0x800096F8; // type:func
+audspat_point_create = 0x8000974C; // type:func
+audspat_line_add_vertex = 0x800098A4; // type:func
+audspat_reverb_add_vertex = 0x80009968; // type:func
+audspat_line_validate = 0x800099EC; // type:func
+audspat_reverb_validate = 0x80009AB4; // type:func
+audspat_calculate_echo = 0x80009B7C; // type:func
+audspat_reverb_get_strength_at_point = 0x80009D6C; // type:func
+audspat_debug_render_lines = 0x8000A184; // type:func
+audspat_point_stop_by_index = 0x8000A2E8; // type:func
+audspat_debug_render_line = 0x8000A414; // type:func
+
+// seqplayer.c .text
+
+dummy_8000A710 = 0x8000A710; // type:func
+__mapVoice = 0x8000A71C; // type:func
+__unmapVoice = 0x8000A7C4; // type:func
+__lookupVoice = 0x8000A84C; // type:func
+__lookupSoundQuick = 0x8000A8D0; // type:func
+__vsVol = 0x8000A9F8; // type:func
+__vsDelta = 0x8000AA88; // type:func
+__vsPan = 0x8000AAAC; // type:func
+__seqpReleaseVoice = 0x8000AB00; // type:func
+__voiceNeedsNoteKill = 0x8000AC34; // type:func
+__initFromBank = 0x8000ACE0; // type:func
+__setInstChanState = 0x8000AD98; // type:func
+__resetPerfChanState = 0x8000ADF4; // type:func
+__initChanState = 0x8000AE90; // type:func
+__seqpStopOsc = 0x8000AEFC; // type:func
+set_voice_limit = 0x8000B010; // type:func
+
+// objects.c .text
+
+racerfx_alloc = 0x8000B020; // type:func
+racerfx_free = 0x8000B290; // type:func
+boost_build_cone = 0x8000B38C; // type:func
+racerfx_update_boost = 0x8000B750; // type:func
+racerfx_update = 0x8000BADC; // type:func
+racerfx_get_boost = 0x8000BF44; // type:func
+allocate_object_pools = 0x8000BF8C; // type:func
+decrypt_magic_codes = 0x8000C2D8; // type:func
+clear_object_pointers = 0x8000C460; // type:func
+free_all_objects = 0x8000C604; // type:func
+load_object_header = 0x8000C718; // type:func
+try_free_object_header = 0x8000C844; // type:func
+normalise_time = 0x8000C8B4; // type:func
+track_spawn_objects = 0x8000C8F8; // type:func
+door_table_reset = 0x8000CBC0; // type:func
+door_table_set = 0x8000CBF0; // type:func
+door_table_add = 0x8000CC20; // type:func
+track_setup_racers = 0x8000CC7C; // type:func
+get_contpak_error = 0x8000E0B0; // type:func
+instShowBearBar = 0x8000E128; // type:func
+is_mixed_vehicle_race = 0x8000E138; // type:func
+racetype_demo = 0x8000E148; // type:func
+is_race_started_by_player_two = 0x8000E158; // type:func
+is_player_two_in_control = 0x8000E184; // type:func
+toggle_lead_player_index = 0x8000E194; // type:func
+reset_lead_player_index = 0x8000E1B8; // type:func
+find_non_car_racers = 0x8000E1CC; // type:func
+check_if_silver_coin_race = 0x8000E1DC; // type:func
+despawn_player_racer = 0x8000E1EC; // type:func
+transform_player_vehicle = 0x8000E2B4; // type:func
+set_time_trial_enabled = 0x8000E4BC; // type:func
+is_time_trial_enabled = 0x8000E4C8; // type:func
+is_in_time_trial = 0x8000E4D8; // type:func
+objmap_finish_unused = 0x8000E4E8; // type:func
+obj_is_outside_first_objmap_unused = 0x8000E558; // type:func
+objmap_remove_entry = 0x8000E5EC; // type:func
+objmap_replace_entry = 0x8000E79C; // type:func
+objmap_append_entry = 0x8000E898; // type:func
+get_object = 0x8000E948; // type:func
+objGetObjList = 0x8000E988; // type:func
+obj_count = 0x8000E9B0; // type:func
+particle_count = 0x8000E9C0; // type:func
+add_particle_to_entity_list = 0x8000E9D0; // type:func
+spawn_object = 0x8000EA54; // type:func
+objFreeAssets = 0x8000F648; // type:func
+light_setup_light_sources = 0x8000F758; // type:func
+init_object_shading = 0x8000F7EC; // type:func
+obj_init_attachpoint = 0x8000F99C; // type:func
+obj_init_emitter = 0x8000FAC4; // type:func
+init_object_shadow = 0x8000FBCC; // type:func
+init_object_water_effect = 0x8000FC6C; // type:func
+init_object_interaction_data = 0x8000FD20; // type:func
+obj_init_collision = 0x8000FD34; // type:func
+obj_spawn_attachment = 0x8000FD54; // type:func
+free_object = 0x8000FFB8; // type:func
+obj_table_ids = 0x80010018; // type:func
+obj_id_valid = 0x80010028; // type:func
+gParticlePtrList_flush = 0x8001004C; // type:func
+obj_destroy = 0x800101AC; // type:func
+obj_update = 0x80010994; // type:func
+obj_tex_animate = 0x80011134; // type:func
+obj_door_number = 0x80011264; // type:func
+do_nothing_func_80011364 = 0x80011364; // type:func
+path_update_check = 0x8001136C; // type:func
+path_enable = 0x80011390; // type:func
+get_race_countdown = 0x8001139C; // type:func
+get_race_start_timer = 0x800113AC; // type:func
+get_time_since_countdown = 0x800113BC; // type:func
+play_footstep_sounds = 0x800113CC; // type:func
+ignore_bounds_check = 0x80011560; // type:func
+move_object = 0x80011570; // type:func
+render_misc_model = 0x80011960; // type:func
+render_3d_misc = 0x80011AD0; // type:func
+render_3d_billboard = 0x80011C94; // type:func
+render_3d_model = 0x800120C8; // type:func
+recorded_dl_reset = 0x80012C30; // type:func
+recorded_dl_draw = 0x80012C3C; // type:func
+recorded_dl_begin = 0x80012C98; // type:func
+recorded_dl_end = 0x80012CE8; // type:func
+render_object = 0x80012D5C; // type:func
+object_do_player_tumble = 0x80012E28; // type:func
+object_undo_player_tumble = 0x80012F30; // type:func
+set_temp_model_transforms = 0x80012F94; // type:func
+render_object_parts = 0x8001348C; // type:func
+unset_temp_model_transforms = 0x80013548; // type:func
+render_racer_boost = 0x800135B8; // type:func
+render_bubble_trap = 0x800138A8; // type:func
+render_racer_shield = 0x80013A0C; // type:func
+render_racer_magnet = 0x80013DCC; // type:func
+obj_scroll_texture = 0x80014090; // type:func
+obj_tick_anims = 0x800142B8; // type:func
+render_mesh = 0x800143A8; // type:func
+get_first_active_object = 0x80014814; // type:func
+objlist_offset_dist_unused = 0x800149C0; // type:func
+objlist_partition_axis = 0x80014B50; // type:func
+sort_objects_by_dist = 0x80015348; // type:func
+process_object_interactions = 0x800155B8; // type:func
+obj_collide_radius = 0x800159C8; // type:func
+racer_bump_response = 0x80016500; // type:func
+obj_collide_spheres = 0x80016748; // type:func
+obj_init_collision_models = 0x80016BC4; // type:func
+obj_butterfly_node = 0x80016C68; // type:func
+obj_dist_racer = 0x80016DE8; // type:func
+obj_collision_transform = 0x8001709C; // type:func
+collision_objectmodel = 0x80017248; // type:func
+collision_contact_take = 0x8001790C; // type:func
+collision_contact_add = 0x80017978; // type:func
+collision_contact_tick = 0x800179D0; // type:func
+collision_model_facets = 0x80017A18; // type:func
+set_taj_challenge_type = 0x80017E74; // type:func
+get_taj_challenge_type = 0x80017E88; // type:func
+checkpoint_update_all = 0x80017E98; // type:func
+checkpoint_is_passed = 0x800185E4; // type:func
+find_taj_object = 0x80018C6C; // type:func
+midi_fade_update = 0x80018CE0; // type:func
+homing_rocket_get_next_direction = 0x8001955C; // type:func
+race_check_finish = 0x80019808; // type:func
+set_course_finish_flags = 0x8001A7D8; // type:func
+race_finish_adventure = 0x8001A8D4; // type:func
+race_transition_adventure = 0x8001A8F4; // type:func
+race_finish_timer = 0x8001AE44; // type:func
+get_balloon_cutscene_timer = 0x8001AE54; // type:func
+race_finish_time_trial = 0x8001AE64; // type:func
+timetrial_valid_player_ghost = 0x8001B288; // type:func
+timetrial_player_ghost = 0x8001B2E0; // type:func
+timetrial_load_staff_ghost = 0x8001B2F0; // type:func
+timetrial_staff_ghost_check = 0x8001B3AC; // type:func
+tt_ghost_beaten = 0x8001B3C4; // type:func
+timetrial_init_staff_ghost = 0x8001B4FC; // type:func
+timetrial_ghost_staff = 0x8001B640; // type:func
+timetrial_staff_unbeaten = 0x8001B650; // type:func
+timetrial_init_player_ghost = 0x8001B668; // type:func
+timetrial_save_player_ghost = 0x8001B738; // type:func
+has_ghost_to_save = 0x8001B780; // type:func
+set_ghost_none = 0x8001B790; // type:func
+racer_find_nearest_opponent_relative = 0x8001B7A8; // type:func
+racer_calc_distance_to_opponent = 0x8001B834; // type:func
+race_calc_distance_to_start_line = 0x8001B954; // type:func
+get_checkpoint_node = 0x8001BA00; // type:func
+find_next_checkpoint_node = 0x8001BA1C; // type:func
+get_checkpoint_count = 0x8001BA64; // type:func
+get_racer_objects = 0x8001BA74; // type:func
+get_racer_objects_by_port = 0x8001BA90; // type:func
+get_racer_objects_by_position = 0x8001BAAC; // type:func
+get_racer_object = 0x8001BAC8; // type:func
+get_racer_object_by_port = 0x8001BB18; // type:func
+debug_render_checkpoints = 0x8001BB68; // type:func
+debug_render_checkpoint_node = 0x8001BC40; // type:func
+spectate_update = 0x8001BC54; // type:func
+spectate_object = 0x8001BD94; // type:func
+spectate_nearest = 0x8001BDD4; // type:func
+ainode_update = 0x8001BF20; // type:func
+obj_elevation = 0x8001C418; // type:func
+ainode_register = 0x8001C48C; // type:func
+ainode_find_nearest = 0x8001C524; // type:func
+npc_follow_ainodes = 0x8001C6C4; // type:func
+ainode_find_next = 0x8001CC48; // type:func
+ainode_find_path = 0x8001CD28; // type:func
+ainode_enable = 0x8001D1AC; // type:func
+ainode_tail_set = 0x8001D1BC; // type:func
+ainode_tail = 0x8001D1E4; // type:func
+ainode_get = 0x8001D214; // type:func
+do_nothing_func_8001D248 = 0x8001D248; // type:func
+set_world_shading = 0x8001D258; // type:func
+add_shading_properties = 0x8001D2A0; // type:func
+set_shading_properties = 0x8001D4B4; // type:func
+update_envmap_position = 0x8001D5E0; // type:func
+obj_shade_fancy = 0x8001D6E4; // type:func
+calc_dynamic_lighting_for_object_1 = 0x8001D80C; // type:func
+calc_env_mapping_for_object = 0x8001DD54; // type:func
+set_racer_position_and_angle = 0x8001E13C; // type:func
+get_misc_asset = 0x8001E29C; // type:func
+is_bridge_raised = 0x8001E2EC; // type:func
+start_bridge_timer = 0x8001E344; // type:func
+obj_bridge_pos = 0x8001E36C; // type:func
+cutscene_id = 0x8001E440; // type:func
+cutscene_id_set = 0x8001E450; // type:func
+cutscene_change = 0x8001E45C; // type:func
+get_object_list_index = 0x8001E4B4; // type:func
+cutscene_filter_objects = 0x8001E4C4; // type:func
+override_pos_apply = 0x8001E6EC; // type:func
+override_pos_restore = 0x8001E89C; // type:func
+animation_build_lists = 0x8001E93C; // type:func
+animation_spawn_actors = 0x8001EE74; // type:func
+obj_init_animobject = 0x8001EFA4; // type:func
+animation_spawn_actor = 0x8001F23C; // type:func
+animation_get_actor_index = 0x8001F3B8; // type:func
+animation_set_actor_index = 0x8001F3C8; // type:func
+animation_count_nodes = 0x8001F3EC; // type:func
+animation_hold_pauses = 0x8001F450; // type:func
+obj_animate_path = 0x8001F460; // type:func
+anim_camera_check_priority = 0x800210CC; // type:func
+animation_node_from_actor = 0x80021104; // type:func
+animation_apply_node = 0x8002125C; // type:func
+animation_start_actor = 0x80021400; // type:func
+cutscene_get_signal = 0x800214C4; // type:func
+animation_actor_finished = 0x800214E4; // type:func
+animation_place_on_path = 0x80021600; // type:func
+catmull_rom_interpolation = 0x80022540; // type:func
+cubic_spline_interpolation = 0x8002263C; // type:func
+catmull_rom_derivative = 0x8002277C; // type:func
+lerp = 0x80022888; // type:func
+lerp_and_get_derivative = 0x800228B0; // type:func
+do_nothing_func_800228DC = 0x800228DC; // type:func
+init_racer_for_challenge = 0x800228EC; // type:func
+mode_init_taj_race = 0x80022948; // type:func
+obj_taj_create_balloon = 0x80022CFC; // type:func
+mode_end_taj_race = 0x80022E18; // type:func
+racer_reset_to_start = 0x800230D0; // type:func
+is_taj_challenge = 0x8002341C; // type:func
+find_furthest_telepoint = 0x8002342C; // type:func
+get_boss_race_id = 0x80023568; // type:func
+obj_door_override = 0x800235C0; // type:func
+obj_door_open = 0x800235D0; // type:func
+get_object_property_size = 0x800235DC; // type:func
+run_object_init_func = 0x800238BC; // type:func
+obj_init_property_flags = 0x80023E30; // type:func
+run_object_loop_func = 0x80023F48; // type:func
+do_nothing_func_8002458C = 0x8002458C; // type:func
+get_object_history = 0x80024594; // type:func
+add_object_history = 0x800245B4; // type:func
+
+// obj_shade_fast.c .text
+
+obj_shade_fast = 0x800245F0; // type:func
+calc_dynamic_lighting_for_object_2 = 0x80024744; // type:func
+
+// tracks.c .text
+
+set_scene_viewport_num = 0x800249E0; // type:func
+init_track = 0x800249F0; // type:func
+render_scene = 0x80024D54; // type:func
+void_init = 0x80025510; // type:func
+void_free = 0x800257D0; // type:func
+void_check = 0x8002581C; // type:func
+void_clip_segment_box = 0x80026070; // type:func
+void_clip_segment_tris = 0x80026430; // type:func
+void_add_point = 0x80026C14; // type:func
+void_generate_span = 0x80026E54; // type:func
+void_generate_primitive = 0x80027184; // type:func
+is_camera_behind_wall = 0x80027568; // type:func
+ttcam_update = 0x800278E8; // type:func
+track_tex_anim = 0x80027E24; // type:func
+skydome_spawn = 0x80027FC4; // type:func
+set_skydome_visbility = 0x80028044; // type:func
+trackbg_render_flashy = 0x80028050; // type:func
+trackbg_render_gradient = 0x800289B8; // type:func
+skydome_render = 0x80028C10; // type:func
+initialise_player_viewport_vars = 0x80028CD0; // type:func
+set_anti_aliasing = 0x80028FA0; // type:func
+render_level_geometry_and_objects = 0x80028FAC; // type:func
+render_level_segment = 0x80029658; // type:func
+traverse_segments_bsp_tree = 0x80029AF8; // type:func
+add_segment_to_order = 0x80029D14; // type:func
+check_if_inside_segment = 0x80029DE0; // type:func
+get_level_segment_index_from_position = 0x80029F18; // type:func
+get_inside_segment_count_xz = 0x8002A05C; // type:func
+get_inside_segment_count_xyz = 0x8002A134; // type:func
+block_get = 0x8002A29C; // type:func
+block_boundbox = 0x8002A2DC; // type:func
+compute_frustum_planes = 0x8002A31C; // type:func
+block_visible = 0x8002A5F8; // type:func
+check_if_in_draw_range = 0x8002A900; // type:func
+segment_set_visibility_bit_unused = 0x8002AC00; // type:func
+get_collision_candidate_data = 0x8002ACA0; // type:func
+set_collision_mode = 0x8002ACC8; // type:func
+get_collision_normal = 0x8002ACD4; // type:func
+get_wave_properties = 0x8002AD08; // type:func
+get_level_segment_waves = 0x8002B0F4; // type:func
+get_water_height = 0x8002B9BC; // type:func
+collision_get_y = 0x8002BAB0; // type:func
+generate_track = 0x8002C0C4; // type:func
+segment_init_water = 0x8002C71C; // type:func
+get_current_level_model = 0x8002C7C4; // type:func
+free_track = 0x8002C7D4; // type:func
+segment_init_grid_masks = 0x8002C954; // type:func
+track_init_collision = 0x8002CC30; // type:func
+trackMakeAbsolute = 0x8002D30C; // type:func
+shadow_render = 0x8002D384; // type:func
+watereffect_render = 0x8002D670; // type:func
+shadow_update = 0x8002D8DC; // type:func
+obj_update_ground_shade = 0x8002DE30; // type:func
+shadow_generate = 0x8002E234; // type:func
+shadow_clip_segment = 0x8002E904; // type:func
+shadow_clip_waves = 0x8002EEEC; // type:func
+shadow_compute_heights = 0x8002F2AC; // type:func
+shadow_build_mesh = 0x8002F440; // type:func
+shadow_get_ground_shade = 0x8002FA64; // type:func
+points_overlap_rect = 0x8002FD74; // type:func
+polygon_clip = 0x8002FF6C; // type:func
+shadow_find_ground = 0x800304C8; // type:func
+set_fog = 0x80030664; // type:func
+get_fog_settings = 0x80030750; // type:func
+reset_fog = 0x800307BC; // type:func
+update_fog = 0x80030838; // type:func
+apply_fog = 0x8003093C; // type:func
+obj_loop_fogchanger = 0x80030A74; // type:func
+slowly_change_fog = 0x80030DE0; // type:func
+update_perspective_and_envmap = 0x80030FA0; // type:func
+compute_scene_camera_transform_matrix = 0x80031018; // type:func
+
+// collision.c .text
+
+generate_collision_candidates = 0x80031130; // type:func
+compute_grid_overlap_mask = 0x800314DC; // type:func
+resolve_collisions = 0x80031600; // type:func
+
+// lights.c .text
+
+lights_free = 0x80031B60; // type:func
+lights_init = 0x80031BB8; // type:func
+light_add_from_level_object_entry = 0x80031CAC; // type:func
+light_add_from_object_header = 0x80031F88; // type:func
+light_disable = 0x80032210; // type:func
+light_enable = 0x80032218; // type:func
+light_toggle = 0x80032224; // type:func
+light_setup_colour_change = 0x80032248; // type:func
+light_setup_intensity_change = 0x80032344; // type:func
+light_update_all = 0x80032398; // type:func
+light_update = 0x80032424; // type:func
+light_remove = 0x80032BAC; // type:func
+light_count = 0x80032C6C; // type:func
+light_update_shading = 0x80032C7C; // type:func
+light_update_ambience = 0x800337E4; // type:func
+light_distance_calc = 0x80033A14; // type:func
+light_direction_calc = 0x80033C08; // type:func
+
+// object_functions.c .text
+
+obj_init_scenery = 0x80033CC0; // type:func
+obj_loop_scenery = 0x80033DD0; // type:func
+obj_init_fireball_octoweapon = 0x80033F44; // type:func
+obj_loop_fireball_octoweapon = 0x80033F60; // type:func
+obj_init_lasergun = 0x80034530; // type:func
+obj_loop_lasergun = 0x800345A0; // type:func
+obj_init_laserbolt = 0x80034844; // type:func
+obj_loop_laserbolt = 0x80034860; // type:func
+obj_init_torch_mist = 0x80034AF0; // type:func
+obj_loop_torch_mist = 0x80034B4C; // type:func
+obj_init_effectbox = 0x80034B68; // type:func
+obj_loop_effectbox = 0x80034B74; // type:func
+obj_init_trophycab = 0x80034E70; // type:func
+obj_loop_trophycab = 0x80034E9C; // type:func
+obj_init_collectegg = 0x8003522C; // type:func
+obj_loop_collectegg = 0x80035260; // type:func
+obj_init_eggcreator = 0x80035640; // type:func
+obj_loop_eggcreator = 0x8003564C; // type:func
+obj_init_lighthouse_rocketsignpost = 0x8003572C; // type:func
+obj_loop_rocketsignpost = 0x800357D4; // type:func
+obj_init_airzippers_waterzippers = 0x8003588C; // type:func
+obj_loop_airzippers_waterzippers = 0x8003596C; // type:func
+obj_init_groundzipper = 0x80035AE8; // type:func
+obj_loop_groundzipper = 0x80035C50; // type:func
+obj_init_timetrialghost = 0x80035E20; // type:func
+obj_loop_timetrialghost = 0x80035E34; // type:func
+obj_init_characterflag = 0x80035EF8; // type:func
+obj_loop_characterflag = 0x80035F6C; // type:func
+try_to_collect_egg = 0x80036040; // type:func
+obj_init_stopwatchman = 0x80036194; // type:func
+obj_loop_stopwatchman = 0x800361E0; // type:func
+play_tt_voice_clip = 0x80036BCC; // type:func
+obj_init_fish = 0x80036C30; // type:func
+obj_loop_fish = 0x800370D4; // type:func
+obj_init_lavaspurt = 0x80037578; // type:func
+obj_loop_lavaspurt = 0x80037594; // type:func
+obj_init_posarrow = 0x80037624; // type:func
+obj_loop_posarrow = 0x8003763C; // type:func
+obj_init_animator = 0x800376E0; // type:func
+obj_loop_animator = 0x800377E4; // type:func
+obj_init_animation = 0x80037A18; // type:func
+obj_loop_animobject = 0x80037CE8; // type:func
+obj_loop_dooropener = 0x80037D08; // type:func
+obj_init_overridepos = 0x80037D54; // type:func
+obj_loop_overridepos = 0x80037D60; // type:func
+obj_init_wizpigship = 0x80037D6C; // type:func
+obj_loop_wizpigship = 0x80037D78; // type:func
+obj_loop_vehicleanim = 0x800380F8; // type:func
+obj_init_hittester = 0x8003818C; // type:func
+obj_loop_hittester = 0x800381C0; // type:func
+obj_init_dynamic_lighting_object = 0x800381E0; // type:func
+obj_init_unknown96 = 0x80038214; // type:func
+obj_init_snowball = 0x80038248; // type:func
+obj_loop_snowball = 0x8003827C; // type:func
+obj_init_char_select = 0x80038330; // type:func
+obj_loop_char_select = 0x8003833C; // type:func
+obj_loop_animcamera = 0x80038710; // type:func
+obj_init_animcar = 0x800387C0; // type:func
+obj_loop_animcar = 0x800387CC; // type:func
+obj_init_infopoint = 0x80038854; // type:func
+obj_loop_infopoint = 0x800388D4; // type:func
+obj_init_smoke = 0x800389AC; // type:func
+obj_loop_smoke = 0x800389B8; // type:func
+obj_init_unknown25 = 0x80038A6C; // type:func
+obj_loop_unknown25 = 0x80038A78; // type:func
+obj_init_wardensmoke = 0x80038AC8; // type:func
+obj_loop_wardensmoke = 0x80038AD4; // type:func
+obj_init_bombexplosion = 0x80038B74; // type:func
+obj_loop_bombexplosion = 0x80038BF4; // type:func
+obj_init_teleport = 0x80038D58; // type:func
+obj_loop_teleport = 0x80038DC4; // type:func
+obj_init_exit = 0x80038E3C; // type:func
+obj_loop_exit = 0x80038F58; // type:func
+obj_init_cameracontrol = 0x80039160; // type:func
+obj_loop_cameracontrol = 0x80039184; // type:func
+obj_init_setuppoint = 0x80039190; // type:func
+obj_loop_setuppoint = 0x800391BC; // type:func
+obj_init_dino_whale = 0x800391C8; // type:func
+obj_loop_dino_whale = 0x800391FC; // type:func
+obj_init_parkwarden = 0x800392B8; // type:func
+set_taj_voice_line = 0x80039320; // type:func
+obj_loop_parkwarden = 0x80039330; // type:func
+play_taj_voice_clip = 0x8003AC3C; // type:func
+obj_loop_gbparkwarden = 0x8003ACA0; // type:func
+get_npc_pos_y = 0x8003ACAC; // type:func
+obj_init_checkpoint = 0x8003ACBC; // type:func
+obj_loop_checkpoint = 0x8003AD28; // type:func
+obj_init_modechange = 0x8003AD34; // type:func
+obj_loop_modechange = 0x8003AE50; // type:func
+obj_init_bonus = 0x8003B058; // type:func
+obj_loop_bonus = 0x8003B174; // type:func
+obj_init_goldenballoon = 0x8003B368; // type:func
+obj_loop_goldenballoon = 0x8003B4BC; // type:func
+obj_init_door = 0x8003B7CC; // type:func
+obj_loop_door = 0x8003B988; // type:func
+obj_init_ttdoor = 0x8003C1E0; // type:func
+obj_loop_ttdoor = 0x8003C2E4; // type:func
+obj_init_trigger = 0x8003C644; // type:func
+obj_loop_trigger = 0x8003C7A4; // type:func
+obj_init_bridge_whaleramp = 0x8003C9EC; // type:func
+obj_loop_bridge_whaleramp = 0x8003CA68; // type:func
+obj_init_rampswitch = 0x8003CE64; // type:func
+obj_loop_rampswitch = 0x8003CEA0; // type:func
+obj_init_seamonster = 0x8003CF00; // type:func
+obj_loop_seamonster = 0x8003CF0C; // type:func
+obj_init_fogchanger = 0x8003CF18; // type:func
+obj_init_skycontrol = 0x8003CF58; // type:func
+obj_loop_skycontrol = 0x8003CF98; // type:func
+obj_init_ainode = 0x8003CFE0; // type:func
+obj_loop_ainode = 0x8003D02C; // type:func
+obj_init_treasuresucker = 0x8003D038; // type:func
+obj_loop_treasuresucker = 0x8003D058; // type:func
+obj_init_flycoin = 0x8003D2AC; // type:func
+obj_loop_flycoin = 0x8003D2B8; // type:func
+obj_init_bananacreator = 0x8003D3EC; // type:func
+obj_loop_bananacreator = 0x8003D3FC; // type:func
+obj_init_banana = 0x8003D534; // type:func
+obj_loop_banana = 0x8003D5A0; // type:func
+obj_init_silvercoin_adv2 = 0x8003DBA0; // type:func
+obj_init_silvercoin = 0x8003DC5C; // type:func
+obj_loop_silvercoin = 0x8003DD14; // type:func
+obj_init_worldkey = 0x8003DE74; // type:func
+obj_loop_worldkey = 0x8003DF08; // type:func
+obj_init_weaponballoon = 0x8003DFCC; // type:func
+obj_loop_weaponballoon = 0x8003E140; // type:func
+obj_init_wballoonpop = 0x8003E5B0; // type:func
+obj_loop_wballoonpop = 0x8003E5BC; // type:func
+obj_init_weapon = 0x8003E5C8; // type:func
+obj_loop_weapon = 0x8003E630; // type:func
+weapon_projectile = 0x8003E694; // type:func
+rocket_prevent_overshoot = 0x8003EC14; // type:func
+homing_rocket_prevent_overshoot = 0x8003EDD8; // type:func
+reset_rocket_sound_timer = 0x8003F0D0; // type:func
+decrease_rocket_sound_timer = 0x8003F0DC; // type:func
+play_rocket_trailing_sound = 0x8003F0F8; // type:func
+weapon_trap = 0x8003F2E8; // type:func
+obj_spawn_effect = 0x8003FC44; // type:func
+obj_init_audio = 0x8003FD68; // type:func
+obj_init_audioline = 0x8003FEF4; // type:func
+obj_init_audioreverb = 0x8004001C; // type:func
+obj_init_texscroll = 0x800400A4; // type:func
+obj_loop_texscroll = 0x80040148; // type:func
+obj_init_rgbalight = 0x800403A8; // type:func
+obj_init_buoy_pirateship = 0x800403D8; // type:func
+obj_loop_buoy_pirateship = 0x80040448; // type:func
+obj_init_log = 0x8004049C; // type:func
+obj_loop_log = 0x80040570; // type:func
+obj_init_weather = 0x80040800; // type:func
+obj_loop_weather = 0x80040820; // type:func
+obj_init_lensflare = 0x8004092C; // type:func
+obj_init_lensflareswitch = 0x8004094C; // type:func
+obj_init_wavegenerator = 0x800409A4; // type:func
+obj_init_butterfly = 0x800409C8; // type:func
+obj_loop_butterfly = 0x80040C54; // type:func
+obj_init_midifade = 0x80041A90; // type:func
+obj_init_midifadepoint = 0x80041E80; // type:func
+obj_init_midichset = 0x80042014; // type:func
+obj_init_bubbler = 0x8004203C; // type:func
+obj_loop_bubbler = 0x80042090; // type:func
+obj_init_boost = 0x8004210C; // type:func
+obj_init_unknown94 = 0x80042150; // type:func
+obj_loop_unknown94 = 0x80042160; // type:func
+obj_init_rangetrigger = 0x8004216C; // type:func
+obj_loop_rangetrigger = 0x80042178; // type:func
+obj_init_frog = 0x80042210; // type:func
+obj_loop_frog = 0x800422F0; // type:func
+obj_loop_pigrocketeer = 0x80042998; // type:func
+obj_init_levelname = 0x80042A1C; // type:func
+obj_loop_levelname = 0x80042A90; // type:func
+obj_loop_wizghosts = 0x80042CD4; // type:func
+
+// racer.c .text
+
+racer_ai_decide = 0x80042D20; // type:func
+increment_ai_behaviour_chances = 0x80043ECC; // type:func
+racer_AI_pathing_inputs = 0x80044170; // type:func
+roll_percent_chance = 0x80044450; // type:func
+racer_ai_challenge = 0x8004447C; // type:func
+racer_update_eggs = 0x80045128; // type:func
+racer_ai_eggs = 0x800452A0; // type:func
+racer_ai_race = 0x80045C48; // type:func
+update_hovercraft = 0x80046524; // type:func
+racer_attack_handler_hovercraft = 0x80048C7C; // type:func
+update_camera_hovercraft = 0x80048E64; // type:func
+rotate_racer_in_water = 0x800494E0; // type:func
+update_plane = 0x80049794; // type:func
+apply_plane_tilt_anim = 0x8004C0A0; // type:func
+racer_attack_handler_plane = 0x8004C140; // type:func
+update_camera_plane = 0x8004C2B0; // type:func
+update_loop_the_loop = 0x8004CC20; // type:func
+update_camera_loop = 0x8004D590; // type:func
+update_carpet = 0x8004D95C; // type:func
+obj_init_racer = 0x8004DAB0; // type:func
+update_player_racer = 0x8004DE38; // type:func
+set_racer_tail_lights = 0x8004F77C; // type:func
+update_car = 0x8004F7F4; // type:func
+racer_approach_object = 0x80050754; // type:func
+apply_vehicle_rotation_offset = 0x80050850; // type:func
+update_player_car_velocity_ground = 0x80050A28; // type:func
+should_taj_teleport = 0x80052188; // type:func
+set_taj_status = 0x800521B8; // type:func
+handle_racer_head_turning = 0x800521C4; // type:func
+slowly_reset_head_angle = 0x8005234C; // type:func
+turn_head_towards_object = 0x80052388; // type:func
+update_car_driver_anim = 0x8005250C; // type:func
+play_car_driver_anim = 0x80052988; // type:func
+racer_spinout_car = 0x80052B64; // type:func
+update_car_velocity_offground = 0x80052D7C; // type:func
+handle_car_steering = 0x80053478; // type:func
+car_get_down_vector = 0x800535C4; // type:func
+handle_car_velocity_control = 0x80053664; // type:func
+update_car_wheels = 0x80053750; // type:func
+racer_attack_handler_car = 0x80053E9C; // type:func
+update_onscreen_AI_racer = 0x80054110; // type:func
+update_car_velocity_ground = 0x8005492C; // type:func
+update_racer_collision = 0x80054FD0; // type:func
+onscreen_ai_racer_physics = 0x80055A84; // type:func
+handle_racer_items = 0x80055EC0; // type:func
+play_char_horn_sound = 0x80056930; // type:func
+racer_find_target = 0x8005698C; // type:func
+racer_activate_magnet = 0x80056E2C; // type:func
+racer_play_sound = 0x80057048; // type:func
+racer_play_sound_after_delay = 0x800570A4; // type:func
+play_random_character_voice = 0x800570B8; // type:func
+handle_racer_top_speed = 0x80057220; // type:func
+racer_update_axes = 0x800575EC; // type:func
+drop_bananas = 0x800576E0; // type:func
+handle_base_steering = 0x800579B0; // type:func
+update_player_camera = 0x80057A40; // type:func
+second_racer_camera_update = 0x800580B4; // type:func
+update_camera_car = 0x800581E8; // type:func
+update_camera_finish_challenge = 0x80058B84; // type:func
+update_camera_finish_race = 0x80058D5C; // type:func
+update_camera_fixed = 0x80058F44; // type:func
+set_position_goal_from_path = 0x80059080; // type:func
+racer_update_path_progress = 0x80059208; // type:func
+get_timestamp_from_frames = 0x800597A0; // type:func
+allocate_ghost_data = 0x800598E0; // type:func
+timetrial_reset_player_ghost = 0x80059954; // type:func
+timetrial_swap_player_ghost = 0x80059994; // type:func
+timetrial_map_id = 0x800599B8; // type:func
+timetrial_load_player_ghost = 0x800599C8; // type:func
+load_tt_ghost = 0x80059A78; // type:func
+timetrial_free_staff_ghost = 0x80059B5C; // type:func
+timetrial_write_player_ghost = 0x80059B8C; // type:func
+timetrial_ghost_write = 0x80059C00; // type:func
+timetrial_ghost_full = 0x80059E30; // type:func
+timetrial_ghost_read = 0x80059E50; // type:func
+disable_racer_input = 0x8005A3DC; // type:func
+racer_set_dialogue_camera = 0x8005A3EC; // type:func
+drm_checksum_balloon = 0x8005A3FC; // type:func
+racer_enter_door = 0x8005A450; // type:func
+update_AI_racer = 0x8005A71C; // type:func
+update_offscreen_AI_racer = 0x8005B844; // type:func
+drm_vehicle_traction = 0x8005C288; // type:func
+racer_update_progress = 0x8005C29C; // type:func
+
+//vehicle_tricky.c .text
+
+racer_special_init = 0x8005C320; // type:func
+update_tricky = 0x8005C394; // type:func
+set_boss_voice_clip_offset = 0x8005CAA8; // type:func
+racer_boss_sound_spatial = 0x8005CAB4; // type:func
+play_random_boss_sound = 0x8005CB34; // type:func
+racer_boss_finish = 0x8005CB98; // type:func
+fade_when_near_camera = 0x8005D078; // type:func
+
+// vehicle_bluey.c .text
+
+update_bluey = 0x8005D100; // type:func
+
+// vehicle_smokey.c .text
+
+update_smokey = 0x8005D850; // type:func
+spawn_boss_hazard = 0x8005E234; // type:func
+
+// vehicle_bubbler.c .text
+
+update_bubbler = 0x8005E4F0; // type:func
+
+// vehicle_wizpig.c .text
+
+update_wizpig = 0x8005EAC0; // type:func
+
+// vehicle_rocket .c .text
+
+update_rocket = 0x8005F340; // type:func
+
+// object_models.c .text
+
+allocate_object_model_pools = 0x8005F880; // type:func
+object_model_init = 0x8005F9CC; // type:func
+model_instance_init = 0x8005FDA0; // type:func
+free_3d_model = 0x80060010; // type:func
+free_model_data = 0x80060128; // type:func
+model_init_collision = 0x8006024C; // type:func
+model_link_facets = 0x800609E0; // type:func
+model_find_adjacent_tri = 0x80060B98; // type:func
+model_edges_match = 0x80060D28; // type:func
+model_init_normals = 0x80060F78; // type:func
+model_anim_offset = 0x80061AC4; // type:func
+model_anim_init = 0x80061AD0; // type:func
+obj_clamp_animation = 0x80061CDC; // type:func
+
+// obj_animate.c .text
+
+obj_animate = 0x80061E00; // type:func
+
+// csplayer.c .text
+
+alCSPNew = 0x80062360; // type:func
+__CSPVoiceHandler = 0x800624D8; // type:func
+__CSPPostNextSeqEvent = 0x80062A9C; // type:func
+__CSPHandleNextSeqEvent = 0x80062B0C; // type:func
+__CSPHandleMIDIMsg = 0x80062BD0; // type:func
+__CSPHandleMetaMsg = 0x800638BC; // type:func
+__CSPRepostEvent = 0x80063A54; // type:func
+__setUsptFromTempo = 0x80063B04; // type:func
+
+// unknown_064690.c .text
+
+alSeqpSendCtrl5F = 0x80063B60; // type:func
+
+// seqchannel.c .text
+
+alSeqChOff = 0x80063BC0; // type:func
+alSeqChOn = 0x80063C14; // type:func
+
+// alCSPSetFadeIn.c .text
+
+alCSPSetFadeIn = 0x80063C70; // type:func
+alCSPGetFadeIn = 0x80063CD0; // type:func
+
+// reverb.c .text
+
+alFxPull = 0x80063D00; // type:func
+alFxParam = 0x80064064; // type:func
+alFxParamHdl = 0x8006407C; // type:func
+_loadOutputBuffer = 0x800642F4; // type:func
+_loadBuffer = 0x80064570; // type:func
+_saveBuffer = 0x80064708; // type:func
+_filterBuffer = 0x800648A0; // type:func
+_doModFunc = 0x80064954; // type:func
+alFxReverbSet = 0x800649FC; // type:func
+_alFxEnabled = 0x80064A0C; // type:func
+
+// alFxNew.c .text
+
+init_lpfilter = 0x80064A20; // type:func
+alFxNew = 0x80064AD8; // type:func
+alEnvmixerNew = 0x80064F24; // type:func
+alLoadNew = 0x80064FC8; // type:func
+alResampleNew = 0x8006506C; // type:func
+alAuxBusNew = 0x800650F4; // type:func
+alMainBusNew = 0x80065154; // type:func
+alSaveNew = 0x800651B4; // type:func
+
+// synthesizer.c .text
+
+alSynNew = 0x80065200; // type:func
+alAudioFrame = 0x80065564; // type:func
+__allocParam = 0x80065738; // type:func
+__freeParam = 0x8006576C; // type:func
+_collectPVoices = 0x8006578C; // type:func
+_freePVoice = 0x800657EC; // type:func
+_timeToSamplesNoRound = 0x80065824; // type:func
+_timeToSamples = 0x80065894; // type:func
+__nextSampleTime = 0x800658BC; // type:func
+
+// alSynAllocFX.c .text
+
+alSynAllocFX = 0x80065930; // type:func
+
+// alAuxBusPull.c .text
+
+alAuxBusPull = 0x800659D0; // type:func
+alAuxBusParam = 0x80065AA4; // type:func
+alSynMoveAuxBus = 0x80065B50; // type:func
+
+// alSynSetPan.c .text
+
+alSynSetPan = 0x80065BF0; // type:func
+
+// alSynStartVoiceParams.c .text
+
+set_stereo_pan_mode = 0x80065CA0; // type:func
+get_stereo_pan_mode = 0x80065CAC; // type:func
+modify_panning = 0x80065CBC; // type:func
+alSynStartVoiceParams = 0x80065D08; // type:func
+
+// main.c .text
+
+mainproc = 0x80065E10; // type:func
+thread1_main = 0x80065E68; // type:func
+thread3_verify_stack = 0x80065F00; // type:func
+
+// camera.c .text
+
+cam_init = 0x80065F70; // type:func
+cam_set_zoom = 0x80066130; // type:func
+enable_pal_viewport_height_adjust = 0x80066168; // type:func
+cam_shake_off = 0x80066190; // type:func
+cam_shake_on = 0x800661A0; // type:func
+cam_get_fov = 0x800661AC; // type:func
+cam_set_fov = 0x800661BC; // type:func
+cam_reset_fov = 0x80066264; // type:func
+mtx_get_modelmtx_s16 = 0x800662D4; // type:func
+cam_get_viewport_layout = 0x800662E0; // type:func
+get_current_viewport = 0x800662F0; // type:func
+camera_init_tracks_menu = 0x80066300; // type:func
+get_distance_to_active_camera = 0x80066418; // type:func
+camera_reset = 0x800664AC; // type:func
+write_to_object_render_stack = 0x80066558; // type:func
+check_if_showing_cutscene_camera = 0x800665E0; // type:func
+disable_cutscene_camera = 0x800665F0; // type:func
+cam_set_layout = 0x800665FC; // type:func
+set_active_camera = 0x800666B8; // type:func
+copy_viewports_to_stack = 0x800666E0; // type:func
+camEnableUserView = 0x800668E8; // type:func
+camDisableUserView = 0x80066964; // type:func
+check_viewport_background_flag = 0x800669E0; // type:func
+viewport_menu_set = 0x80066A10; // type:func
+set_viewport_properties = 0x80066B78; // type:func
+copy_viewport_background_size_to_coords = 0x80066C78; // type:func
+copy_viewport_frame_size_to_coords = 0x80066CFC; // type:func
+copy_framebuffer_size_to_coords = 0x80066D50; // type:func
+viewport_main = 0x80066DAC; // type:func
+viewport_scissor = 0x80067B0C; // type:func
+cam_update_matrices = 0x80067E0C; // type:func
+set_ortho_matrix_height = 0x80067FF0; // type:func
+mtx_ortho = 0x80067FFC; // type:func
+mtx_perspective = 0x8006814C; // type:func
+viewport_rsp_set = 0x80068228; // type:func
+viewport_reset = 0x8006837C; // type:func
+mtx_world_origin = 0x800684D8; // type:func
+cam_set_sprite_anim_mode = 0x800685D8; // type:func
+render_sprite_billboard = 0x800685E4; // type:func
+render_ortho_triangle_image = 0x80068CC4; // type:func
+mtx_shear_push = 0x80069078; // type:func
+mtx_cam_push = 0x80069554; // type:func
+mtx_head_push = 0x80069860; // type:func
+get_modelmatrix_vector = 0x80069AB4; // type:func
+mtx_pop = 0x80069B10; // type:func
+cam_move = 0x80069B9C; // type:func
+cam_move_dir = 0x80069C40; // type:func
+cam_rotate = 0x80069D84; // type:func
+cam_get_active_camera_no_cutscenes = 0x80069DCC; // type:func
+cam_get_active_camera = 0x80069DF0; // type:func
+cam_get_cameras = 0x80069E4C; // type:func
+get_projection_matrix_f32 = 0x80069E74; // type:func
+get_projection_matrix_s16 = 0x80069E80; // type:func
+get_camera_matrix = 0x80069E8C; // type:func
+get_distance_to_camera = 0x80069E98; // type:func
+set_camera_shake_by_distance = 0x80069EE4; // type:func
+set_camera_shake = 0x80069FF8; // type:func
+debug_print_fixed_matrix_values = 0x8006A034; // type:func
+debug_print_float_matrix_values = 0x8006A10C; // type:func
+
+// controller.c .text
+
+si_mesg = 0x8006A1D0; // type:func
+input_init = 0x8006A1DC; // type:func
+input_update = 0x8006A294; // type:func
+input_assign_players = 0x8006A504; // type:func
+charselect_assign_players = 0x8006A528; // type:func
+input_player_id = 0x8006A5C8; // type:func
+input_swap_id = 0x8006A5DC; // type:func
+input_held = 0x8006A5F8; // type:func
+input_pressed = 0x8006A624; // type:func
+input_released = 0x8006A648; // type:func
+input_clamp_stick_x = 0x8006A66C; // type:func
+input_clamp_stick_y = 0x8006A6B0; // type:func
+input_clamp_stick_mag = 0x8006A6F4; // type:func
+drm_disable_input = 0x8006A770; // type:func
+
+// game.c .text
+
+level_global_init = 0x8006A780; // type:func
+leveltable_header_b0 = 0x8006AC84; // type:func
+search_level_properties_forwards = 0x8006ACD0; // type:func
+search_level_properties_backwards = 0x8006AEFC; // type:func
+leveltable_non_challenge_count = 0x8006B0E8; // type:func
+leveltable_world_level_count = 0x8006B124; // type:func
+leveltable_vehicle_default = 0x8006B17C; // type:func
+leveltable_vehicle_usable = 0x8006B1C8; // type:func
+leveltable_type = 0x8006B21C; // type:func
+leveltable_world = 0x8006B260; // type:func
+level_world_id = 0x8006B2A4; // type:func
+level_count = 0x8006B2F4; // type:func
+level_is_race = 0x8006B310; // type:func
+level_load = 0x8006B320; // type:func
+level_music_start = 0x8006BDE0; // type:func
+level_id = 0x8006BE58; // type:func
+level_type = 0x8006BE68; // type:func
+level_header = 0x8006BE80; // type:func
+level_header_count = 0x8006BE90; // type:func
+level_name = 0x8006BEAC; // type:func
+level_free = 0x8006BFCC; // type:func
+aitable_init = 0x8006C098; // type:func
+aitable_free = 0x8006C234; // type:func
+aitable_get = 0x8006C25C; // type:func
+race_is_adventure_2P = 0x8006C26C; // type:func
+level_properties_push = 0x8006C27C; // type:func
+level_properties_pop = 0x8006C2FC; // type:func
+level_properties_reset = 0x8006C3B4; // type:func
+level_properties_get = 0x8006C3C0; // type:func
+level_get_start_flag = 0x8006C3D0; // type:func
+
+// thread3_main.c .text
+
+thread3_main = 0x8006C400; // type:func
+init_game = 0x8006C4B0; // type:func
+main_game_loop = 0x8006C6DC; // type:func
+load_next_ingame_level = 0x8006CBBC; // type:func
+load_level_game = 0x8006CC30; // type:func
+unload_level_game = 0x8006CCEC; // type:func
+mode_game = 0x8006CDC8; // type:func
+set_drumstick_unlock_transition = 0x8006D97C; // type:func
+race_postrace_type = 0x8006D9B8; // type:func
+apply_level_settings = 0x8006D9C8; // type:func
+set_level_settings_from_exit = 0x8006DA40; // type:func
+get_game_mode = 0x8006DAE4; // type:func
+set_game_mode = 0x8006DAF4; // type:func
+load_menu_with_level_background = 0x8006DB00; // type:func
+set_level_default_vehicle = 0x8006DBEC; // type:func
+set_vehicle_id_for_menu = 0x8006DBF8; // type:func
+get_level_default_vehicle = 0x8006DC04; // type:func
+load_level_menu = 0x8006DC14; // type:func
+unload_level_menu = 0x8006DCBC; // type:func
+update_menu_scene = 0x8006DD30; // type:func
+mode_menu = 0x8006DDD0; // type:func
+load_level_for_menu = 0x8006E3C0; // type:func
+calc_and_alloc_heap_for_settings = 0x8006E494; // type:func
+init_racer_headers = 0x8006E694; // type:func
+clear_lap_records = 0x8006E848; // type:func
+clear_game_progress = 0x8006EA6C; // type:func
+reset_save_data = 0x8006EB30; // type:func
+get_settings = 0x8006EB68; // type:func
+is_game_paused = 0x8006EB78; // type:func
+is_postrace_viewport_active = 0x8006EB88; // type:func
+is_reset_pressed = 0x8006EB98; // type:func
+get_ingame_map_id = 0x8006EBEC; // type:func
+mark_to_read_flap_times = 0x8006EBFC; // type:func
+mark_to_read_course_times = 0x8006EC18; // type:func
+mark_to_read_flap_and_course_times = 0x8006EC34; // type:func
+mark_read_save_file = 0x8006EC50; // type:func
+mark_read_all_save_files = 0x8006EC80; // type:func
+mark_to_write_flap_times = 0x8006EC9C; // type:func
+mark_to_write_course_times = 0x8006ECB8; // type:func
+mark_to_write_flap_and_course_times = 0x8006ECD4; // type:func
+force_mark_write_save_file = 0x8006ECF0; // type:func
+safe_mark_write_save_file = 0x8006ED20; // type:func
+mark_save_file_to_erase = 0x8006ED84; // type:func
+mark_read_eeprom_settings = 0x8006ED9C; // type:func
+mark_write_eeprom_settings = 0x8006EDB8; // type:func
+alloc_displaylist_heap = 0x8006EDD4; // type:func
+drm_validate_dmem = 0x8006F090; // type:func
+default_alloc_displaylist_heap = 0x8006F0B4; // type:func
+level_transition_begin = 0x8006F218; // type:func
+level_restart_transition_unused = 0x8006F2E4; // type:func
+begin_trophy_race_teleport = 0x8006F32C; // type:func
+begin_lighthouse_rocket_cutscene = 0x8006F374; // type:func
+begin_level_teleport = 0x8006F410; // type:func
+set_pause_lockout_timer = 0x8006F460; // type:func
+swap_lead_player = 0x8006F470; // type:func
+set_frame_blackout_timer = 0x8006F504; // type:func
+mode_intro = 0x8006F514; // type:func
+is_controller_missing = 0x8006F5A0; // type:func
+drm_validate_imem = 0x8006F5C4; // type:func
+
+// math_util.c .text
+
+interrupts_disable = 0x8006F5F0; // type:func
+interrupts_enable = 0x8006F61C; // type:func
+set_gIntDisFlag = 0x8006F644; // type:func
+get_gIntDisFlag = 0x8006F650; // type:func
+mtx_to_mtxs = 0x8006F65C; // type:func
+mtxf_to_mtxs = 0x8006F6C0; // type:func
+mtxf_transform_point = 0x8006F72C; // type:func
+mtxf_transform_dir = 0x8006F7CC; // type:func
+mtxf_mul = 0x8006F848; // type:func
+mtxf_to_mtx = 0x8006F950; // type:func
+set_rng_seed = 0x8006F9EC; // type:func
+save_rng_seed = 0x8006F9F8; // type:func
+load_rng_seed = 0x8006FA0C; // type:func
+get_rng_seed = 0x8006FA20; // type:func
+rand_range = 0x8006FA2C; // type:func
+vec3s_reflect = 0x8006FA98; // type:func
+mtx_to_mtxs_2 = 0x8006FB20; // type:func
+mtxs_transform_point = 0x8006FB58; // type:func
+mtxs_transform_dir = 0x8006FC40; // type:func
+mtxf_from_transform = 0x8006FD10; // type:func
+mtxf_scale_y = 0x8006FEE4; // type:func
+mtxf_translate_y = 0x8006FF10; // type:func
+mtxf_from_inverse_transform = 0x8006FF54; // type:func
+mtxf_from_rotation_unused = 0x80070138; // type:func
+mtxf_billboard = 0x80070210; // type:func
+vec3s_rotate_rpy = 0x800702C4; // type:func
+vec3f_rotate = 0x80070400; // type:func
+vec3f_rotate_ypr = 0x800704B8; // type:func
+vec3f_rotate_py = 0x80070570; // type:func
+tri2d_xz_contains_point = 0x800705D0; // type:func
+mtxf_from_translation = 0x800706D8; // type:func
+mtxf_from_scale = 0x80070718; // type:func
+atan2s = 0x8007074C; // type:func
+arctan2_f = 0x80070830; // type:func
+fix32_sqrt = 0x80070860; // type:func
+bad_int_sqrt = 0x8007088C; // type:func
+sins_f = 0x800708A4; // type:func
+coss_f = 0x800708D8; // type:func
+coss_s16 = 0x8007090C; // type:func
+sins_s16 = 0x80070910; // type:func
+coss_2 = 0x8007096C; // type:func
+sins_2 = 0x80070970; // type:func
+calc_dyn_lighting_for_level_segment = 0x800709B0; // type:func
+area_triangle_2d = 0x80070B0C; // type:func
+set_breakpoint = 0x80070BB8; // type:func
+dmacopy_doubleword = 0x80070BE4; // type:func
+
+// memory.c .text
+
+mempool_init_main = 0x80070C10; // type:func
+mempool_new_sub = 0x80070C58; // type:func
+mempool_init = 0x80070CC4; // type:func
+mempool_alloc_safe = 0x80070D7C; // type:func
+mempool_alloc = 0x80070DF0; // type:func
+mempool_slot_find = 0x80070E1C; // type:func
+mempool_alloc_pool = 0x80070F70; // type:func
+mempool_alloc_fixed = 0x80070FD8; // type:func
+mempool_free_timer = 0x80071190; // type:func
+mempool_free = 0x80071220; // type:func
+mempool_free_queue_clear = 0x80071278; // type:func
+mempool_free_addr = 0x80071358; // type:func
+mempool_free_all_unused = 0x800713F4; // type:func
+mempool_free_queue = 0x80071520; // type:func
+mempool_locked_set = 0x80071558; // type:func
+mempool_locked_unset = 0x80071618; // type:func
+mempool_get_pool = 0x800716CC; // type:func
+mempool_slot_clear = 0x8007172C; // type:func
+get_memory_pool_address = 0x80071854; // type:func
+mempool_slot_assign = 0x8007186C; // type:func
+align16 = 0x80071930; // type:func
+align8 = 0x8007194C; // type:func
+align4 = 0x80071968; // type:func
+find_active_pool_slot_colours = 0x80071984; // type:func
+get_memory_colour_tag_count = 0x80071B04; // type:func
+mempool_print_tags_usb = 0x80071BB8; // type:func
+mempool_print_tags_screen = 0x80071C34; // type:func
+mmSlotPrint = 0x80071D54; // type:func
+mempool_print_stub = 0x80071DC8; // type:func
+
+// osMotor.c .text
+
+osMotorStop = 0x80071E10; // type:func
+osMotorStart = 0x80071F38; // type:func
+_MakeMotorData = 0x80072060; // type:func
+osMotorInit = 0x800721BC; // type:func
+
+// save_data.c .text
+
+input_get_id = 0x80072330; // type:func
+rumble_enable = 0x80072378; // type:func
+rumble_init = 0x80072384; // type:func
+rumble_exists = 0x800723D4; // type:func
+rumble_set = 0x80072434; // type:func
+rumble_set_fade = 0x80072510; // type:func
+rumble_start = 0x80072664; // type:func
+rumble_stop = 0x80072768; // type:func
+rumble_kill = 0x800727F4; // type:func
+rumble_update = 0x80072804; // type:func
+savedata_read_bits = 0x80072D4C; // type:func
+savedata_write_bits = 0x80072F20; // type:func
+populate_settings_from_save_data = 0x80073164; // type:func
+populate_save_data_from_settings = 0x800733E0; // type:func
+populate_settings_from_time_data = 0x80073680; // type:func
+populate_time_data_from_settings = 0x8007399C; // type:func
+get_game_data_file_size = 0x80073D44; // type:func
+get_time_data_file_size = 0x80073D4C; // type:func
+get_file_extension = 0x80073D54; // type:func
+read_game_data_from_controller_pak = 0x80073F14; // type:func
+write_game_data_to_controller_pak = 0x80074054; // type:func
+read_time_data_from_controller_pak = 0x80074110; // type:func
+write_time_data_to_controller_pak = 0x80074240; // type:func
+read_save_file = 0x800742FC; // type:func
+erase_save_file = 0x80074414; // type:func
+write_save_data = 0x800745D4; // type:func
+read_eeprom_data = 0x800746C8; // type:func
+write_eeprom_data = 0x800747E8; // type:func
+calculate_eeprom_settings_checksum = 0x80074904; // type:func
+read_eeprom_settings = 0x8007496C; // type:func
+write_eeprom_settings = 0x80074A74; // type:func
+calculate_ghost_header_checksum = 0x80074B44; // type:func
+ghost_header_init = 0x80074BA0; // type:func
+get_ghost_data_file_size = 0x80074C14; // type:func
+read_ghost_data_from_controller_pak = 0x80074C2C; // type:func
+create_ghost_file = 0x80074FB0; // type:func
+write_ghost_data_to_controller_pak = 0x800750F8; // type:func
+erase_ghost_data = 0x800754D0; // type:func
+list_ghost_data = 0x800757CC; // type:func
+get_si_device_status = 0x800759D4; // type:func
+start_reading_controller_data = 0x80075BE4; // type:func
+init_controller_paks = 0x80075C10; // type:func
+check_for_rumble_pak = 0x80075DD8; // type:func
+repair_controller_pak = 0x80075E30; // type:func
+reformat_controller_pak = 0x80075EBC; // type:func
+get_controller_pak_file_list = 0x80075F58; // type:func
+cpak_free_files = 0x8007625C; // type:func
+get_free_space = 0x8007628C; // type:func
+delete_file = 0x800763C0; // type:func
+copy_controller_pak_data = 0x80076480; // type:func
+get_file_number = 0x800765E0; // type:func
+read_data_from_controller_pak = 0x80076708; // type:func
+write_controller_pak_file = 0x800767CC; // type:func
+get_file_size = 0x80076A1C; // type:func
+font_codes_to_string = 0x80076A84; // type:func
+string_to_font_codes = 0x80076B38; // type:func
+get_file_type = 0x80076C10; // type:func
+
+// asset_loading.c .text
+
+pi_init = 0x80076CC0; // type:func
+asset_table_load = 0x80076DA4; // type:func
+asset_table_load_zipped = 0x80076E70; // type:func
+asset_table_load_addr = 0x80076FA8; // type:func
+asset_load = 0x80077050; // type:func
+asset_rom_offset = 0x80077100; // type:func
+asset_table_size = 0x8007719C; // type:func
+dmacopy = 0x80077230; // type:func
+dmacopy_v1 = 0x80077294; // type:func
+
+// borders.c .text
+
+divider_draw = 0x80077360; // type:func
+divider_clear_coverage = 0x80077578; // type:func
+
+// rcp.c .text
+
+gfxtask_run_xbus = 0x80077760; // type:func
+gfxtask_run_xbus_2 = 0x800778C0; // type:func
+gfxtask_run_fifo = 0x80077A44; // type:func
+gfxtask_run_fifo_2 = 0x80077BD8; // type:func
+gfxtask_wait = 0x80077D64; // type:func
+gfxtask_run_rdp = 0x80077DBC; // type:func
+bgdraw_primcolour = 0x80077E44; // type:func
+bgdraw_fillcolour = 0x80077E6C; // type:func
+bgdraw_render = 0x80077EAC; // type:func
+rdp_init = 0x80078364; // type:func
+rsp_init = 0x800783EC; // type:func
+gfxtask_init = 0x80078410; // type:func
+bgdraw_texture_init = 0x80078480; // type:func
+bgdraw_texture = 0x800784A0; // type:func
+bgdraw_chequer_on = 0x80078A88; // type:func
+bgdraw_chequer_off = 0x80078B00; // type:func
+bgdraw_chequer = 0x80078B0C; // type:func
+bgdraw_set_func = 0x80078DBC; // type:func
+texrect_draw = 0x80078DC8; // type:func
+texrect_draw_scaled = 0x80079010; // type:func
+
+// sched.c .text
+
+osCreateScheduler = 0x80079660; // type:func
+osScAddClient = 0x80079790; // type:func
+osScRemoveClient = 0x800797F4; // type:func
+osScGetCmdQ = 0x80079884; // type:func
+osScGetInterruptQ = 0x8007988C; // type:func
+scGetAudioTaskTimers = 0x80079894; // type:func
+__scMain = 0x800798BC; // type:func
+__scSchedule = 0x80079A70; // type:func
+dummy_80079808 = 0x80079B18; // type:func
+dummy_80079810 = 0x80079B20; // type:func
+__scHandleRetrace = 0x80079B28; // type:func
+__scHandleRSP = 0x80079E54; // type:func
+__scHandleRDP = 0x8007A06C; // type:func
+__scTaskReady = 0x8007A0F8; // type:func
+__scTaskComplete = 0x8007A150; // type:func
+__scAppendList = 0x8007A250; // type:func
+__scExec = 0x8007A2B8; // type:func
+__scYield = 0x8007A390; // type:func
+
+// set_rsp_segment.c .text
+
+__scChooseTasks = 0x8007A3E4; // type:func
+rsp_segment = 0x8007A5E0; // type:func
+
+// video.c .text
+
+video_init = 0x8007A620; // type:func
+fb_mode_set = 0x8007A7D0; // type:func
+fb_mode = 0x8007A7DC; // type:func
+fb_mode_size = 0x8007A7EC; // type:func
+fb_size = 0x8007A830; // type:func
+fb_init_vi = 0x8007A860; // type:func
+fb_alloc = 0x8007AAF8; // type:func
+video_delta_reset = 0x8007AC84; // type:func
+fb_update = 0x8007AC9C; // type:func
+video_set_max_delta = 0x8007AE34; // type:func
+vi_refresh_rate = 0x8007AE44; // type:func
+fb_swap = 0x8007AEAC; // type:func
+fb_memcpy = 0x8007AF0C; // type:func
+
+// textures_sprites.c .text
+
+tex_init_textures = 0x8007AF80; // type:func
+tex_disable_modes = 0x8007B11C; // type:func
+tex_enable_modes = 0x8007B138; // type:func
+tex_get_table_2D = 0x8007B154; // type:func
+tex_get_table_3D = 0x8007B164; // type:func
+sprite_table_size = 0x8007B174; // type:func
+load_texture = 0x8007B184; // type:func
+tex_free = 0x8007B5CC; // type:func
+set_texture_colour_tag = 0x8007B684; // type:func
+tex_cache_index = 0x8007B690; // type:func
+rendermode_reset = 0x8007B6E0; // type:func
+directional_lighting_on = 0x8007B74C; // type:func
+directional_lighting_off = 0x8007B764; // type:func
+set_animated_texture_header = 0x8007B77C; // type:func
+material_set_no_tex_offset = 0x8007B7D8; // type:func
+material_set = 0x8007B7F8; // type:func
+material_set_blinking_lights = 0x8007BD6C; // type:func
+sprite_opaque = 0x8007C22C; // type:func
+material_load_simple = 0x8007C244; // type:func
+tex_load_sprite = 0x8007C43C; // type:func
+sprite_cache_index = 0x8007C83C; // type:func
+tex_asset_size = 0x8007C88C; // type:func
+tex_is_used_by_sprite_unused = 0x8007C970; // type:func
+tex_cache_asset_id = 0x8007CB70; // type:func
+sprite_cache_asset_id = 0x8007CBB0; // type:func
+load_sprite_info = 0x8007CBF0; // type:func
+get_sprite_frame_size = 0x8007CD78; // type:func
+sprite_free = 0x8007CFC0; // type:func
+sprite_init_frame = 0x8007D0D0; // type:func
+material_init = 0x8007D404; // type:func
+tex_palette_id = 0x8007F274; // type:func
+tex_animate_texture = 0x8007F290; // type:func
+init_colour_cycle = 0x8007F4F8; // type:func
+update_colour_cycle = 0x8007F55C; // type:func
+init_pulsating_light_data = 0x8007F724; // type:func
+update_pulsating_light_data = 0x8007F770; // type:func
+gfx_init_basic_xlu = 0x8007F8A4; // type:func
+
+// screen_asset.c .text
+
+screenimage_load = 0x8007F950; // type:func
+screenimage_draw = 0x8007FA24; // type:func
+
+//menu.c .text
+
+load_menu_text = 0x8007FC10; // type:func
+menu_button_free = 0x80080298; // type:func
+menu_button_alloc = 0x800802FC; // type:func
+menu_button_uvs = 0x80080828; // type:func
+menu_button_render = 0x80080890; // type:func
+menu_buttons_flush = 0x80080ED8; // type:func
+menu_geometry_end = 0x8008117C; // type:func
+menu_draw_border = 0x800811A0; // type:func
+init_save_data = 0x80081528; // type:func has a diff from v1
+reset_title_logo_scale = 0x800816D0; // type:func
+menu_init = 0x800816E0; // type:func
+menu_loop = 0x800818B4; // type:func
+menu_timestamp_render = 0x80081B10; // type:func
+menu_number_render = 0x80081F14; // type:func
+postrace_offsets = 0x80082164; // type:func
+postrace_render = 0x8008225C; // type:func
+draw_menu_elements = 0x800824FC; // type:func
+draw_text_with_shadow = 0x80082BC8; // type:func
+trackmenu_set_records = 0x80082D78; // type:func
+menu_missing_controller = 0x80082EB8; // type:func
+menu_logos_screen_init = 0x80082F6C; // type:func
+menu_logo_screen_loop = 0x80083044; // type:func
+init_title_screen_variables = 0x8008346C; // type:func
+titlescreen_render_names = 0x80083558; // type:func
+menu_title_screen_init = 0x80083A60; // type:func
+render_title_screen = 0x80083C98; // type:func
+menu_title_screen_loop = 0x80083F00; // type:func
+titlescreen_free = 0x80084638; // type:func
+menu_options_init = 0x80084674; // type:func
+optionscreen_render = 0x800846C8; // type:func
+menu_options_loop = 0x8008486C; // type:func
+optionscreen_free = 0x80084BCC; // type:func
+menu_audio_options_init = 0x80084BD4; // type:func
+soundoptions_render = 0x80084CCC; // type:func
+menu_audio_options_loop = 0x800850E8; // type:func
+soundoptions_free = 0x80085670; // type:func
+menu_save_options_init = 0x800856DC; // type:func
+savemenu_render_element = 0x80085844; // type:func
+savemenu_render = 0x800860DC; // type:func
+savemenu_check_space = 0x800865E8; // type:func
+savemenu_blank_save_destination = 0x80086708; // type:func
+savemenu_load_sources = 0x80086804; // type:func
+savemenu_load_destinations = 0x80086D14; // type:func
+savemenu_move = 0x80086F88; // type:func
+savemenu_write = 0x8008703C; // type:func
+savemenu_render_error = 0x80087748; // type:func
+savemenu_input_source = 0x80087A40; // type:func
+savemenu_input_dest = 0x80087B54; // type:func
+savemenu_input_confirm = 0x80087C3C; // type:func
+savemenu_input_message = 0x80087CA4; // type:func
+menu_save_options_loop = 0x800880D0; // type:func
+savemenu_free = 0x80088428; // type:func
+pakmenu_refresh = 0x8008848C; // type:func
+check_for_controller_pak_errors = 0x800888A4; // type:func
+menu_boot_init = 0x80088A6C; // type:func
+menu_boot_loop = 0x80088B84; // type:func
+bootscreen_free = 0x80088D3C; // type:func
+bootscreen_init_cpak = 0x80088D60; // type:func
+pakmenu_render = 0x80088EB8; // type:func
+menu_controller_pak_loop = 0x80089684; // type:func
+pakmenu_free = 0x80089B7C; // type:func
+menu_magic_codes_init = 0x80089BBC; // type:func
+cheatmenu_render = 0x80089C84; // type:func
+menu_magic_codes_loop = 0x8008A2C8; // type:func
+cheatmenu_free = 0x8008AACC; // type:func
+menu_magic_codes_list_init = 0x8008AAEC; // type:func
+cheatlist_render = 0x8008AB6C; // type:func
+cheatlist_exclusive = 0x8008AF00; // type:func
+menu_magic_codes_list_loop = 0x8008AF30; // type:func
+cheatlist_free = 0x8008B324; // type:func
+cheatmenu_checksum = 0x8008B34C; // type:func
+charselect_prev = 0x8008B4BC; // type:func
+titlescreen_controller_assign = 0x8008B508; // type:func
+menu_character_select_init = 0x8008B5D4; // type:func
+charselect_render_text = 0x8008B80C; // type:func
+charselect_new_player = 0x8008B970; // type:func
+charselect_pick = 0x8008BAE0; // type:func
+charselect_input = 0x8008BD70; // type:func
+charselect_assign_ai = 0x8008C154; // type:func
+menu_character_select_loop = 0x8008C33C; // type:func
+charselect_move = 0x8008C600; // type:func
+charselect_free = 0x8008C740; // type:func
+charselect_music_channels = 0x8008C778; // type:func
+menu_caution_init = 0x8008C9C4; // type:func
+menu_caution_loop = 0x8008CA0C; // type:func
+caution_free = 0x8008CAF8; // type:func
+menu_game_select_init = 0x8008CB18; // type:func
+gameselect_render = 0x8008CCA8; // type:func
+menu_game_select_loop = 0x8008CDCC; // type:func
+gameselect_free = 0x8008D0DC; // type:func
+menu_file_select_init = 0x8008D10C; // type:func
+fileselect_render_element = 0x8008D238; // type:func
+fileselect_render = 0x8008D384; // type:func
+fileselect_input_root = 0x8008DC08; // type:func
+fileselect_input_copy = 0x8008DECC; // type:func
+fileselect_input_erase = 0x8008E28C; // type:func
+menu_file_select_loop = 0x8008E480; // type:func
+fileselect_free = 0x8008EA38; // type:func
+menu_init_vehicle_textures = 0x8008EA6C; // type:func
+menu_init_arrow_textures = 0x8008EAC0; // type:func
+menu_input = 0x8008EAFC; // type:func
+trackmenu_active = 0x8008EDA0; // type:func
+menu_track_select_init = 0x8008EDB0; // type:func
+trackmenu_assets = 0x8008F614; // type:func
+menu_track_select_loop = 0x8008F83C; // type:func
+menu_track_select_unload = 0x8008FB3C; // type:func
+trackmenu_render_background = 0x8008FC20; // type:func
+trackmenu_render_2D = 0x8009005C; // type:func
+trackmenu_render_names = 0x80090568; // type:func
+trackmenu_track_view = 0x80090B34; // type:func
+trackmenu_input = 0x80090F64; // type:func
+trackmenu_timetrial_sound = 0x80091524; // type:func
+trackmenu_setup_render = 0x8009157C; // type:func
+trackmenu_setup_input = 0x80092850; // type:func
+trackmenu_staff_beaten = 0x800932D4; // type:func
+menu_adventure_track_init = 0x80093378; // type:func
+adventuretrack_render = 0x80093584; // type:func
+menu_adventure_track_loop = 0x80093CC8; // type:func
+adventuretrack_free = 0x800940D4; // type:func
+menu_pause_init = 0x80094108; // type:func
+pausemenu_render = 0x80094408; // type:func
+menu_pause_loop = 0x8009486C; // type:func
+menu_dialogue_end = 0x80094CAC; // type:func
+menu_close_dialogue = 0x80094CE0; // type:func
+menu_racer_portraits = 0x80094D00; // type:func
+postrace_start = 0x80094D84; // type:func
+postrace_load = 0x80095158; // type:func
+postrace_music_fade = 0x80095310; // type:func
+postrace_viewport = 0x80095424; // type:func
+postrace_message = 0x80095D20; // type:func
+menu_postrace = 0x80095E24; // type:func
+postrace_free = 0x80096E8C; // type:func
+menu_results_init = 0x80096F44; // type:func
+results_render = 0x8009706C; // type:func
+menu_results_loop = 0x80097970; // type:func
+results_free = 0x80097D94; // type:func
+filename_decompress = 0x80097DB8; // type:func
+filename_compress = 0x80097E04; // type:func
+filename_trim = 0x80097E90; // type:func
+filename_init = 0x80097F34; // type:func
+filename_render = 0x80097FC0; // type:func
+filename_enter = 0x800983B8; // type:func
+menu_unload_bigfont = 0x80098890; // type:func
+trophyround_adventure = 0x80098898; // type:func
+menu_trophy_race_round_init = 0x800988FC; // type:func
+trophyround_render = 0x80098A4C; // type:func
+menu_trophy_race_round_loop = 0x80098C28; // type:func
+trophyround_free = 0x80098DE0; // type:func
+rankings_init_elements = 0x80098E00; // type:func
+menu_trophy_race_rankings_init = 0x800990B0; // type:func
+rankings_render_order = 0x80099540; // type:func
+menu_trophy_race_rankings_loop = 0x80099658; // type:func
+rankings_free = 0x80099C84; // type:func
+get_trophy_race_world_id = 0x80099CA8; // type:func
+ghostmenu_generate = 0x80099CB8; // type:func
+ghostmenu_erase = 0x80099F5C; // type:func
+menu_ghost_data_init = 0x8009A0D8; // type:func
+ghostmenu_render = 0x8009A500; // type:func
+menu_ghost_data_loop = 0x8009AE14; // type:func
+ghostmenu_free = 0x8009B1EC; // type:func
+cinematic_start = 0x8009B210; // type:func
+menu_cinematic_init = 0x8009B2D0; // type:func
+menu_cinematic_loop = 0x8009B334; // type:func
+cinematic_free = 0x8009B550; // type:func
+menu_credits_init = 0x8009B580; // type:func
+credits_fade = 0x8009B824; // type:func
+menu_credits_loop = 0x8009B96C; // type:func
+credits_free = 0x8009C37C; // type:func
+menu_camera_centre = 0x8009C3E8; // type:func
+do_nothing_func_8009BE54 = 0x8009C4E0; // type:func
+reset_controller_sticks = 0x8009C4E8; // type:func
+update_controller_sticks = 0x8009C5AC; // type:func
+reset_character_id_slots = 0x8009C7E0; // type:func
+get_save_file_index = 0x8009C82C; // type:func
+get_track_id_to_load = 0x8009C83C; // type:func
+get_character_id_from_slot = 0x8009C8B4; // type:func
+get_character_id_from_slot_unused = 0x8009C8C8; // type:func
+get_player_selected_vehicle = 0x8009C8DC; // type:func
+set_player_selected_vehicle = 0x8009C8F0; // type:func
+charselect_status = 0x8009C900; // type:func
+get_player_character = 0x8009C90C; // type:func
+enable_tracks_mode = 0x8009C950; // type:func
+is_in_tracks_mode = 0x8009C95C; // type:func
+set_magic_code_flags = 0x8009C96C; // type:func
+get_filtered_cheats = 0x8009C998; // type:func
+get_number_of_active_players = 0x8009CA54; // type:func
+get_active_player_count = 0x8009CA64; // type:func
+get_multiplayer_racer_count = 0x8009CACC; // type:func
+get_all_save_files_ptr = 0x8009CB1C; // type:func
+menu_title_reset = 0x8009CB28; // type:func
+menu_assetgroup_free = 0x8009CB34; // type:func
+menu_asset_free = 0x8009CB94; // type:func
+menu_assetgroup_load = 0x8009CD00; // type:func
+menu_asset_load = 0x8009CD60; // type:func
+menu_imagegroup_load = 0x8009CF30; // type:func
+menu_image_load = 0x8009CF90; // type:func
+menu_imagegroup_free = 0x8009D0E4; // type:func
+menu_element_render = 0x8009D0EC; // type:func
+render_track_selection_viewport_border = 0x8009D408; // type:func
+dialogue_npc_finish = 0x8009D5F4; // type:func
+dialogue_try_close = 0x8009D63C; // type:func
+npc_dialogue_loop = 0x8009D678; // type:func
+set_option_text_colour = 0x8009D7A4; // type:func
+render_dialogue_option = 0x8009D844; // type:func
+handle_menu_joystick_input = 0x8009D8F8; // type:func
+dialogue_clear_unused = 0x8009D9B0; // type:func
+set_next_taj_challenge_menu = 0x8009D9BC; // type:func
+set_menu_id_if_option_equal = 0x8009D9C8; // type:func
+taj_menu_loop = 0x8009D9EC; // type:func
+dialogue_race_defeat = 0x8009E080; // type:func
+tt_menu_loop = 0x8009E1C8; // type:func
+dialogue_tt_gamestatus = 0x8009EAC4; // type:func
+trophy_race_cabinet_menu_loop = 0x8009EEDC; // type:func
+dialogue_open_stub = 0x8009F094; // type:func
+dialogue_close_stub = 0x8009F09C; // type:func
+dialogue_ortho = 0x8009F0A4; // type:func
+get_eeprom_settings_pointer = 0x8009F160; // type:func
+set_eeprom_settings_value = 0x8009F16C; // type:func
+unset_eeprom_settings_value = 0x8009F1B0; // type:func
+get_eeprom_settings = 0x8009F1FC; // type:func
+get_language = 0x8009F214; // type:func
+set_language = 0x8009F21C; // type:func
+is_adventure_two_unlocked = 0x8009F224; // type:func
+is_in_adventure_two = 0x8009F234; // type:func
+is_in_two_player_adventure = 0x8009F244; // type:func
+is_tt_unlocked = 0x8009F27C; // type:func
+is_drumstick_unlocked = 0x8009F294; // type:func
+
+// game_ui.c .text
+
+hud_init = 0x8009F2B0; // type:func
+hud_init_element = 0x8009F5F4; // type:func
+hud_free = 0x800A05FC; // type:func
+race_starting = 0x800A0750; // type:func
+hud_render_player = 0x800A0760; // type:func
+hud_audio_init = 0x800A1134; // type:func
+hud_audio_update = 0x800A1194; // type:func
+hud_main_race = 0x800A1380; // type:func
+hud_course_arrows = 0x800A1474; // type:func
+hud_main_treasure = 0x800A1808; // type:func
+hud_main_eggs = 0x800A19E8; // type:func
+hud_draw_eggs = 0x800A1AB0; // type:func
+hud_eggs_portrait = 0x800A1F64; // type:func
+hud_main_battle = 0x800A21C4; // type:func
+hud_battle_portraits = 0x800A2408; // type:func
+hud_lives_render = 0x800A28B4; // type:func
+hud_main_boss = 0x800A2B4C; // type:func
+hud_main_taj = 0x800A2BFC; // type:func
+hud_main_hub = 0x800A2C88; // type:func
+hud_main_time_trial = 0x800A2D3C; // type:func
+hud_stopwatch_face = 0x800A3C94; // type:func
+hud_speedometre_reset = 0x800A3E38; // type:func
+hud_speedometre = 0x800A3E4C; // type:func
+hud_race_start = 0x800A42AC; // type:func
+hud_bananas = 0x800A471C; // type:func
+hud_treasure = 0x800A4BB8; // type:func
+hud_silver_coins = 0x800A4D68; // type:func
+hud_race_finish_1player = 0x800A4F44; // type:func
+do_nothing_func_800A4C34 = 0x800A51FC; // type:func
+hud_race_position = 0x800A520C; // type:func
+hud_lap_count = 0x800A5518; // type:func
+hud_wrong_way = 0x800A602C; // type:func
+hud_finish_position = 0x800A64E0; // type:func
+hud_race_finish_multiplayer = 0x800A6844; // type:func
+hud_time_trial_message = 0x800A73A4; // type:func
+hud_time_trial_finish = 0x800A7434; // type:func
+hud_balloons = 0x800A7790; // type:func
+hud_sound_play = 0x800A7A44; // type:func
+hud_sound_play_delayed = 0x800A7A88; // type:func
+hud_sound_stop = 0x800A7AF0; // type:func
+hud_weapon = 0x800A7B24; // type:func
+hud_magnet_reticle = 0x800A8064; // type:func
+hud_race_time = 0x800A816C; // type:func
+hud_timer_render = 0x800A85C0; // type:func
+minimap_init = 0x800A89B8; // type:func
+hud_setting = 0x800A8A5C; // type:func
+hud_render_general = 0x800A8A78; // type:func
+minimap_marker_pos = 0x800AA9F0; // type:func
+hud_element_render = 0x800AAC04; // type:func
+hud_draw_model = 0x800AB5D4; // type:func
+minimap_fade = 0x800AB798; // type:func
+minimap_opacity_set = 0x800AB7B0; // type:func
+hud_reset_race_start = 0x800AB7CC; // type:func
+hud_visibility = 0x800AB7D8; // type:func
+
+// weather.c .text
+
+weather_init = 0x800AB7F0; // type:func
+weather_clip_planes = 0x800AB908; // type:func
+weather_free = 0x800AB95C; // type:func
+weather_reset = 0x800ABAA8; // type:func
+snow_init = 0x800AC134; // type:func
+weather_set = 0x800AC25C; // type:func
+weather_update = 0x800AC468; // type:func
+snow_update = 0x800AC6C8; // type:func
+snow_vertices = 0x800AC81C; // type:func
+snow_render = 0x800ACBA4; // type:func
+lensflare_off = 0x800ACE50; // type:func
+lensflare_on = 0x800ACE60; // type:func
+lensflare_remove = 0x800ACE80; // type:func
+lensflare_init = 0x800ACEA8; // type:func
+lensflare_render = 0x800AD020; // type:func
+lensflare_override_add = 0x800AD560; // type:func
+lensflare_override_remove = 0x800AD598; // type:func
+lensflare_override = 0x800AD630; // type:func
+rain_init = 0x800AD744; // type:func
+free_rain_memory = 0x800AD820; // type:func
+rain_set = 0x800AD8C4; // type:func
+rain_fog = 0x800ADA0C; // type:func
+rain_opacity_set = 0x800ADAAC; // type:func
+rain_update = 0x800ADAB8; // type:func
+rain_render_splashes = 0x800ADC58; // type:func
+rain_lightning = 0x800AE0B8; // type:func
+rain_sound = 0x800AE1C8; // type:func
+rain_render = 0x800AE2BC; // type:func
+
+// particles.c .text
+
+reset_particles = 0x800AE870; // type:func
+reset_particles_with_assets = 0x800AE8A0; // type:func
+particle_free_dummy = 0x800AE8D8; // type:func
+free_particle_buffers = 0x800AE974; // type:func
+free_particle_vertices_triangles = 0x800AEA38; // type:func
+free_particle_assets = 0x800AEA90; // type:func
+init_particle_assets = 0x800AEB30; // type:func
+init_particle_buffers = 0x800AED28; // type:func
+init_triangle_particle_model = 0x800AF414; // type:func
+init_rectangle_particle_model = 0x800AF4B8; // type:func
+init_line_particle_model = 0x800AF588; // type:func
+init_point_particle_model = 0x800AF624; // type:func
+set_triangle_texture_coords = 0x800AF6A4; // type:func
+set_rectangle_texture_coords = 0x800AF6F0; // type:func
+emitter_change_settings = 0x800AF734; // type:func
+emitter_init = 0x800AF7E0; // type:func
+emitter_init_with_pos = 0x800AF89C; // type:func
+scroll_particle_textures = 0x800AFA04; // type:func
+obj_enable_emitter = 0x800AFB2C; // type:func
+obj_disable_emitter = 0x800AFCE4; // type:func
+update_vehicle_particles = 0x800AFD14; // type:func
+obj_spawn_particle = 0x800B023C; // type:func
+obj_trigger_emitter = 0x800B045C; // type:func
+setup_particle_velocity = 0x800B0610; // type:func
+setup_particle_position = 0x800B09C0; // type:func
+create_point_particle = 0x800B0C98; // type:func
+create_line_particle = 0x800B11AC; // type:func
+create_general_particle = 0x800B1730; // type:func
+particle_allocate = 0x800B22B8; // type:func
+particle_deallocate = 0x800B2640; // type:func
+emitter_cleanup = 0x800B2860; // type:func
+particle_update = 0x800B28FC; // type:func
+delete_point_particle_from_sequence = 0x800B2C3C; // type:func
+update_line_particle = 0x800B2CE0; // type:func
+update_particle_texture_frame = 0x800B35BC; // type:func
+move_particle_basic_parent = 0x800B3740; // type:func
+move_particle_attached_to_parent = 0x800B3840; // type:func
+move_particle_with_acceleration = 0x800B3958; // type:func
+move_particle_basic = 0x800B3AB0; // type:func
+move_particle_forward = 0x800B3B64; // type:func
+render_active_particles = 0x800B3C78; // type:func
+render_particle = 0x800B3D40; // type:func
+regenerate_point_particles_mesh = 0x800B4464; // type:func
+get_particle_asset_table = 0x800B4A88; // type:func
+get_next_particle_table = 0x800B4AD4; // type:func
+get_previous_particle_table = 0x800B4B2C; // type:func
+get_particle_behaviour = 0x800B4B78; // type:func
+get_next_particle_behaviour = 0x800B4BC4; // type:func
+get_previous_particle_behaviour = 0x800B4C1C; // type:func
+increase_emitter_opacity = 0x800B4C68; // type:func
+decrease_emitter_opacity = 0x800B4CBC; // type:func
+
+// unused_string.c .text
+
+strcpy = 0x800B4D10; // type:func
+strcat = 0x800B4D44; // type:func
+strcasecmp = 0x800B4D94; // type:func
+strncasecmp = 0x800B4E48; // type:func
+memset = 0x800B4F0C; // type:func
+
+// printf.c .text
+
+_itoa = 0x800B4F40; // type:func
+sprintfSetSpacingCodes = 0x800B5008; // type:func
+sprintf = 0x800B5014; // type:func
+vsprintf = 0x800B5040; // type:func
+debug_text_init = 0x800B6488; // type:func
+render_printf = 0x800B64DC; // type:func
+debug_text_print = 0x800B6578; // type:func
+debug_text_reset = 0x800B67E0; // type:func
+set_render_printf_colour = 0x800B680C; // type:func
+set_render_printf_background_colour = 0x800B68B4; // type:func
+set_render_printf_position = 0x800B695C; // type:func
+debug_text_width = 0x800B69F4; // type:func
+debug_text_parse = 0x800B6B3C; // type:func
+debug_text_background = 0x800B6F5C; // type:func
+debug_text_character = 0x800B6FFC; // type:func
+debug_text_bounds = 0x800B7450; // type:func
+debug_text_origin = 0x800B74E0; // type:func
+debug_text_newline = 0x800B7504; // type:func
+
+// audio_assert.c .text
+
+do_nothing_func_800B6F30 = 0x800B7530; // type:func
+__assert = 0x800B7540; // type:func
+
+// thread0_epc.c .text
+
+thread0_create = 0x800B7550; // type:func
+thread0_Main = 0x800B75C4; // type:func
+enable_interupts_on_main = 0x800B76D0; // type:func
+stop_all_threads_except_main = 0x800B7744; // type:func
+write_epc_data_to_cpak = 0x800B77B0; // type:func
+dump_memory_to_cpak = 0x800B7A60; // type:func
+update_object_stack_trace = 0x800B7CB8; // type:func
+get_lockup_status = 0x800B7CDC; // type:func
+mode_lockup = 0x800B7DD4; // type:func
+render_epc_lock_up_display = 0x800B7E10; // type:func
+
+// stack_pointer.c .text
+
+stack_pointer = 0x800B8310; // type:func
+
+// waves.c .text
+
+waves_free = 0x800B8320; // type:func
+waves_alloc = 0x800B84B4; // type:func
+waves_init_header = 0x800B8734; // type:func
+waves_init = 0x800B88B4; // type:func
+waves_visibility_reset = 0x800B918C; // type:func
+waves_visibility = 0x800B9204; // type:func
+waves_block_hq = 0x800B9828; // type:func
+waves_update_vertices = 0x800B98F4; // type:func
+waves_update_vertices_coloured = 0x800B9DA8; // type:func
+waves_update = 0x800BA218; // type:func
+waves_update_fade = 0x800BA888; // type:func
+wave_load_material = 0x800BAAB8; // type:func
+waves_render = 0x800BAEE4; // type:func
+waves_get_height = 0x800BB8F4; // type:func
+waves_init_level = 0x800BC3DC; // type:func
+waves_find_batch = 0x800BC408; // type:func
+waves_init_grid = 0x800BC578; // type:func
+waves_init_edge_blend = 0x800BCCC8; // type:func
+waves_init_vertex_strength = 0x800BD270; // type:func
+waves_get_triangles = 0x800BE280; // type:func
+obj_wave_init = 0x800BEC54; // type:func
+obj_wave_height = 0x800BF4B4; // type:func
+waves_get_y = 0x800BF5C4; // type:func
+wavegen_destroy = 0x800BF9E4; // type:func
+wavegen_add = 0x800BFB24; // type:func
+wavegen_register = 0x800BFC34; // type:func
+wavegen_move = 0x800BFFF8; // type:func
+wavegen_scale = 0x800C0254; // type:func
+wavegen_update = 0x800C0498; // type:func
+obj_loop_wavepower = 0x800C05DC; // type:func
+
+// fade_transition.c .text
+
+enable_new_screen_transitions = 0x800C0770; // type:func
+disable_new_screen_transitions = 0x800C0780; // type:func
+check_fadeout_transition = 0x800C078C; // type:func
+transition_begin = 0x800C07D8; // type:func
+transition_update = 0x800C0A94; // type:func
+transition_render = 0x800C0BC8; // type:func
+transition_end = 0x800C0D24; // type:func
+transition_fullscreen_start = 0x800C0D80; // type:func
+transition_update_fullscreen = 0x800C0E34; // type:func
+transition_render_fullscreen = 0x800C1008; // type:func
+transition_init_shape = 0x800C1100; // type:func
+transition_update_shape = 0x800C1730; // type:func
+transition_render_barndoor_hor = 0x800C19E4; // type:func
+transition_render_barndoor_vert = 0x800C1ADC; // type:func
+transition_init_circle = 0x800C1BD4; // type:func
+transition_update_circle = 0x800C24E8; // type:func
+transition_render_circle = 0x800C2874; // type:func
+transition_render_waves = 0x800C29F8; // type:func
+transition_render_barndoor_diag = 0x800C2B48; // type:func
+transition_init_blank = 0x800C2C40; // type:func
+transition_update_blank = 0x800C2DA0; // type:func
+transition_render_blank = 0x800C2EE8; // type:func
+
+// game_text.c .text
+
+init_dialogue_text = 0x800C2FF0; // type:func
+free_message_box = 0x800C30B8; // type:func
+set_subtitles = 0x800C30F8; // type:func
+render_subtitles = 0x800C3104; // type:func
+find_next_subtitle = 0x800C33A0; // type:func
+process_subtitles = 0x800C3550; // type:func
+load_game_text_table = 0x800C367C; // type:func
+free_game_text_table = 0x800C3700; // type:func
+set_textbox_display_value = 0x800C3774; // type:func
+reset_delayed_text = 0x800C3780; // type:func
+set_delayed_text = 0x800C378C; // type:func
+set_current_text = 0x800C3820; // type:func
+textbox_visible = 0x800C3A34; // type:func
+process_onscreen_textbox = 0x800C3A74; // type:func
+dialogue_challenge_loop = 0x800C3B98; // type:func
+parse_text_commands = 0x800C3EE8; // type:func
+
+// font.c .text
+
+load_fonts = 0x800C4230; // type:func
+set_kerning = 0x800C478C; // type:func
+
+//load_font //REMOVED IN JPN //func_800C663C_C723C?
+
+//unload_font //REMOVED IN JPN //func_800C67F4_C73F4?
+
+set_text_font = 0x800C4798; // type:func
+get_loaded_font = 0x800C47B4; // type:func
+set_text_colour = 0x800C47C4; // type:func
+set_text_background_colour = 0x800C480C; // type:func
+draw_text_plain_unused = 0x800C4844; // type:func
+draw_text = 0x800C4880; // type:func
+draw_dialogue_text_unused = 0x800C4900; // type:func
+draw_dialogue_text_pos_unused = 0x800C4950; // type:func
+render_text_string = 0x800C49E4; // type:func
+get_text_width = 0x800C5260; // type:func
+set_current_dialogue_box_coords = 0x800C52F8; // type:func
+set_dialogue_font = 0x800C5398; // type:func
+set_current_dialogue_background_colour = 0x800C53B8; // type:func
+set_current_text_colour = 0x800C53FC; // type:func
+set_current_text_background_colour = 0x800C544C; // type:func
+set_current_text_offset = 0x800C5490; // type:func
+reset_current_text_offset = 0x800C54D4; // type:func
+render_global_dialogue_text = 0x800C5508; // type:func
+render_dialogue_text = 0x800C5564; // type:func
+move_dialogue_box_to_front = 0x800C5824; // type:func
+dialogue_clear = 0x800C5890; // type:func
+align_text_in_box = 0x800C58E4; // type:func
+open_dialogue_box = 0x800C59F0; // type:func
+dialogue_close = 0x800C5A1C; // type:func
+set_dialogue_box_unused_flag = 0x800C5A48; // type:func
+dialogue_box_clear_unused_flag = 0x800C5A74; // type:func
+enable_dialogue_box_vertices = 0x800C5AA0; // type:func
+clear_dialogue_box_open_flag = 0x800C5ACC; // type:func
+render_dialogue_boxes = 0x800C5AF8; // type:func
+s32_to_string = 0x800C5C08; // type:func
+render_fill_rectangle = 0x800C5E9C; // type:func
+render_dialogue_box = 0x800C5F54; // type:func
+parse_string_with_number = 0x800C635C; // type:func
+
+// osCreatePiManager.c .text
+
+osCreatePiManager = 0x800C7990; // type:func
+
+// gzip.c .text
+
+gzip_init = 0x800C7B00; // type:func
+byteswap32 = 0x800C7B3C; // type:func
+gzip_size_uncompressed = 0x800C7B6C; // type:func
+gzip_inflate = 0x800C7BA8; // type:func
+gzip_huft_build = 0x800C7C04; // type:func
+
+// asm/gzip.s .text
+
+gzip_inflate_block = 0x800C8250; // type:func
+gzip_inflate_dynamic = 0x800C8354; // type:func
+gzip_inflate_fixed = 0x800C876C; // type:func
+gzip_inflate_stored = 0x800C88C4; // type:func
+gzip_inflate_codes = 0x800C89D0; // type:func
+
+// __osLeoInterrupt.c .text
+
+__osLeoInterrupt = 0x800C8CD0; // type:func
+
+// thread30_bgload.c .text
+
+bgload_init = 0x800C8CE0; // type:func
+bgload_kill = 0x800C8D4C; // type:func
+bgload_active = 0x800C8D70; // type:func
+bgload_tick = 0x800C8D80; // type:func
+bgload_timer = 0x800C8DD8; // type:func
+bgload_start = 0x800C8DE8; // type:func
+thread30_bgload = 0x800C8E30; // type:func
+
+// alHeapInit.c .text
+
+alHeapInit = 0x800C8EF0; // type:func
+
+// alBnkfNew.c .text
+
+do_nothing_func_800C75A0 = 0x800C8F30; // type:func
+_bnkfPatchBank = 0x800C8F40; // type:func
+alBnkfNew = 0x800C9034; // type:func
+alSeqFileNew = 0x800C9138; // type:func
+
+// alHeapDBAlloc.c .text
+
+alHeapDBAlloc = 0x800C9180; // type:func
+alCSPSetVol = 0x800C91E0; // type:func
+alCSPGetTempo = 0x800C9220; // type:func
+osGetCount = 0x800C9260; // type:func
+alCSPSetChlPan = 0x800C9270; // type:func
+alCSPSetChlVol = 0x800C92D0; // type:func
+alCSPGetChlVol = 0x800C9330; // type:func
+alSeqpGetChlFXMix = 0x800C9350; // type:func
+alCSPSetTempo = 0x800C9370; // type:func
+alCSPGetState = 0x800C93E0; // type:func
+alCSPSetBank = 0x800C93F0; // type:func
+alCSeqGetLoc = 0x800C9430; // type:func
+alCSeqSetLoc = 0x800C94D0; // type:func
+__getTrackByte = 0x800C9570; // type:func
+__readVarLen = 0x800C9634; // type:func
+alCSeqNextEvent = 0x800C9694; // type:func
+alCSeqNew = 0x800C998C; // type:func
+alCSeqNewMarker = 0x800C9AA0; // type:func
+alCSeqGetTicks = 0x800C9C0C; // type:func
+alCSeqSecToTicks = 0x800C9C14; // type:func
+alCSeqTicksToSec = 0x800C9D10; // type:func
+__alCSeqNextDelta = 0x800C9D7C; // type:func
+alCSPSetSeq = 0x800C9EF0; // type:func
+alCSPPlay = 0x800C9F30; // type:func
+alCSPStop = 0x800C9F60; // type:func
+osAiSetFrequency = 0x800C9F90; // type:func
+alUnlink = 0x800CA0F0; // type:func
+alLink = 0x800CA120; // type:func
+alClose = 0x800CA144; // type:func
+alInit = 0x800CA17C; // type:func
+osCreateMesgQueue = 0x800CA1B0; // type:func
+osCreateThread = 0x800CA1E0; // type:func
+osStartThread = 0x800CA330; // type:func
+osStopThread = 0x800CA480; // type:func
+osRecvMesg = 0x800CA540; // type:func
+osVirtualToPhysical = 0x800CA680; // type:func
+osAiSetNextBuffer = 0x800CA700; // type:func
+osAiGetLength = 0x800CA7B0; // type:func
+osSendMesg = 0x800CA7C0; // type:func
+osPiStartDma = 0x800CA910; // type:func
+alEvtqFlushType = 0x800CAA20; // type:func
+alEvtqFlush = 0x800CAACC; // type:func
+alEvtqPostEvent = 0x800CAB3C; // type:func
+alEvtqNextEvent = 0x800CAC60; // type:func
+alEvtqNew = 0x800CACEC; // type:func
+alSynAddPlayer = 0x800CAD60; // type:func
+_allocatePVoice = 0x800CADB0; // type:func
+alSynAllocVoice = 0x800CAE98; // type:func
+alSynSetVol = 0x800CAFE0; // type:func
+alSynStartVoice = 0x800CB080; // type:func
+alSynSetPitch = 0x800CB110; // type:func
+alSynSetFXMix = 0x800CB1A0; // type:func
+alSynStopVoice = 0x800CB240; // type:func
+alSynFreeVoice = 0x800CB2C0; // type:func
+alCents2Ratio = 0x800CB370; // type:func
+osSetIntMask = 0x800CB3C0; // type:func
+sqrtf = 0x800CB460; // type:func
+alSynSetPriority = 0x800CB470; // type:func
+
+// __NOPS_NEEDED
+
+__NOPS_NEEDED = 0x800CB480; // type:func
+
+// llcvt.c .text
+
+__d_to_ll = 0x800CB4C0; // type:func
+__f_to_ll = 0x800CB4DC; // type:func
+__d_to_ull = 0x800CB4F8; // type:func
+__f_to_ull = 0x800CB598; // type:func
+__ll_to_d = 0x800CB634; // type:func
+__ll_to_f = 0x800CB64C; // type:func
+__ull_to_d = 0x800CB664; // type:func
+__ull_to_f = 0x800CB698; // type:func
+
+// rmonPrintf.c .text
+
+rmon_printf_discard = 0x800CB6D0; // type:func
+rmonPrintf = 0x800CB6E4; // type:func
+
+// bcopy
+
+bcopy = 0x800CB730; // type:func
+alFilterNew = 0x800CBA40; // type:func
+alEnvmixerPull = 0x800CBA60; // type:func
+alEnvmixerParam = 0x800CC40C; // type:func
+_pullSubFrame = 0x800CC5EC; // type:func
+_frexpf = 0x800CCA94; // type:func
+_ldexpf = 0x800CCC18; // type:func
+_getRate = 0x800CCC64; // type:func
+_getVol = 0x800CCE28; // type:func
+alLoadParam = 0x800CCED0; // type:func
+alRaw16Pull = 0x800CD0A4; // type:func
+_decodeChunk = 0x800CD450; // type:func
+alAdpcmPull = 0x800CD57C; // type:func
+alResampleParam = 0x800CDA20; // type:func
+alResamplePull = 0x800CDB0C; // type:func
+alMainBusParam = 0x800CDD20; // type:func
+alMainBusPull = 0x800CDD50; // type:func
+alSaveParam = 0x800CDE70; // type:func
+alSavePull = 0x800CDEA4; // type:func
+osInitialize = 0x800CDF30; // type:func
+osSetThreadPri = 0x800CE1D0; // type:func
+guPerspectiveF = 0x800CE2B0; // type:func
+guPerspective = 0x800CE4E0; // type:func
+osSetEventMesg = 0x800CE540; // type:func
+osContInit = 0x800CE5B0; // type:func
+__osContGetInitData = 0x800CE7A8; // type:func
+__osPackRequestData = 0x800CE878; // type:func
+osContStartReadData = 0x800CE970; // type:func
+osContGetReadData = 0x800CEA34; // type:func
+__osPackReadData = 0x800CEADC; // type:func
+__osSpSetStatus = 0x800CEBD0; // type:func
+osDpSetStatus = 0x800CEBE0; // type:func
+osSetTime = 0x800CEBF0; // type:func
+osPfsIsPlug = 0x800CEC20; // type:func
+__osPfsRequestData = 0x800CEDC0; // type:func
+__osPfsGetInitData = 0x800CEEBC; // type:func
+__osSiCreateAccessQueue = 0x800CEF90; // type:func
+__osSiGetAccess = 0x800CEFE0; // type:func
+__osSiRelAccess = 0x800CF024; // type:func
+__osSiRawStartDma = 0x800CF050; // type:func
+__osContAddressCrc = 0x800CF100; // type:func
+__osContDataCrc = 0x800CF1B0; // type:func
+__osContRamWrite = 0x800CF280; // type:func
+__osPackRamWriteData = 0x800CF4B0; // type:func
+__osContRamRead = 0x800CF630; // type:func
+__osPackRamReadData = 0x800CF874; // type:func
+bcmp = 0x800CF9E0; // type:func
+
+// libc/string.c .text
+
+memcpy = 0x800CFB00; // type:func
+strlen = 0x800CFB2C; // type:func
+strchr = 0x800CFB54; // type:func
+osEepromProbe = 0x800CFBA0; // type:func
+osEepromRead = 0x800CFC10; // type:func
+__osPackEepReadData = 0x800CFE00; // type:func
+osEepromWrite = 0x800CFF10; // type:func
+__osPackEepWriteData = 0x800D00C0; // type:func
+__osEepStatus = 0x800D01CC; // type:func
+__ull_rshift = 0x800D03F0; // type:func
+__ull_rem = 0x800D041C; // type:func
+__ull_div = 0x800D0458; // type:func
+__ll_lshift = 0x800D0494; // type:func
+__ll_rem = 0x800D04C0; // type:func
+__ll_div = 0x800D04FC; // type:func
+__ll_mul = 0x800D0558; // type:func
+__ull_divremi = 0x800D0588; // type:func
+__ll_mod = 0x800D05E8; // type:func
+__ll_rshift = 0x800D0684; // type:func
+osPfsInit = 0x800D06B0; // type:func
+__osPfsGetStatus = 0x800D0764; // type:func
+__osPfsGetNextPage = 0x800D0870; // type:func
+osPfsReadWriteFile = 0x800D096C; // type:func
+osPfsFreeBlocks = 0x800D0D70; // type:func
+
+// osPfsChecker.c .text
+
+osPfsChecker = 0x800D0EC0; // type:func
+corrupted_init = 0x800D1584; // type:func
+corrupted = 0x800D1738; // type:func
+
+// osPfsReFormat
+
+osPfsReFormat = 0x800D1920; // type:func
+osPfsNumFiles = 0x800D1D20; // type:func
+bzero = 0x800D1E70; // type:func
+osPfsFileState = 0x800D1F10; // type:func
+osPfsDeleteFile = 0x800D2200; // type:func
+__osPfsReleasePages = 0x800D24E0; // type:func
+__osBlockSum = 0x800D2718; // type:func
+osPfsFindFile = 0x800D2810; // type:func
+osPfsAllocateFile = 0x800D29D0; // type:func
+__osPfsDeclearPage = 0x800D2E54; // type:func
+__osPfsClearPage = 0x800D30B8; // type:func
+osInvalDCache = 0x800D3180; // type:func
+osWritebackDCacheAll = 0x800D3230; // type:func
+osDpGetStatus = 0x800D3260; // type:func
+osDpSetNextBuffer = 0x800D3270; // type:func
+osCreateViManager = 0x800D3320; // type:func
+viMgrMain = 0x800D3498; // type:func
+
+// osViSetMode
+
+osViSetMode = 0x800D3630; // type:func
+osViBlack = 0x800D36A0; // type:func
+osViSetEvent = 0x800D3710; // type:func
+osSpTaskYielded = 0x800D3780; // type:func
+osViGetCurrentFramebuffer = 0x800D3800; // type:func
+osViGetNextFramebuffer = 0x800D3840; // type:func
+_VirtualToPhysicalTask = 0x800D3880; // type:func
+osSpTaskLoad = 0x800D399C; // type:func
+osSpTaskStartGo = 0x800D3AFC; // type:func
+osGetTime = 0x800D3B40; // type:func
+osSpTaskYield = 0x800D3BD0; // type:func
+osViSetSpecialFeatures = 0x800D3BF0; // type:func
+osViSwapBuffer = 0x800D3DB0; // type:func
+__osGetActiveQueue = 0x800D3E00; // type:func
+__osPiCreateAccessQueue = 0x800D3E10; // type:func
+__osPiGetAccess = 0x800D3E60; // type:func
+__osPiRelAccess = 0x800D3EA4; // type:func
+osGetThreadPri = 0x800D3ED0; // type:func
+__osDisableInt = 0x800D3EF0; // type:func
+__osRestoreInt = 0x800D3F10; // type:func
+osPiRawStartDma = 0x800D3F30; // type:func
+osEPiRawStartDma = 0x800D4010; // type:func
+__osDevMgrMain = 0x800D40F0; // type:func
+__osViInit = 0x800D44A0; // type:func
+alSynDelete = 0x800D45F0; // type:func
+__osDequeueThread = 0x800D4600; // type:func
+__osExceptionPreamble = 0x800D4640; // type:func
+__osException = 0x800D4650; // type:func
+send_mesg = 0x800D4B74; // type:func
+handle_CpU = 0x800D4C28; // type:func
+__osEnqueueAndYield = 0x800D4C5C; // type:func
+__osEnqueueThread = 0x800D4D5C; // type:func
+__osPopThread = 0x800D4DA4; // type:func
+__osDispatchThread = 0x800D4DB4; // type:func
+__osCleanupThread = 0x800D4F30; // type:func
+__osProbeTLB = 0x800D4F40; // type:func
+
+// __osAiDeviceBusy
+
+__osAiDeviceBusy = 0x800D5000; // type:func
+osJamMesg = 0x800D5030; // type:func
+osPiGetCmdQueue = 0x800D5180; // type:func
+alCopy = 0x800D51B0; // type:func
+_Putfld = 0x800D5230; // type:func
+_Printf = 0x800D58A0; // type:func
+__osSetSR = 0x800D5EF0; // type:func
+__osGetSR = 0x800D5F00; // type:func
+__osSetFpcCsr = 0x800D5F10; // type:func
+__osSiRawReadIo = 0x800D5F20; // type:func
+__osSiRawWriteIo = 0x800D5F70; // type:func
+osWritebackDCache = 0x800D5FC0; // type:func
+osInvalICache = 0x800D6040; // type:func
+osMapTLBRdb = 0x800D60C0; // type:func
+osPiRawReadIo = 0x800D6120; // type:func
+__osSetHWIntrRoutine = 0x800D6180; // type:func
+
+// guMtxUtil
+
+guMtxF2L = 0x800D61D0; // type:func
+guMtxIdentF = 0x800D62D0; // type:func
+guMtxIdent = 0x800D6358; // type:func
+guMtxL2F = 0x800D6388; // type:func
+
+// cosf
+
+cosf = 0x800D6440; // type:func
+
+// sinf
+
+sinf = 0x800D65B0; // type:func
+
+// osSetTimer
+
+osSetTimer = 0x800D6770; // type:func
+
+// osTimer
+
+__osTimerServicesInit = 0x800D6850; // type:func
+__osTimerInterrupt = 0x800D68DC; // type:func
+__osSetTimerIntr = 0x800D6A54; // type:func
+__osInsertTimer = 0x800D6AC8; // type:func
+
+// si
+
+__osSiDeviceBusy = 0x800D6C50; // type:func
+__osSumcalc = 0x800D6C80; // type:func
+__osIdCheckSum = 0x800D6CDC; // type:func
+__osRepairPackId = 0x800D6D44; // type:func
+__osCheckPackId = 0x800D715C; // type:func
+__osGetId = 0x800D72F4; // type:func
+__osCheckId = 0x800D7550; // type:func
+__osPfsRWInode = 0x800D764C; // type:func
+__osPfsSelectBank = 0x800D796C; // type:func
+
+// dp
+
+__osDpDeviceBusy = 0x800D79E0; // type:func
+__osViGetCurrentContext = 0x800D7A10; // type:func
+__osViSwapContext = 0x800D7A20; // type:func
+__osSpGetStatus = 0x800D7D80; // type:func
+__osSpSetPc = 0x800D7D90; // type:func
+__osSpRawStartDma = 0x800D7DD0; // type:func
+__osSpDeviceBusy = 0x800D7E60; // type:func
+__osResetGlobalIntMask = 0x800D7E90; // type:func
+osEPiRawWriteIo = 0x800D7EF0; // type:func
+osYieldThread = 0x800D7F40; // type:func
+osDestroyThread = 0x800D7F90; // type:func
+_Litob = 0x800D8090; // type:func
+_Genld = 0x800D8330; // type:func
+_Ldtob = 0x800D88A0; // type:func
+__osSetCompare = 0x800D8DF0; // type:func
+
+// ldiv
+
+lldiv = 0x800D8E00; // type:func
+ldiv = 0x800D8F00; // type:func
+
+// ucode_text jpn v79
+
+aspMainTextStart = 0x800D8F90; // size:0xEC0 name_end:aspMainTextEnd
+rspbootTextStart = 0x800D9E50; // size:0xD0 name_end:rspbootTextEnd
+rspF3DDKRDramStart = 0x800D9F20; // size:0x1200 name_end:rspF3DDKRDramEnd
+rspF3DDKRFifoStart = 0x800DB120; // size:0x11E0 name_end:rspF3DDKRFifoEnd
+rspF3DDKRXbusStart = 0x800DC300; // size:0x1200 name_end:rspF3DDKRXbusEnd
+rspUnknown2Start = 0x800DD500; // size:0xAC0 name_end:rspUnknown2End
+
+// audio.c .data
+
+gMusicPlayer = 0x800DDFC0;
+gJinglePlayer = 0x800DDFC4;
+gMusicBaseVolume = 0x800DDFC8;
+sfxRelativeVolume = 0x800DDFCC;
+gCanPlayMusic = 0x800DDFD0;
+gCanPlayJingle = 0x800DDFD4;
+gBlockMusicChange = 0x800DDFD8;
+audioPrevCount = 0x800DDFDC;
+sMusicFadeVolume = 0x800DDFE0;
+gMusicSliderVolume = 0x800DDFE4;
+gDelayedSoundsCount = 0x800DDFE8;
+gMusicNextSeqID = 0x800DDFEC;
+gJingleNextSeqID = 0x800DDFF0;
+unused_800DC664 = 0x800DDFF4;
+unused_800DC668 = 0x800DDFF8;
+gGlobalMusicVolume = 0x800DDFFC;
+gBlockVoiceLimitChange = 0x800DE000;
+
+// audiomgr.c .data
+
+audFrameCt = 0x800DE010;
+nextDMA = 0x800DE014;
+curAcmdList = 0x800DE018;
+gAntiPiracyAudioFreq = 0x800DE01C;
+gRaceCheckFinishChecksum = 0x800DE020;
+gRaceCheckFinishFuncLength = 0x800DE024;
+
+// audiosfx.c .data
+
+gLastAudioBuffer = 0x800DE028;
+gLastAudioBufferSize = 0x800DE02C;
+gAudioFirstTime = 0x800DE030;
+gSoundStateLists = 0x800DE040; // size:0xC
+gSoundPlayerPtr = 0x800DE04C;
+gSoundGlobalVolume = 0x800DE050;
+gNumActiveSounds = 0x800DE054;
+
+// audio_vehicle.c .data
+
+gVehicleSounds = 0x800DE060;
+gBackgroundSoundSwapTimer = 0x800DE064;
+resetAmbient = 0x800DE068;
+
+// audio_spatial.c .data
+
+gNumAudioPoints = 0x800DE070;
+
+// objects.c .data
+
+gTajChallengeTransition = 0x800DE080;
+gBalloonCutsceneTransition = 0x800DE088;
+gObjectHistoryIndex = 0x800DE090;
+unused_800DC704 = 0x800DE094;
+gSpawnAngleOffset = 0x800DE098;
+unused_800DC70C = 0x800DE09C;
+unused_800DC710 = 0x800DE0A0;
+unused_800DC714 = 0x800DE0A4;
+gGhostObjStaff = 0x800DE0A8;
+gRollingDemo = 0x800DE0AC;
+gObjectTexAnim = 0x800DE0B0;
+gTimeTrialTime = 0x800DE0B4;
+gTimeTrialVehicle = 0x800DE0B8;
+gTimeTrialCharacter = 0x800DE0BC;
+gHasGhostToSave = 0x800DE0C0;
+gTimeTrialStaffGhost = 0x800DE0C4;
+gBeatStaffGhost = 0x800DE0C8;
+gLeadPlayerIndex = 0x800DE0CC;
+gTwoActivePlayersInAdventure = 0x800DE0D0;
+gSwapLeadPlayer = 0x800DE0D4;
+gIsP2LeadPlayer = 0x800DE0D8;
+gBoostVerts = 0x800DE0DC;
+gBoostTris = 0x800DE0E4;
+gShieldEffectObject = 0x800DE0EC;
+gBoostObjOverrideID = 0x800DE0F0;
+gMagnetEffectObject = 0x800DE0F4;
+gBoostConeRingOffsets = 0x800DE0F8; // size:0x40
+gRacerObjectTable = 0x800DE138; // size:0x78
+gBossVehicles = 0x800DE1B0; // size:0x14
+unused_800DC834 = 0x800DE1C4;
+gDemoCharacterIDs = 0x800DE1D0;
+gNoBoundsCheck = 0x800DE1D8;
+gMagnetColours = 0x800DE1DC;
+gRaceEndFade = 0x800DE1E8;
+gRaceEndTransition = 0x800DE1F0;
+
+// tracks.c .data
+
+unused_800DC870 = 0x800DE200;
+gFullFadeToBlack = 0x800DE204;
+gCircleFadeToBlack = 0x800DE20C;
+gGroundShadeTable = 0x800DE214;
+gFrustumPlanePoints = 0x800DE23C;
+gCurrentLevelModel = 0x800DE2A8;
+gCurrentLevelHeader2 = 0x800DE2AC;
+unused_800DC920 = 0x800DE2B0;
+sTTCamTextJpn = 0x800DE2B4;
+gVoidData = 0x800DE2C4;
+unused_800DC928 = 0x800DE2C8;
+gFlashySkyTriangles = 0x800DE2CC;
+
+// lights.c .data
+
+gActiveLights = 0x800DE2F0;
+gActiveLightAttrs = 0x800DE2F4;
+gMaxLights = 0x800DE2F8;
+gNumActiveLights = 0x800DE2FC;
+gShadeBuffer = 0x800DE300;
+gLightDirs = 0x800DE304;
+gShadeBufferCount = 0x800DE308;
+
+// object_functions.c .data
+
+gTajTransformTransitionEnd = 0x800DE310;
+gTajTransition = 0x800DE318;
+gCharacterFlagVertices = 0x800DE320;
+gFishVertexPositions = 0x800DE348;
+unused_800DC9CC = 0x800DE36C;
+gFishTriangles = 0x800DE370;
+gCharacterSelectMainActorIDs = 0x800DE3F0;
+gCharacterSelectMainActorIDsPlusDrumstick = 0x800DE3F8;
+gCharacterSelectMainActorIDsPlusTT = 0x800DE404;
+gCharacterSelectAllActorIDs = 0x800DE410;
+gSignHoldingFrames = 0x800DE41C;
+gSignHoldingIndices = 0x800DE428;
+gTTDoorModelIndicesType0 = 0x800DE434;
+gTTDoorModelIndicesType1 = 0x800DE43C;
+gButterflyTriangles = 0x800DE448;
+gButterflyVertexPositions = 0x800DE4C8;
+
+// racer.c .data
+
+gObjLoopGoldenBalloonLength = 0x800DE4F0;
+gAntiPiracyHeadroll = 0x800DE4F4;
+unused_800DCB58 = 0x800DE4F8;
+unused_800DCB5C = 0x800DE4FC;
+unused_800DCB60 = 0x800DE500;
+gNumViewports = 0x800DE538;
+gSurfaceTractionTable = 0x800DE53C;
+gSurfaceSlideTable = 0x800DE588;
+gSurfaceBobbingTable = 0x800DE5D4;
+gSurfaceSoundTable = 0x800DE620;
+gSurfaceLandingSoundTable = 0x800DE66C;
+gSurfaceFlagTable = 0x800DE694;
+gSurfaceFlagTable4P = 0x800DE6E0;
+gRacerAIBalloonActionTable = 0x800DE730;
+gRacerAIStartLaneTable = 0x800DE740;
+gRacerAILaneTable = 0x800DE748;
+gCarBobTable = 0x800DE750;
+gObjLoopGoldenBalloonChecksum = 0x800DE770;
+gDoorFadeTransition = 0x800DE774;
+
+// vehicle_tricky.c .data
+
+gTrickyVoiceTable = 0x800DE780;
+
+// vehicle_bluey.c .data
+
+gBlueyVoiceTable = 0x800DE7A0;
+
+// vehicle_smokey.c .data
+
+gSmokeyVoiceTable = 0x800DE7C0;
+
+// vehicle_bubbler.c .data
+
+gBubblerVoiceTable = 0x800DE7E0;
+
+// vehicle_wizpig.c .data
+
+gWizpigVoiceTable = 0x800DE800;
+
+// vehicle_rocket.c .data
+
+gRocketVoiceTable = 0x800DE820;
+
+// object_models.c .data
+
+gRenderSceneChecksum = 0x800DE840;
+gRenderSceneFuncLength = 0x800DE844;
+
+// al/reverb.c .data
+
+alFXEnabled = 0x800DE850;
+
+// al/alSynStartVoiceParams .data
+
+gFxParamsSmallRoom = 0x800DE860;
+gFxParamsBigRoom = 0x800DE8C8;
+gFxParamsEcho = 0x800DE950;
+gFxParamsChorus = 0x800DE978;
+gFxParamsFlange = 0x800DE9A0;
+gFxParamsNone = 0x800DE9C8;
+gStereoPanMode = 0x800DE9F0;
+
+// camera.c .data
+
+gAntiPiracyViewport = 0x800DEA00;
+gScreenViewports = 0x800DEA04; // size:0xD0
+gViewportWithBG = 0x800DEAD4;
+gVehiclePartVertex = 0x800DEAD8;
+gViewportStack = 0x800DEAE8;
+gPerspectiveCameraTransform = 0x800DEC28;
+gPerspectiveModelTransform = 0x800DEC40;
+gOrthoMatrixF = 0x800DEC58; // size:0x40
+gCameraZoomLevels = 0x800DEC98;
+
+// controller.c .data
+
+sNoControllerPluggedIn = 0x800DECA0;
+gButtonMask = 0x800DECA4;
+
+// game.c .data
+
+gTempLevelNames = 0x800DECB0;
+gCurrentDefaultVehicle = 0x800DECB4;
+gTwoPlayerAdvRace = 0x800DECB8;
+gIsInRace = 0x800DECBC;
+gViewportFuncChecksum = 0x800DECC0;
+gViewportFuncLength = 0x800DECC4;
+gLevelPropertyStackPos = 0x800DECC8;
+gLevelPropertiesPopped = 0x800DECCC;
+gLevelStartFlag = 0x800DECD0;
+
+// thread3_main.c .data
+
+sDebugRomBuildInfo = 0x800DECE0; // size:0xC
+gBuildString = 0x800DECEC; // type:asciz size:0x28
+sAntiPiracyTriggered = 0x800DED14; // type:s8
+unused_800DD378 = 0x800DED18;
+gSaveDataFlags = 0x800DED1C;
+gScreenStatus = 0x800DED20;
+sControllerStatus = 0x800DED24;
+unused_800DD388 = 0x800DED28;
+gSkipGfxTask = 0x800DED2C;
+gDrumstickSceneLoadTimer = 0x800DED30;
+gLevelLoadTimer = 0x800DED34;
+gPauseLockTimer = 0x800DED38;
+gFutureFunLandLevelTarget = 0x800DED3C;
+gDmemInvalid = 0x800DED40;
+unused_800DD3A4 = 0x800DED44;
+gNumF3dCmdsPerPlayer = 0x800DED50; // size:0x10
+gNumHudVertsPerPlayer = 0x800DED60; // size:0x10
+gNumHudMatPerPlayer = 0x800DED70; // size:0x10
+gNumHudTrisPerPlayer = 0x800DED80; // size:0x10
+gDrawFrameTimer = 0x800DED90;
+gLevelUnloadTransition = 0x800DED94;
+unused_800DD3FC = 0x800DED9C;
+sLogicUpdateRate = 0x800DEDA4; // size:0x4
+gDrumstickSceneTransition = 0x800DEDA8;
+sUnusedVehicleNames = 0x800DEDB0;
+gLevelFadeOutTransition = 0x800DEDBC;
+gLevelFadeOutSlowTransition = 0x800DEDC4;
+
+// math_util_data .data
+
+gIntDisFlag = 0x800DEDD0;
+gCurrentRNGSeed = 0x800DEDD4;
+gPrevRNGSeed = 0x800DEDD8;
+gSineTable = 0x800DEDDC;
+gArcTanTable = 0x800DF5DE;
+
+// save_data.c .data
+
+gPakFileList = 0x800DFDE0;
+gN64FontCodes = 0x800DFDE4;
+sControllerPaksPresent = 0x800DFE28;
+gRumbleKillTimer = 0x800DFE2C;
+gRumbleEnable = 0x800DFE30;
+
+// rcp.c .data
+
+gGfxTaskMesgNums = 0x800DFE40;
+sBGPrimColourR = 0x800DFE60;
+sBGPrimColourG = 0x800DFE64;
+sBGPrimColourB = 0x800DFE68;
+sBackgroundFillColour = 0x800DFE6C;
+gTexBGShiftX = 0x800DFE70;
+gTexBGTex1 = 0x800DFE74;
+gTexBGTex2 = 0x800DFE78;
+gChequerBGEnabled = 0x800DFE7C;
+gBGDrawFunc = 0x800DFE80;
+gGfxBufCounter = 0x800DFE84;
+ggGfxBufCounter2 = 0x800DFE88;
+gGfxTaskIsRunning = 0x800DFE8C;
+dRspInit = 0x800DFE90;
+dRdpInit = 0x800DFED0;
+dRaceFinishBackgroundSettings = 0x800DFF48;
+dChequerBGSettings = 0x800DFF90;
+dTextureRectangleModes = 0x800DFFD8; // size:0x48
+dScaledRectangleBaseModes = 0x800E0020;
+dTextureRectangleScaledOpa = 0x800E0058;
+dTextureRectangleScaledXlu = 0x800E0098;
+
+//sched.c .data
+
+gSchedDefaultMesg = 0x800E00E0;
+gBootBlackoutMesg = 0x800E00E8;
+gAudTaskTimer0 = 0x800E00F0;
+gAudTaskTimer1 = 0x800E00F4;
+gAudTaskTimer2 = 0x800E00F8;
+gAudTaskTimer3 = 0x800E00FC;
+gRetraceCounter32 = 0x800E0100;
+gCurRSPTaskCounter = 0x800E0104;
+gCurRDPTaskCounter = 0x800E0108;
+unused_800DE75C = 0x800E010C;
+gRetraceCounter64 = 0x800E0110; // size:0x10
+
+// video.c .data
+
+gVideoDepthBuffer = 0x800E0120;
+unused_800DE774 = 0x800E0124;
+unused_800DE778 = 0x800E0128;
+gVideoModeResolutions = 0x800E012C; // size:0x44
+
+// textures_sprites.c .data
+
+gTexColourTag = 0x800E0170;
+gSpriteOpaque = 0x800E0174;
+dRenderSettingsVtxAlpha = 0x800E0178;
+dRenderSettingsSpriteCld = 0x800E01F8;
+dRenderSettingsSpriteXlu = 0x800E0218;
+dRenderSettingsCommon = 0x800E0298;
+dRenderSettingsCutout = 0x800E0698;
+dRenderSettingsDecal = 0x800E0798;
+dRenderSettingsSolidColourVtxAlpha = 0x800E0898;
+dRenderSettingsSolidColour = 0x800E08D8;
+dRenderSettingsPrimOverlay = 0x800E09D8;
+dRenderSettingsDirectionalLighting = 0x800E0A58;
+dRenderSettingsBlinkingLights = 0x800E0B58;
+dBasicRenderSettingsZBOff = 0x800E0D58;
+dBasicRenderSettingsZBOn = 0x800E0D88;
+dBasicRenderModes = 0x800E0DC0;
+
+// screen_asset.c .data
+
+gRdpSetModeScreenAsset = 0x800E0DF0;
+
+// menu.c .data
+
+gInAdvModeTrophyRace = 0x800E0E00;
+gTrackSelectWoodFrameHeightScale = 0x800E0E04;
+gResetTitleScale = 0x800E0E08;
+gTitleScreenCurrentOption = 0x800E0E0C;
+gMenuCurIndex = 0x800E0E10;
+unused_800DF464 = 0x800E0E14;
+gMenuDisableObjAnim = 0x800E0E18;
+gMissingControllerDelay = 0x800E0E1C;
+gCurrentMenuId = 0x800E0E20;
+unused_800DF474 = 0x800E0E24;
+gTrackSpecifiedWithTrackIdToLoad = 0x800E0E28;
+gMenuDelay = 0x800E0E2C;
+gNumberOfReadyPlayers = 0x800E0E30;
+unused_800DF484 = 0x800E0E34;
+gTitleScreenLoaded = 0x800E0E38;
+unused_800DF48C = 0x800E0E3C;
+unused_800DF490 = 0x800E0E40;
+gIsInAdventureTwo = 0x800E0E44;
+gPlayerHasSeenCautionMenu = 0x800E0E48;
+gMenuTextLangTable = 0x800E0E4C;
+gMenuText = 0x800E0E50;
+sMenuGuiColourR = 0x800E0E54;
+sMenuGuiColourG = 0x800E0E58;
+sMenuGuiColourB = 0x800E0E5C;
+sMenuGuiColourBlendFactor = 0x800E0E60;
+gMenuSpriteFlags = 0x800E0E64;
+gIsInTracksMode = 0x800E0E68;
+gNumberOfActivePlayers = 0x800E0E6C;
+gIsInTwoPlayerAdventure = 0x800E0E70;
+gTrackIdForPreview = 0x800E0E74;
+gTrackSelectRow = 0x800E0E78;
+gSaveFileIndex = 0x800E0E7C;
+unused_800DF4D0 = 0x800E0E80;
+gTrackIdToLoad = 0x800E0E84;
+unused_800DF4D8 = 0x800E0E88;
+gNextTajChallengeMenu = 0x800E0E8C;
+gNeedToCloseDialogueBox = 0x800E0E90;
+gDoneTalkingToNPC = 0x800E0E94; // size:0x8
+gDialogueOptionTangible = 0x800E0E9C;
+unused_800DF4F0 = 0x800E0EA0;
+sMenuImageProperties = 0x800E0EC0; // size:0x240
+gAssetsMenuElementIds = 0x800E1100;
+gMenuElementIdCount = 0x800E1104;
+gMenuObjectsCount = 0x800E1108;
+gMenuImages = 0x800E110C;
+sMenuMusicVolume = 0x800E1110; // type:s32 size:0x4
+sMenuGuiOpacity = 0x800E1114;
+unused_800DF768 = 0x800E1118;
+sMenuTransitionFadeInFast = 0x800E111C;
+sMenuTransitionFadeIn = 0x800E1124;
+sMenuTransitionFadeOut = 0x800E112C;
+sMenuTransitionFadeInWhite = 0x800E1134;
+sMenuTransitionFadeOutWhite = 0x800E113C;
+gPostraceState = 0x800E1144;
+gTrophyRankingsMenuElements = 0x800E1148;
+gPostraceTextOffset = 0x800E114C;
+gPostraceTimestampOffset = 0x800E1150;
+gTitleMenuStrings = 0x800E1154;
+gVersionDisplayText = 0x800E1160;
+sGameTitleTileTextures = 0x800E1174; // size:0x18
+sGameTitleTileOffsets = 0x800E118C; // size:0x60
+gTitleCinematicText = 0x800E11EC;
+sTitleCinematicJpn0 = 0x800E13A4;
+sTitleCinematicJpn1 = 0x800E13B0;
+sTitleCinematicJpn2 = 0x800E13BC;
+sTitleCinematicJpn3 = 0x800E13C8;
+sTitleCinematicJpn4 = 0x800E13D8;
+sTitleCinematicJpn5 = 0x800E13EC;
+sTitleCinematicJpn6 = 0x800E13F8;
+sTitleCinematicJpn7 = 0x800E1404;
+sTitleCinematicJpn8 = 0x800E1410;
+sTitleCinematicJpn9 = 0x800E1420;
+gTitleCinematicTextJpn = 0x800E142C;
+gTitleCinematicTextColourCount = 0x800E1454;
+gTitleCinematicTextColours = 0x800E1458;
+unused_800DFA0C = 0x800E146C;
+gOptionMenuStrings = 0x800E1470; // size:0x1C
+gOptionMenuTextures = 0x800E148C; // size:0xC
+gOptionMenuImageIndices = 0x800E1498; // size:0x4
+gAudioMenuStrings = 0x800E149C; // size:0x80
+gMusicTestSongIndex = 0x800E151C;
+gSfxVolumeSliderValue = 0x800E1520;
+gMusicVolumeSliderValue = 0x800E1524;
+gAudioOutputType = 0x800E1528;
+gContPakSaveBgColours = 0x800E152C;
+gDeviceStatus = 0x800E153C;
+gControllerIndex = 0x800E1540;
+gContPakNotPresentStrings = 0x800E1544;
+gContPakCorruptDataRepairStrings = 0x800E155C;
+gContPakDamagedStrings = 0x800E1574;
+gContPakFullStrings = 0x800E158C;
+gContPakDiffContStrings = 0x800E15A0;
+gContPakNoRoomForGhostsStrings = 0x800E15BC;
+gContPakCorruptDataStrings = 0x800E15D4;
+gContPakRumbleDetectedStrings = 0x800E15EC;
+gContPakSwitchToRumbleStrings = 0x800E1604;
+gContPakNeed2ndAdvStrings = 0x800E161C;
+gContPakStrings = 0x800E163C;
+unused_800DFC08 = 0x800E1668;
+gDrawTexN64Icon = 0x800E1670;
+gDrawTexTTIcon = 0x800E1680;
+gDrawTexGhostIcon = 0x800E1690;
+gDrawTexFileIcon = 0x800E16A0;
+gDrawTexContPakIcon = 0x800E16B0;
+gDrawTexTrashIcon = 0x800E16C0;
+unused_800DFC70 = 0x800E16D0;
+gSaveMenuObjectIndices = 0x800E16D8;
+gSaveMenuImageIndices = 0x800E170C;
+gControllerPakMenuElement = 0x800E1714;
+gShowControllerPakMenu = 0x800E17F4;
+gActiveMagicCodes = 0x800E17F8;
+gUnlockedMagicCodes = 0x800E17FC;
+gMagicCodeMenuStrings = 0x800E1800;
+gCharacterVolumes = 0x800E1814; // size:0x14
+gCharSelectObjectIndices = 0x800E1828;
+gCharSelectImageIndices = 0x800E182C;
+gCharacterSelectBytesDefault = 0x800E1830;
+gCharacterSelectBytesDrumStick = 0x800E18A0;
+gCharacterSelectBytesTT = 0x800E1920;
+gCharacterSelectBytesComplete = 0x800E19A0;
+unused_800DFFCC = 0x800E1A2C;
+gEnteredCharSelectFrom = 0x800E1A30;
+unused_800DFFD4 = 0x800E1A34;
+gCautionMenuTextElements = 0x800E1A38; // size:0x1C0
+gGameSelectTextElemsNoAdv2 = 0x800E1BF8;
+gGameSelectTextElemsWithAdv2 = 0x800E1CD8;
+gFileSelectObjectIndices = 0x800E1DF8;
+gFileSelectImageIndices = 0x800E1E04;
+gFilenames = 0x800E1E10;
+unused_800E03BC = 0x800E1E1C;
+gFileSelectButtons = 0x800E1E2C;
+gFileSelectElementPos = 0x800E1E5C;
+gMultiplayerSelectedNumberOfRacers = 0x800E1E70;
+gTracksMenuTimeTrialHighlightIndex = 0x800E1E74;
+gTracksMenuAdventureHighlightIndex = 0x800E1E78;
+gMenuSelectionArrowUp = 0x800E1E7C;
+gMenuSelectionArrowLeft = 0x800E1E8C;
+gMenuSelectionArrowDown = 0x800E1E9C;
+gMenuSelectionArrowRight = 0x800E1EAC;
+gRaceSelectionCarTex = 0x800E1EBC;
+gRaceSelectionHoverTex = 0x800E1ED4;
+gRaceSelectionPlaneTex = 0x800E1EEC;
+gRaceSelectionTTOn = 0x800E1F04;
+gRaceSelectionTTOff = 0x800E1F1C;
+gRaceSelectionCarOptHighlight = 0x800E1F34;
+gRaceSelectionCarOpt = 0x800E1F44;
+gRaceSelectionHoverOptHighlight = 0x800E1F54;
+gRaceSelectionHoverOpt = 0x800E1F64;
+gRaceSelectionPlaneOptHighlight = 0x800E1F74;
+gRaceSelectionPlaneOpt = 0x800E1F84;
+gRaceSelectionTTOnOptHighlight = 0x800E1F94;
+gRaceSelectionTTOffOptHighlight = 0x800E1FA4;
+gRaceSelectionTTOnOpt = 0x800E1FB4;
+gRaceSelectionTTOffOpt = 0x800E1FC4;
+gRaceSelectionPlayer1Texture = 0x800E1FD4;
+gRaceSelectionPlayer2Texture = 0x800E1FE4;
+gRaceSelectionPlayer3Texture = 0x800E1FF4;
+gRaceSelectionPlayer4Texture = 0x800E2004;
+gRaceSelectionVehicleTitleTexture = 0x800E2014;
+gRaceSelectionTTTitleTexture = 0x800E2024;
+gTrackSelectPanel = 0x800E2034;
+gTrackSelectPanelCleared = 0x800E2054;
+gRaceSelectionTTTexture = 0x800E2074;
+gRaceSelectionImages = 0x800E2084;
+gTrackSelectTTImage = 0x800E20A8;
+gTrackSelectPlayerImage = 0x800E20C0;
+gMenuSelectionArrows = 0x800E20D8;
+gTracksMenuPlayerNamePositions = 0x800E20E8;
+gTracksMenuVehicleNamePositions = 0x800E2110;
+gTracksMenuArrowPositionsNTSC = 0x800E2124;
+gTracksMenuArrowPositionsPAL = 0x800E2134;
+gTwoPlayerRacerCountMenu = 0x800E2144;
+gTracksMenuAdventureButton = 0x800E2160;
+gTracksMenuBgTextureIndices = 0x800E2170; // type:s16 size:0x20
+gTracksMenuBgTextures = 0x800E2190;
+gTTVoiceLines = 0x800E21B8;
+gTrackSelectObjectIndices = 0x800E2224;
+gTrackSelectImageIndices = 0x800E2240;
+gTrackSelectPreviewObjectIndices = 0x800E2248;
+gTrackSelectPreviewImageIndices = 0x800E2290;
+gTrackSelectBgData = 0x800E22A0;
+gTrackSelectBgVertices = 0x800E23C8; // size:0x8
+gTrackSelectBgTriangles = 0x800E23D0; // size:0x8
+gDefaultTrackName = 0x800E23D8;
+gIsInTracksMenu = 0x800E23DC;
+gTrackNameVoiceDelay = 0x800E23E0;
+gMenuOptionCap = 0x800E23E4;
+gMenuSubOption = 0x800E23E8;
+gLastPlayerWhoPaused = 0x800E23EC;
+gPlayerPauseBgColour = 0x800E23F0;
+gPlayerPauseOptionsTextColour = 0x800E2400;
+sBadControllerPakMenuText = 0x800E2410;
+sControllerPakFullMenuText = 0x800E2424;
+sNoControllerPakMenuText = 0x800E2438;
+sCorruptDataMenuText = 0x800E244C; // size:0x18
+sInsertControllerPakMenuText = 0x800E2464; // size:0x10
+sInsertRumblePakMenuText = 0x800E2474;
+gRaceResultsObjectIndices = 0x800E2484;
+gRaceResultsImageIndices = 0x800E24A0;
+gMenuPortraitKrunch = 0x800E24B0;
+gMenuPortraitDiddy = 0x800E24C0;
+gMenuPortraitDrumstick = 0x800E24D0;
+gMenuPortraitBumper = 0x800E24E0;
+gMenuPortraitBanjo = 0x800E24F0;
+gMenuPortraitConker = 0x800E2500;
+gMenuPortraitTiptup = 0x800E2510;
+gMenuPortraitTT = 0x800E2520;
+gMenuPortraitPipsy = 0x800E2530;
+gMenuPortraitTimber = 0x800E2540;
+gRacerPortraits = 0x800E2550;
+unused_800E0B18 = 0x800E2578;
+gFirstPlace = 0x800E260C;
+gSecondPlace = 0x800E2610;
+gThirdPlace = 0x800E2614;
+gFourthPlace = 0x800E2618;
+gFifthPlace = 0x800E261C;
+gSixthPlace = 0x800E2620;
+gSeventhPlace = 0x800E2624;
+gEighthPlace = 0x800E2628;
+gRacePlacementsArray = 0x800E262C;
+gRaceResultsMenuElements = 0x800E264C; // size:0x100
+gRaceOrderMenuElements = 0x800E274C; // size:0x160
+gRecordTimesMenuElements = 0x800E28AC; // size:0x120
+gFileNameValidChars = 0x800E29CC; // size:0x20
+gCurFilenameCharBeingDrawn = 0x800E29EC; // size:0x4
+gEnterInitalsY = 0x800E29F0;
+gFilenameX = 0x800E29F4;
+gFilenameY = 0x800E29F8;
+gFilenameFont = 0x800E29FC;
+gNameEntryLength = 0x800E2A00;
+gPostRaceNameEntryTargetX = 0x800E2A04;
+gCheckAdvEnterInitials = 0x800E2A08;
+gUseFilenameAsInitials = 0x800E2A0C;
+gIndexOfCurInputCharacter = 0x800E2A10;
+gAdvTrackInitObjectIndices = 0x800E2A14;
+gAdvTrackInitImageIndices = 0x800E2A38;
+gRankingPlayerCount = 0x800E2A44;
+gTrophyRaceWorldId = 0x800E2A48;
+gTrophyRaceRound = 0x800E2A4C;
+gPrevTrophyRaceRound = 0x800E2A50;
+unused_800E0FF4 = 0x800E2A54;
+gTrophyRacePointsArray = 0x800E2A64; // type:s32 size:0x20
+gTrophyRankingsObjectIndices = 0x800E2A84;
+gTrophyRaceImageIndices = 0x800E2AA0;
+gTrophyRankingsTitle = 0x800E2AA8;
+gTrophyRankingsRacers = 0x800E2AE8;
+gTrophyRankingsRawIconPositions = 0x800E2E08; // type:s16 size:0x114
+gTrophyRankingsIconPositions = 0x800E2F1C;
+gDrawTexDinoDomainGhostBg = 0x800E2F9C; // size:0x58
+gDrawTexSherbetIslandGhostBg = 0x800E2FF4; // size:0x58
+gDrawTexSnowflakeMountainGhostBg = 0x800E304C; // size:0x58
+gDrawTexDragonForestGhostBg = 0x800E30A4; // size:0x58
+gDrawTexFutureFunLandGhostBg = 0x800E30FC; // size:0x58
+gDrawTexWorldBgs = 0x800E3154; // size:0x14
+gGhostDataObjectIndices = 0x800E3168; // size:0x44
+gGhostDataImageIndices = 0x800E31AC; // size:0x8
+gGhostDataElementPositions = 0x800E31B4; // size:0x14
+gCinematicObjectIndices = 0x800E31C8; // size:0x18
+dCreditsFade = 0x800E31E0;
+gCreditsObjectIndices = 0x800E3238;
+gCreditsImageIndices = 0x800E3250;
+gCreditsControlData = 0x800E3254; // size:0x144
+gCreditsArray = 0x800E3398; // defined:true
+gCreditsBestTimesArray = 0x800E34F4; // defined:true
+sTheEndQuestionText = 0x800E3544;
+sToBeContinuedTextJpn = 0x800E3550;
+sTheEndText = 0x800E3560;
+sCreditsBlankText1 = 0x800E3568;
+sCreditsBlankText2 = 0x800E356C;
+gCreditsLastMessageArray = 0x800E3570; // defined:true
+gCheatsInCreditsArray = 0x800E3584;
+gViewingCreditsFromCheat = 0x800E35D8;
+gCreditsMenuElements = 0x800E35DC; // size:0x120
+pad_800E36FC = 0x800E36FC;
+dMenuHudSettings = 0x800E3700;
+dMenuHudDrawModes = 0x800E3730;
+gWoodPanelsIndices = 0x800E3760;
+gWoodPanelTexCoords = 0x800E3780;
+gWoodPanelVertCoords = 0x800E37BC;
+gWoodPanelVertColours = 0x800E380C;
+gWoodPanelVertices = 0x800E3834; // size:0x8
+gWoodPanelTriangles = 0x800E383C; // size:0x8
+gMenuTrisFlip = 0x800E3844;
+gWoodPanelCount = 0x800E3848;
+gWoodPanelAllocCount = 0x800E384C;
+gWoodPanelTexScaleU = 0x800E3850;
+gWoodPanelTexScaleV = 0x800E3854;
+gMenuBorderSteps = 0x800E3858; // size:0x20
+gFadeLogoToTitleScreen = 0x800E3878;
+gRareCopyrightString = 0x800E3880;
+gFadeTitleScreenDemo = 0x800E3898;
+gConPakAdvSavePrefix = 0x800E38A0; // size:0xC
+gTrackSelectSound = 0x800E38AC;
+gGhostTextOutlineOffsets = 0x800E38B0;
+gGameStatusVisible = 0x800E38B8;
+gGameStatusObjectIndices = 0x800E38BC;
+gGameStatusImageIndices = 0x800E38D0;
+
+// game_ui.c .data
+
+unused_800E1E60 = 0x800E38F0;
+gHudElementBase = 0x800E38F4;
+gHudPresets2P = 0x800E4054;
+gHudPresets4P = 0x800E4114;
+gHudAudioData = 0x800E4200; // size:0x20
+gShowCourseDirections = 0x800E4220;
+gHudInfoMode = 0x800E4224;
+gHudToggleSettings = 0x800E4234;
+gPrevToggleSetting = 0x800E4238;
+gHudLapColours = 0x800E423C;
+gHudIndicatorTimer = 0x800E4248;
+gHudMinimapColours = 0x800E424C;
+gHudColour = 0x800E42C4;
+gHudTimeTrialJp_Ghost = 0x800E42C8;
+gHudTimeTrialJp_Save = 0x800E42D4;
+gHudTimeTrialJp_Impossible = 0x800E42DC;
+gHudTimeTrialJp_FullBlank = 0x800E42E8;
+gHudTimeTrialJp_FullPak = 0x800E42EC;
+gHudTimeTrialJp_Full = 0x800E42F4;
+gHudTimeTrialJp_DamagedBlank = 0x800E42FC;
+gHudTimeTrialJp_DamagedPak = 0x800E4300;
+gHudTimeTrialJp_Defective = 0x800E4308;
+sRecordVel = 0x800E4314;
+unused_800E283C = 0x800E4318;
+
+// weather.c .data
+
+sHudTooBadTextJpn = 0x800E4328;
+gWeatherPresets = 0x800E4340;
+gSnowPhysics = 0x800E43C4;
+gSnowGfx = 0x800E43C8;
+gSnowVerts = 0x800E43F4;
+gSnowVertCount = 0x800E43F8;
+gSnowTriangles = 0x800E43FC;
+gSnowTriIndices = 0x800E4400;
+gSnowVertexData = 0x800E4404;
+gWeatherAssetTable = 0x800E440C;
+gWeatherAssetTableLength = 0x800E4410;
+dLensFlare = 0x800E4418;
+gLensPresetLarge = 0x800E4470;
+gLensPreset1 = 0x800E4490;
+gLensPreset2 = 0x800E44D0;
+gLensPreset3 = 0x800E4520;
+gLensFlare = 0x800E4570;
+gLensFlareOff = 0x800E4574;
+gLensFlareOverrideObjs = 0x800E4578;
+gRainQuad = 0x800E457C; // size:0x20
+gRainVertices = 0x800E459C;
+gRainSplashSegments = 0x800E463C;
+gRainGfx = 0x800E471C; // size:0x30
+gWeatherType = 0x800E474C;
+gLightningFrequency = 0x800E4750;
+gLightningFrequencyStep = 0x800E4754;
+gLightningFrequencyTarget = 0x800E4758;
+gRainOpacity = 0x800E475C;
+gRainOpacityStep = 0x800E4760;
+gRainOpacityTarget = 0x800E4764;
+gRainHiddenTimer = 0x800E4768;
+gLightningTimer = 0x800E476C;
+gThunderTimer = 0x800E4770;
+gRainSplashDelay = 0x800E4774;
+gRainOverlayUnusedValue = 0x800E4778;
+gRainSplashGfx = 0x800E477C;
+gRainVertexFlip = 0x800E4780;
+gWeatherSoundMask = 0x800E4784;
+gThunderTransition = 0x800E4788;
+
+// particles.c .data
+
+gNumTriangleParticles = 0x800E4790;
+gTriangleParticleBufferFull = 0x800E4794;
+gTriangleParticleBuffer = 0x800E4798;
+gNumRectangleParticles = 0x800E479C;
+gRectangleParticleBufferFull = 0x800E47A0;
+gRectangleParticleBuffer = 0x800E47A4;
+gNumSpriteParticles = 0x800E47A8;
+gSpriteParticleBufferFull = 0x800E47AC;
+gSpriteParticleBuffer = 0x800E47B0;
+gNumLineParticles = 0x800E47B4;
+gLineParticleBufferFull = 0x800E47B8;
+gLineParticleBuffer = 0x800E47BC;
+gNumPointParticles = 0x800E47C0;
+gPointParticleBufferFull = 0x800E47C4;
+gPointParticleBuffer = 0x800E47C8;
+gParticleSpawnGate = 0x800E47CC;
+gParticleVertexBuffer = 0x800E47D0;
+gParticleTriangleBuffer = 0x800E47D4;
+gParticlesAssetTableCount = 0x800E47D8;
+gParticlesAssets = 0x800E47DC;
+gParticlesAssetTable = 0x800E47E0;
+gParticleBehavioursAssetTableCount = 0x800E47E4;
+gParticleBehavioursAssets = 0x800E47E8;
+gParticleBehavioursAssetTable = 0x800E47EC;
+gParticleOverrideColor = 0x800E47F0;
+gLineParticleTriangles = 0x800E47F8;
+gLineParticleVCoords = 0x800E4848;
+gPointParticleTriangles = 0x800E4868;
+gPointParticleVCoords = 0x800E48E8;
+gParticleTextureScrollOffset = 0x800E4918;
+gParticleGravityTable = 0x800E491C;
+gMaxTriangleParticles = 0x800E493C;
+gMaxRectangleParticles = 0x800E4940;
+gMaxSpriteParticles = 0x800E4944;
+gMaxLineParticles = 0x800E4948;
+gMaxPointParticles = 0x800E494C;
+gParticleDummys = 0x800E4950;
+gParticleDummyCount = 0x800E4954;
+gParticleCoordListTri = 0x800E4958;
+gParticleCoordListQuad = 0x800E4964;
+gTyreMarkColours = 0x800E4974;
+gVehicleDustColours = 0x800E49B4;
+gCurrentHovercraftParticleOpacity = 0x800E49DC;
+
+// printf.c .data
+
+gSprintfSpacingCode = 0x800E49E0;
+gDebugFontCoords = 0x800E49E4;
+dDebugFontSettings = 0x800E4AA8;
+
+// thread0_epc.c .data
+
+sLockupStatus = 0x800E4B10;
+sLockupPage = 0x800E4B14;
+sLockupDelay = 0x800E4B18;
+objStatusString = 0x800E4B1C; // size:0xC
+
+// waves.c .data
+
+unused_800E3038 = 0x800E4B28;
+gWaveHeightTable = 0x800E4B30;
+gWaveHeightIndices = 0x800E4B34;
+gWaveUVTable = 0x800E4B38;
+gWaveEdgeBlendTables = 0x800E4B3C; // size:0x24
+gWaveVertices = 0x800E4B60; // size:0x10
+gWaveTriangles = 0x800E4B70;
+gWaveFlatTriangles = 0x800E4B80;
+gWaveTextureHeader = 0x800E4BC0;
+gWaveTileSlots = 0x800E4BC4;
+gWaveModel = 0x800E4BC8;
+gVisibleWaveTiles = 0x800E4BCC;
+gWaveSlotLayout = 0x800E4BD0;
+gWaveBlendLayout = 0x800E4BD4;
+gWaveSlotLayout3x3 = 0x800E4BD8;
+gWaveBlendLayout3x3 = 0x800E4BEC;
+gWaveSlotLayout5x5 = 0x800E4C00;
+gWaveBlendLayout5x5 = 0x800E4C34;
+gWaveVertexStrength = 0x800E4C68;
+gWaveTileTotal = 0x800E4C6C;
+gWaveColourCycle = 0x800E4C70;
+gWaveGenColumnLists = 0x800E4C74;
+gWaveGenCount = 0x800E4C78;
+gWaveTileGridCount = 0x800E4C7C;
+gWaveGenList = 0x800E4C80;
+gWaveGenObjs = 0x800E4C84;
+gWaveGeneratorObj = 0x800E4C88;
+
+// fade_transition.c .data
+
+gTransitionsDisabled = 0x800E4C90;
+sLevelTransitionDelayTimer = 0x800E4C94;
+gTransitionInvert = 0x800E4C98;
+sTransitionStatus = 0x800E4C9C;
+sTransitionFadeTimer = 0x800E4CA0;
+gTransitionEndTimer = 0x800E4CA4;
+sTransitionFadeDuration = 0x800E4CA8;
+gTransitionFadeIn = 0x800E4CAC;
+sTransitionVtx = 0x800E4CB0; // size:0x8
+sTransitionTris = 0x800E4CB8; // size:0x8
+sTransitionTaskNum = 0x800E4CC0;
+dTransitionFadeSettings = 0x800E4CC8;
+gTransitionBarnHorizontalCoords = 0x800E4D20;
+gTransitionBarnVerticalCoords = 0x800E4D58;
+gTransitionBarnDoorOpenVerts = 0x800E4D90;
+gTransitionBarnDoorClosedVerts = 0x800E4D9C;
+gTransitionBarnDoorTris = 0x800E4DA8;
+gTransitionBarnDoorAlpha = 0x800E4DC0;
+gTransitionBarnDiagCoords = 0x800E4DCC;
+gTransitionBarnDoorDiagOpenVerts = 0x800E4DFC;
+gTransitionBarnDoorDiagClosedVerts = 0x800E4E08;
+gTransitionBarnDoorDiagTris = 0x800E4E14;
+gTransitionBarnDoorDiagAlpha = 0x800E4E28;
+gTransitionWaveCoords = 0x800E4E34;
+gTransitionWaveClosedVerts = 0x800E4F30;
+gTransitionWaveOpenVerts = 0x800E4F8C;
+gTransitionWaveAlpha = 0x800E4FE8;
+gTransitionWaveTris = 0x800E5044;
+dTransitionShapeSettings = 0x800E5138;
+
+// game_text.c .data
+
+gTextTableExists = 0x800E5160;
+gTextDisplayNumber = 0x800E5164;
+gTextboxDelay = 0x800E5168;
+gDelayedTextID = 0x800E516C;
+gSubtitleSetting = 0x800E5170;
+
+// font.c .data
+
+dDialogueBoxBegin = 0x800E5180;
+dDialogueBoxDrawModes = 0x800E51B8; // size:0x30
+sDialogueBoxIsOpen = 0x800E51E8;
+gDescPowsOf10 = 0x800E51EC;
+sDialogueBoxDimensions = 0x800E5210;
+gJpAsciiToGlyph = 0x800E5234;
+__osPiDevMgr = 0x800E52A0; // size:0x1C
+
+// gzip.c .data
+
+pad_800E375C = 0x800E52BC;
+gHuftTable = 0x800E52C0;
+gPackedHeader = 0x800E52C4;
+gzip_inflate_input = 0x800E52C8;
+gzip_inflate_output = 0x800E52CC;
+
+// thread30_bgload.c .data
+
+gThread30NeedToLoadLevel = 0x800E52D0;
+gThread30LevelIdToLoad = 0x800E52D4;
+gThread30CutsceneIdToLoad = 0x800E52D8;
+gThread30LoadDelay = 0x800E52DC;
+
+// al/sl.c .data
+
+alGlobals = 0x800E52E0;
+
+// osAiSetNextBuffer.c .data
+
+hdwrBugFlag = 0x800E52F0;
+
+// al/env .data
+
+// STATIC VAR
+
+eqpower = 0x800E5300; // size:0x100
+
+// osInitialize.c .data
+
+osClockRate = 0x800E5400; // size:0x8
+__osShutdown = 0x800E5408;
+__OSGlobalIntMask = 0x800E540C;
+gLeoFound = 0x800E5410;
+
+// controller.c .data
+
+__osContinitialized = 0x800E5420;
+
+// siacs.c .data
+
+__osSiAccessQueueEnabled = 0x800E5430;
+
+// osViMgr .data
+
+__osViDevMgr = 0x800E5440;
+
+// vitbl .data
+
+osViModeTable = 0x800E5460;
+osViModeNtscLpn1 = 0x800E6180;
+osViModePalLpn1 = 0x800E61D0;
+osViModeMpalLpn1 = 0x800E6220;
+osViModeNtscLan1 = 0x800E6270;
+osViModePalLan1 = 0x800E62C0;
+osViModeMpalLan1 = 0x800E6310;
+__osPiAccessQueueEnabled = 0x800E6360;
+
+// osSpTaskYielded .data
+
+vi = 0x800E6370; // size:0x60
+__osViCurr = 0x800E63D0;
+__osViNext = 0x800E63D4;
+osViClock = 0x800E63D8;
+
+// __osViSwapContext .data
+
+__osThreadTail = 0x800E63E0;
+__osRunQueue = 0x800E63E8;
+__osActiveQueue = 0x800E63EC;
+__osRunningThread = 0x800E63F0;
+__osFaultedThread = 0x800E63F4;
+__osHwIntTable = 0x800E6400;
+
+// xprintf.c
+
+_spaces = 0x800E6420; // type:asciz
+_zeroes = 0x800E6444; // type:asciz
+
+// osTimer.c .data
+
+__osTimerList = 0x800E6470;
+
+// xlitob .data
+
+ldigs = 0x800E6480; // type:asciz
+udigs = 0x800E6494; // type:asciz
+
+// audio.c .rodata
+
+sAudioErrorString_01 = 0x800E64B0; // defined:true type:asciz
+sAudioErrorString_02 = 0x800E64E0; // defined:true type:asciz
+sAudioErrorString_03 = 0x800E651C; // defined:true type:asciz
+
+// audiomgr .rodata
+
+D_us_v77_800E49F0 = 0x800E6550;
+D_us_v77_800E4A58 = 0x800E65B8;
+D_us_v77_800E4A74 = 0x800E65D4;
+D_us_v77_800E4A9C = 0x800E65FC;
+D_us_v77_800E4AAC = 0x800E660C;
+D_us_v77_800E4AB0 = 0x800E6610;
+D_us_v77_800E4B00 = 0x800E6660;
+D_us_v77_800E4B1C = 0x800E667C;
+D_us_v77_800E4B34 = 0x800E6694;
+D_us_v77_800E4B5C = 0x800E66BC;
+D_us_v77_800E4B80 = 0x800E66E0;
+
+// audiosfx .rodata
+
+jpt_800E4BB0 = 0x800E6710;
+
+// audio_vehicle .rodata
+
+D_us_v77_800E4BF0 = 0x800E6750; // type:f32
+D_us_v77_800E4BF8 = 0x800E6758; // type:f64
+D_us_v77_800E4C00 = 0x800E6760; // type:f32
+D_us_v77_800E4C08 = 0x800E6768; // type:f64
+D_us_v77_800E4C10 = 0x800E6770; // type:f64
+D_us_v77_800E4C18 = 0x800E6778; // type:f64
+D_us_v77_800E4C20 = 0x800E6780; // type:f64
+D_us_v77_800E4C28 = 0x800E6788; // type:f64
+D_us_v77_800E4C30 = 0x800E6790; // type:f64
+D_us_v77_800E4C38 = 0x800E6798; // type:f32
+D_us_v77_800E4C40 = 0x800E67A0; // type:f64
+D_us_v77_800E4C48 = 0x800E67A8; // type:f64
+D_us_v77_800E4C78 = 0x800E67D8; // type:f32
+D_us_v77_800E4C80 = 0x800E67E0; // type:f64
+D_us_v77_800E4C88 = 0x800E67E8; // type:f64
+D_us_v77_800E4C90 = 0x800E67F0; // type:f64
+D_us_v77_800E4C98 = 0x800E67F8; // type:f32
+D_us_v77_800E4CC4 = 0x800E6824; // type:f32
+D_us_v77_800E4CC8 = 0x800E6828; // type:f64
+D_us_v77_800E4CD0 = 0x800E6830; // type:f32
+D_us_v77_800E4CD4 = 0x800E6834; // type:f32
+D_us_v77_800E4CD8 = 0x800E6838; // type:f64
+D_us_v77_800E4CE0 = 0x800E6840; // type:f32
+D_us_v77_800E4CE8 = 0x800E6848; // type:f64
+D_us_v77_800E4CF0 = 0x800E6850; // type:f32
+D_us_v77_800E4CF4 = 0x800E6854; // type:f32
+
+// audio_spatial .rodata
+
+D_us_v77_800E4D00 = 0x800E6860;
+D_us_v77_800E4D18 = 0x800E6878;
+D_us_v77_800E4D58 = 0x800E68B8;
+D_us_v77_800E4DA0 = 0x800E6900;
+D_us_v77_800E4DE0 = 0x800E6940;
+D_us_v77_800E4E28 = 0x800E6988;
+D_us_v77_800E4E68 = 0x800E69C8;
+D_us_v77_800E4E9C = 0x800E69FC;
+D_us_v77_800E4EDC = 0x800E6A3C;
+D_us_v77_800E4F10 = 0x800E6A70;
+D_us_v77_800E4F14 = 0x800E6A74;
+
+// al/seqplayer .rodata
+
+D_us_v77_800E4F30 = 0x800E6A90; // type:asciz size:0x24
+
+// objects .rodata
+
+sObjectOutofMemString = 0x800E6AC0; // defined:true
+sDoorNumberErrorString = 0x800E6ADC; // defined:true
+sObjectScopeErrorString = 0x800E6AF8; // defined:true
+sObjectListDataOverflowString = 0x800E6B24; // defined:true
+sObjectSetupError1String = 0x800E6B44; // defined:true
+sObjectSetupError2String = 0x800E6B68; // defined:true
+sObjectSetupError5String = 0x800E6B8C; // defined:true
+sObjectSetupError6String = 0x800E6BB0; // defined:true
+sObjectSetupError3String = 0x800E6BD4; // defined:true
+sObjectListOverflowString = 0x800E6BF8; // defined:true
+sObjectSetupError4String = 0x800E6C10; // defined:true
+sDuplicateCheckpointString = 0x800E6C34; // force_not_migration:true defined:true
+sErrorChannelString = 0x800E6C5C; // force_not_migration:true defined:true
+sReadOutErrorString = 0x800E6C70; // force_not_migration:true defined:true
+sPureAnguishString = 0x800E6C80; // force_not_migration:true defined:true
+D_us_v77_800E5130 = 0x800E6C90;
+D_us_v77_800E5134 = 0x800E6C94;
+jpt_800E5154 = 0x800E6CB4;
+D_us_v77_800E5178 = 0x800E6CD8;
+D_us_v77_800E517C = 0x800E6CDC;
+D_us_v77_800E5180 = 0x800E6CE0;
+D_us_v77_800E5184 = 0x800E6CE4;
+jpt_800E51B4 = 0x800E6D14;
+jpt_800E5250 = 0x800E6DB0;
+jpt_800E5420 = 0x800E6F80;
+D_us_v77_800E5554 = 0x800E70B4;
+D_us_v77_800E5558 = 0x800E70B8;
+D_us_v77_800E555C = 0x800E70BC;
+D_us_v77_800E5560 = 0x800E70C0;
+D_us_v77_800E5564 = 0x800E70C4;
+D_us_v77_800E5568 = 0x800E70C8;
+jpt_800E5588 = 0x800E70E8;
+D_us_v77_800E55B8 = 0x800E7118; // type:f64
+D_us_v77_800E55C0 = 0x800E7120; // type:f64
+D_us_v77_800E55C8 = 0x800E7128; // type:f64
+D_us_v77_800E55D0 = 0x800E7130; // type:f64
+D_us_v77_800E55D8 = 0x800E7138; // type:f64
+D_us_v77_800E55E0 = 0x800E7140; // type:f64
+D_us_v77_800E55E8 = 0x800E7148; // type:f64
+D_us_v77_800E55F0 = 0x800E7150; // type:f64
+D_us_v77_800E5608 = 0x800E7168; // type:f64
+D_us_v77_800E5610 = 0x800E7170; // type:f64
+D_us_v77_800E5618 = 0x800E7178; // type:f64
+D_us_v77_800E5620 = 0x800E7180; // type:f64
+D_us_v77_800E5628 = 0x800E7188; // type:f64
+D_us_v77_800E5648 = 0x800E71A8; // type:f64
+D_us_v77_800E5650 = 0x800E71B0; // type:f32
+D_us_v77_800E5658 = 0x800E71B8; // type:f64
+D_us_v77_800E5670 = 0x800E71D0; // type:f64
+D_us_v77_800E5678 = 0x800E71D8; // type:f32
+D_us_v77_800E5680 = 0x800E71E0; // type:f64
+
+// tracks .rodata
+
+gTrackClippingErrorString = 0x800E7950;
+gTrackHeightOverflowString = 0x800E7970;
+D_us_v77_800E5E38 = 0x800E7990;
+D_us_v77_800E5E60 = 0x800E79B8; // type:f64
+D_us_v77_800E5E68 = 0x800E79C0;
+D_us_v77_800E5E70 = 0x800E79C8;
+D_us_v77_800E5E78 = 0x800E79D0; // type:f64
+D_us_v77_800E5E80 = 0x800E79D8; // type:f64
+D_us_v77_800E5E88 = 0x800E79E0; // type:f64
+D_us_v77_800E5E90 = 0x800E79E8; // type:f64
+D_us_v77_800E5E98 = 0x800E79F0; // type:f64
+D_us_v77_800E5F48 = 0x800E7AA0;
+D_us_v77_800E5F4C = 0x800E7AA4;
+D_us_v77_800E5F50 = 0x800E7AA8;
+D_us_v77_800E5F54 = 0x800E7AAC;
+D_us_v77_800E5F58 = 0x800E7AB0;
+
+// collision .rodata
+
+D_us_v77_800E5F60 = 0x800E7AC0; // type:f32
+D_us_v77_800E5F64 = 0x800E7AC4; // type:f32
+D_us_v77_800E5F68 = 0x800E7AC8; // type:f32
+D_us_v77_800E5F6C = 0x800E7ACC; // type:f32
+D_us_v77_800E5F70 = 0x800E7AD0; // type:f32
+
+//object_functions .rodata
+
+D_us_v77_800E6020 = 0x800E7B80; // type:f64
+D_us_v77_800E6048 = 0x800E7BA8;
+D_us_v77_800E6140 = 0x800E7CA0; // type:f64
+D_us_v77_800E621C = 0x800E7D7C;
+D_us_v77_800E6220 = 0x800E7D80;
+D_us_v77_800E6224 = 0x800E7D84;
+jpt_800E6228 = 0x800E7D88;
+D_us_v77_800E623C = 0x800E7D9C;
+D_us_v77_800E6240 = 0x800E7DA0;
+D_us_v77_800E6244 = 0x800E7DA4;
+D_us_v77_800E6248 = 0x800E7DA8;
+
+// racer.c
+
+gRacerDebugCoords = 0x800E7DE0;
+gChecksumOverflowString = 0x800E7DF0;
+gRacerBackString = 0x800E7E00;
+D_us_v77_800E62A8 = 0x800E7E08; // type:f64
+D_us_v77_800E62B0 = 0x800E7E10; // type:f64
+D_us_v77_800E62B8 = 0x800E7E18; // type:f64
+D_us_v77_800E62C0 = 0x800E7E20; // type:f64
+D_us_v77_800E62C8 = 0x800E7E28; // type:f64
+D_us_v77_800E62D0 = 0x800E7E30; // type:f64
+D_us_v77_800E62D8 = 0x800E7E38; // type:f64
+D_us_v77_800E62E0 = 0x800E7E40; // type:f64
+D_us_v77_800E62E8 = 0x800E7E48; // type:f64
+D_us_v77_800E62F0 = 0x800E7E50; // type:f64
+D_us_v77_800E62F8 = 0x800E7E58; // type:f64
+D_us_v77_800E6300 = 0x800E7E60; // type:f64
+D_us_v77_800E6308 = 0x800E7E68; // type:f64
+D_us_v77_800E6310 = 0x800E7E70; // type:f64
+jpt_800E6318 = 0x800E7E78;
+jpt_800E6334 = 0x800E7E94;
+D_us_v77_800E6350 = 0x800E7EB0; // type:f64
+jpt_800E6358 = 0x800E7EB8;
+D_us_v77_800E6378 = 0x800E7ED8;
+jpt_800E637C = 0x800E7EDC;
+D_us_v77_800E63A0 = 0x800E7F00; // type:f64
+D_us_v77_800E63A8 = 0x800E7F08;
+D_us_v77_800E63B0 = 0x800E7F10;
+D_us_v77_800E63B8 = 0x800E7F18;
+D_us_v77_800E63C0 = 0x800E7F20;
+D_us_v77_800E63C8 = 0x800E7F28;
+D_us_v77_800E63D0 = 0x800E7F30;
+D_us_v77_800E63D8 = 0x800E7F38;
+D_us_v77_800E63E0 = 0x800E7F40;
+D_us_v77_800E63E8 = 0x800E7F48;
+D_us_v77_800E63F0 = 0x800E7F50;
+D_us_v77_800E63F8 = 0x800E7F58;
+D_us_v77_800E6400 = 0x800E7F60;
+D_us_v77_800E6408 = 0x800E7F68;
+D_us_v77_800E6410 = 0x800E7F70;
+D_us_v77_800E6418 = 0x800E7F78;
+D_us_v77_800E6420 = 0x800E7F80;
+D_us_v77_800E6428 = 0x800E7F88;
+D_us_v77_800E6430 = 0x800E7F90;
+D_us_v77_800E6438 = 0x800E7F98;
+D_us_v77_800E6440 = 0x800E7FA0;
+D_us_v77_800E6448 = 0x800E7FA8;
+D_us_v77_800E6450 = 0x800E7FB0;
+D_us_v77_800E6458 = 0x800E7FB8;
+D_us_v77_800E6460 = 0x800E7FC0;
+D_us_v77_800E6468 = 0x800E7FC8;
+D_us_v77_800E64A8 = 0x800E8008; // type:f64
+D_us_v77_800E64B0 = 0x800E8010; // type:f64
+D_us_v77_800E64B8 = 0x800E8018; // type:f64
+D_us_v77_800E64C0 = 0x800E8020; // type:f64
+D_us_v77_800E64C8 = 0x800E8028; // type:f64
+D_us_v77_800E64D0 = 0x800E8030; // type:f64
+D_us_v77_800E64D8 = 0x800E8038; // type:f32
+D_us_v77_800E64E0 = 0x800E8040; // type:f64
+D_us_v77_800E64E8 = 0x800E8048; // type:f32
+D_us_v77_800E64EC = 0x800E804C; // type:f32
+D_us_v77_800E64F0 = 0x800E8050; // type:f32
+D_us_v77_800E64F4 = 0x800E8054; // type:f32
+D_us_v77_800E64F8 = 0x800E8058; // type:f64
+D_us_v77_800E6500 = 0x800E8060; // type:f64
+D_us_v77_800E6508 = 0x800E8068; // type:f32
+D_us_v77_800E6510 = 0x800E8070; // type:f64
+D_us_v77_800E6518 = 0x800E8078; // type:f64
+D_us_v77_800E6520 = 0x800E8080; // type:f64
+D_us_v77_800E6528 = 0x800E8088; // type:f32
+D_us_v77_800E6530 = 0x800E8090; // type:f64
+D_us_v77_800E6538 = 0x800E8098; // type:f64
+D_us_v77_800E6540 = 0x800E80A0; // type:f64
+D_us_v77_800E6548 = 0x800E80A8; // type:f64
+D_us_v77_800E6558 = 0x800E80B8; // type:f64
+D_us_v77_800E6560 = 0x800E80C0; // type:f64
+D_us_v77_800E6568 = 0x800E80C8; // type:f32
+D_us_v77_800E6570 = 0x800E80D0; // type:f64
+D_us_v77_800E6578 = 0x800E80D8; // type:f64
+D_us_v77_800E6580 = 0x800E80E0;
+D_us_v77_800E6584 = 0x800E80E4;
+D_us_v77_800E6588 = 0x800E80E8;
+D_us_v77_800E658C = 0x800E80EC;
+D_us_v77_800E65F8 = 0x800E8158; // type:f64
+D_us_v77_800E6600 = 0x800E8160; // type:f64
+D_us_v77_800E6608 = 0x800E8168; // type:f64
+D_us_v77_800E6610 = 0x800E8170; // type:f64
+D_us_v77_800E6618 = 0x800E8178; // type:f64
+D_us_v77_800E6620 = 0x800E8180; // type:f64
+D_us_v77_800E6628 = 0x800E8188; // type:f64
+D_us_v77_800E6630 = 0x800E8190; // type:f64
+D_us_v77_800E6638 = 0x800E8198; // type:f64
+D_us_v77_800E6640 = 0x800E81A0; // type:f64
+D_us_v77_800E6648 = 0x800E81A8; // type:f64
+D_us_v77_800E6650 = 0x800E81B0; // type:f64
+D_us_v77_800E6658 = 0x800E81B8; // type:f64
+D_us_v77_800E6660 = 0x800E81C0; // type:f32
+D_us_v77_800E6668 = 0x800E81C8; // type:f64
+D_us_v77_800E6670 = 0x800E81D0; // type:f64
+D_us_v77_800E6678 = 0x800E81D8; // type:f64
+D_us_v77_800E6680 = 0x800E81E0; // type:f64
+D_us_v77_800E6688 = 0x800E81E8; // type:f64
+D_us_v77_800E6690 = 0x800E81F0; // type:f64
+D_us_v77_800E6698 = 0x800E81F8; // type:f64
+D_us_v77_800E66A0 = 0x800E8200; // type:f64
+D_us_v77_800E66A8 = 0x800E8208; // type:f64
+D_us_v77_800E66B0 = 0x800E8210; // type:f64
+D_us_v77_800E66B8 = 0x800E8218; // type:f64
+D_us_v77_800E66C0 = 0x800E8220; // type:f32
+D_us_v77_800E66C8 = 0x800E8228; // type:f64
+D_us_v77_800E66F8 = 0x800E8258; // type:f64
+D_us_v77_800E6700 = 0x800E8260; // type:f64
+D_us_v77_800E6788 = 0x800E82E8;
+D_us_v77_800E6790 = 0x800E82F0;
+D_us_v77_800E6798 = 0x800E82F8;
+D_us_v77_800E6808 = 0x800E8368; // type:f64
+D_us_v77_800E6820 = 0x800E8380; // type:f64
+D_us_v77_800E6838 = 0x800E8398; // type:f64
+D_us_v77_800E6840 = 0x800E83A0; // type:f64
+D_us_v77_800E6848 = 0x800E83A8; // type:f64
+D_us_v77_800E68C4 = 0x800E8424;
+D_us_v77_800E68C8 = 0x800E8428;
+D_us_v77_800E6910 = 0x800E8470; // type:f64
+D_us_v77_800E6918 = 0x800E8478; // type:f64
+D_us_v77_800E6920 = 0x800E8480; // type:f64
+D_us_v77_800E6930 = 0x800E8490; // type:f64
+D_us_v77_800E6938 = 0x800E8498; // type:f64
+D_us_v77_800E69B8 = 0x800E8518; // type:f64
+D_us_v77_800E69C0 = 0x800E8520; // type:f64
+D_us_v77_800E69C8 = 0x800E8528; // type:f64
+D_us_v77_800E69D0 = 0x800E8530; // type:f64
+D_us_v77_800E69D8 = 0x800E8538; // type:f64
+D_us_v77_800E69E0 = 0x800E8540; // type:f64
+D_us_v77_800E69E8 = 0x800E8548; // type:f32
+D_us_v77_800E69F0 = 0x800E8550; // type:f64
+D_us_v77_800E69F8 = 0x800E8558; // type:f64
+D_us_v77_800E6A00 = 0x800E8560; // type:f32
+D_us_v77_800E6A04 = 0x800E8564; // type:s32 size:0xC padding
+
+// vehicle_rocket
+
+D_us_v77_800E6B00 = 0x800E8660; // type:f64
+D_us_v77_800E6B08 = 0x800E8668; // type:f64
+D_us_v77_800E6B10 = 0x800E8670; // type:f64
+
+// object_models
+
+D_us_v77_800E6B20 = 0x800E8680; // type:asciz
+D_us_v77_800E6B4C = 0x800E86AC;
+D_us_v77_800E6B64 = 0x800E86C4;
+D_us_v77_800E6B84 = 0x800E86E4;
+D_us_v77_800E6BC0 = 0x800E8720;
+D_us_v77_800E6BE0 = 0x800E8740;
+
+// al/csplayer
+
+D_us_v77_800E6C20 = 0x800E8780;
+
+// camera .rodata
+
+D_us_v77_800E6F00 = 0x800E8A60;
+D_us_v77_800E6F44 = 0x800E8AA4;
+D_us_v77_800E709C = 0x800E8BFC;
+
+// thread3_main .rodata
+
+D_us_v77_800E7134 = 0x800E8C94; // type:asciz
+
+// memory .rodata
+
+D_us_v77_800E73A8 = 0x800E8F08;
+D_us_v77_800E73D0 = 0x800E8F30;
+D_us_v77_800E7400 = 0x800E8F60;
+D_us_v77_800E7438 = 0x800E8F98;
+D_us_v77_800E7590 = 0x800E90F0; // type:asciz
+D_us_v77_800E75B4 = 0x800E9114; // type:asciz
+D_us_v77_800E75BC = 0x800E911C; // type:asciz
+D_us_v77_800E75C8 = 0x800E9128; // type:asciz
+D_us_v77_800E75D8 = 0x800E9138; // type:asciz
+D_us_v77_800E75DC = 0x800E913C; // type:asciz
+D_us_v77_800E75E0 = 0x800E9140; // type:asciz
+D_us_v77_800E75F4 = 0x800E9154; // type:asciz
+D_us_v77_800E7604 = 0x800E9164; // type:asciz
+D_us_v77_800E7614 = 0x800E9174; // type:asciz
+D_us_v77_800E7620 = 0x800E9180; // type:asciz
+D_us_v77_800E762C = 0x800E918C; // type:asciz
+
+// sched .rodata
+
+D_us_v77_800E7800 = 0x800E9360; // type:asciz "(Audio task)"
+D_us_v77_800E7810 = 0x800E9370; // type:asciz "(Game task)"
+D_us_v77_800E781C = 0x800E937C; // type:asciz "(DI task)\n"
+D_us_v77_800E7828 = 0x800E9388; // type:asciz "(DI benchmark test)\n"
+D_us_v77_800E7840 = 0x800E93A0; // type:asciz "(Unknown task type %d)\n"
+D_us_v77_800E7858 = 0x800E93B8; // type:asciz "\nRCP TASK INFO\n"
+D_us_v77_800E7868 = 0x800E93C8; // type:asciz "-------------\n"
+D_us_v77_800E7878 = 0x800E93D8; // type:asciz "\ttype\t\t= %u\n"
+D_us_v77_800E7888 = 0x800E93E8; // type:asciz "\tflags\t\t= %u\n"
+D_us_v77_800E7898 = 0x800E93F8; // type:asciz "\tucode_boot\t\t= %p\n"
+D_us_v77_800E78AC = 0x800E940C; // type:asciz "\tucode_boot_size\t\t= %u\n"
+D_us_v77_800E78C4 = 0x800E9424; // type:asciz "\tucode\t\t= %p\n"
+D_us_v77_800E78D4 = 0x800E9434; // type:asciz "\tucode_size\t\t= %u\n"
+D_us_v77_800E78E8 = 0x800E9448; // type:asciz "\tucode_data\t\t= %p\n"
+D_us_v77_800E78FC = 0x800E945C; // type:asciz "\tucode_data_size\t\t= %u\n"
+D_us_v77_800E7914 = 0x800E9474; // type:asciz "\toutput_buff\t\t= %p\n"
+D_us_v77_800E7928 = 0x800E9488; // type:asciz "\toutput_buff_size\t\t= %u\n"
+D_us_v77_800E7944 = 0x800E94A4; // type:asciz "\tdata_ptr\t\t= %p\n"
+D_us_v77_800E7958 = 0x800E94B8; // type:asciz "\tdata_size\t\t= %u\n"
+
+// video size: 0x1A0
+
+// textures_sprites .rodata
+
+D_us_v77_800E7B30 = 0x800E9690; // type:asciz
+D_us_v77_800E7B60 = 0x800E96C0; // type:asciz
+D_us_v77_800E7B88 = 0x800E96E8; // type:asciz
+D_us_v77_800E7BA8 = 0x800E9708; // type:asciz
+D_us_v77_800E7BC4 = 0x800E9724; // type:asciz
+D_us_v77_800E7BFC = 0x800E975C; // type:asciz
+D_us_v77_800E7C10 = 0x800E9770; // type:asciz
+D_us_v77_800E7C30 = 0x800E9790; // type:asciz
+D_us_v77_800E7C50 = 0x800E97B0; // type:asciz
+
+// menu .rodata
+
+jpt_800E84F4 = 0x800EA004;
+jpt_800E8508 = 0x800EA018;
+D_us_v77_800E8520 = 0x800EA030;
+jpt_800E8574 = 0x800EA084;
+
+// game_ui .rodata
+
+D_us_v77_800E86A8 = 0x800EA160; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86B0 = 0x800EA168; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86B8 = 0x800EA170; // type:f32 function_owner:hud_init_element
+D_us_v77_800E86BC = 0x800EA174; // type:f32 function_owner:hud_init_element
+D_us_v77_800E86C0 = 0x800EA178; // type:f32 function_owner:hud_init_element
+D_us_v77_800E86C8 = 0x800EA180; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86D0 = 0x800EA188; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86D8 = 0x800EA190; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86E0 = 0x800EA198; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86E8 = 0x800EA1A0; // type:f64 function_owner:hud_init_element
+D_us_v77_800E86F0 = 0x800EA1A8; // type:f64 function_owner:hud_init_element
+D_us_v77_800E8718 = 0x800EA1D0;
+D_us_v77_800E8720 = 0x800EA1D8;
+D_us_v77_800E8728 = 0x800EA1E0;
+D_us_v77_800E8730 = 0x800EA1E8; // type:f64
+D_us_v77_800E8738 = 0x800EA1F0; // type:f64
+D_us_v77_800E8758 = 0x800EA210; // type:f64
+D_us_v77_800E8760 = 0x800EA218; // type:f64
+D_us_v77_800E87A0 = 0x800EA258; // type:f64 force_migration:True
+D_us_v77_800E87A8 = 0x800EA260; // type:f32 force_migration:True
+D_us_v77_800E87B0 = 0x800EA268; // force_migration:True type:f64 size:8
+D_us_v77_800E87B8 = 0x800EA270; // force_migration:True type:f64 size:8
+D_us_v77_800E87D8 = 0x800EA290;
+D_us_v77_800E87E0 = 0x800EA298; // force_migration:True type:f64 size:8
+
+// particles.c .rodata size:0x3C0
+
+D_us_v77_800E8840 = 0x800EA2F0;
+D_us_v77_800E887C = 0x800EA32C;
+D_us_v77_800E88BC = 0x800EA36C;
+D_us_v77_800E88F8 = 0x800EA3A8;
+D_us_v77_800E891C = 0x800EA3CC;
+D_us_v77_800E8940 = 0x800EA3F0;
+D_us_v77_800E8964 = 0x800EA414;
+D_us_v77_800E8984 = 0x800EA434;
+D_us_v77_800E89A4 = 0x800EA454;
+D_us_v77_800E89D8 = 0x800EA488;
+D_us_v77_800E8A18 = 0x800EA4C8;
+D_us_v77_800E8A40 = 0x800EA4F0;
+D_us_v77_800E8A68 = 0x800EA518;
+D_us_v77_800E8A90 = 0x800EA540;
+D_us_v77_800E8AB4 = 0x800EA564;
+D_us_v77_800E8AD8 = 0x800EA588;
+D_us_v77_800E8B10 = 0x800EA5C0;
+D_us_v77_800E8B44 = 0x800EA5F4;
+
+// printf.c .rodata size:0x270
+
+_itoa_lower_digits = 0x800EA6B0; // type:asciz force_not_migration:true defined:true
+_itoa_upper_digits = 0x800EA6D8; // type:asciz force_not_migration:true defined:true
+_vsprintf_emptystr = 0x800EA700; // type:asciz force_not_migration:true defined:true
+_vsprintf_null = 0x800EA704; // type:asciz force_not_migration:true defined:true
+_vsprintf_nil = 0x800EA70C; // type:asciz force_not_migration:true defined:true
+
+// thread0_epc.c .rodata size:0x2F0
+
+D_us_v77_800E8E70 = 0x800EA920; // type:asciz force_not_migration:true defined:true
+D_us_v77_800E8EA0 = 0x800EA950; // type:asciz force_not_migration:true defined:true
+
+// gzip .rodata
+
+gzip_border = 0x800EAE30;
+gzip_cplens = 0x800EAE44;
+gzip_cplext = 0x800EAE82;
+gzip_cpdist = 0x800EAEA2;
+gzip_cpdext = 0x800EAEDE;
+gzip_mask_bits = 0x800EAEFC;
+D_us_v77_800E94AE = 0x800EAF1E;
+
+// osSetIntMask .rodata
+
+__osRcpImTable = 0x800EAF40;
+
+// exception .rodata
+
+__osIntOffTable = 0x800EB0E0;
+__osIntTable = 0x800EB100; // size:0x24
+
+// xprintf  .rodata
+
+length_str = 0x800EB130; // type:asciz "hlL" defined:true
+flags_str = 0x800EB134; // type:asciz " +-#0" defined:true
+flags_arr = 0x800EB13C; // type:u32 size:0x18 defined:true
+P_cosf = 0x800EB230; // type:Du size:0x28 defined:true
+rpi_cosf = 0x800EB258; // type:Du size:0x8 defined:true
+pihi_cosf = 0x800EB260; // type:Du size:0x8 defined:true
+pilo_cosf = 0x800EB268; // type:Du size:0x8 defined:true
+zero_cosf = 0x800EB270; // type:Fu size:0x8 defined:true
+P_sinf = 0x800EB280; // type:Du size:0x28 defined:true
+rpi_sinf = 0x800EB2A8; // type:Du size:0x8 defined:true
+pihi_sinf = 0x800EB2B0; // type:Du size:0x8 defined:true
+pilo_sinf = 0x800EB2B8; // type:Du size:0x8 defined:true
+zero_sinf = 0x800EB2C0; // type:Fu size:0x8 defined:true
+pows = 0x800EB2D0; // type:f64 size:0x48 defined:true
+Ldtob_NaN = 0x800EB318; // type:asciz force_not_migration:true defined:true
+Ldtob_Inf = 0x800EB31C; // type:asciz force_not_migration:true defined:true
+_Genld_0_string = 0x800EB320; // type:asciz force_not_migration:true defined:true
+_Ldtob_1e8 = 0x800EB328; // type:f64
+__libm_qnan_f = 0x800EB330; // type:f64
+
+// ucode_data
+
+aspMainDataStart = 0x800EB340; // size:0x2D0 name_end:aspMainDataEnd
+rspF3DDKRDataDramStart = 0x800EB610; // size:0x800 name_end:rspF3DDKRDataDramEnd
+rspF3DDKRDataFifoStart = 0x800EBE10; // size:0x800 name_end:rspF3DDKRDataFifoEnd
+rspF3DDKRDataXbusStart = 0x800EC610; // size:0x800 name_end:rspF3DDKRDataXbusEnd
+rspUnknown2DataStart = 0x800ECE10; // size:0xBC0 name_end:rspUnknown2DataEnd
+
+// Start of BSS
+
+gAudioHeapStack = 0x800ED9D0; // size:0x29D88
+gALHeap = 0x80117758;
+gSequenceTable = 0x80117768;
+gMusicSequenceData = 0x8011776C;
+gJingleSequenceData = 0x80117770;
+gCurrentSequenceID = 0x80117774;
+gCurrentJingleID = 0x80117775;
+gMusicTempo = 0x80117778;
+gSeqLengthTable = 0x8011777C;
+gSequenceBank = 0x80117780;
+gSoundBank = 0x80117784;
+gSoundTable = 0x80117788;
+gSeqSoundTable = 0x8011778C;
+gSoundCount = 0x80117790;
+gSeqSoundCount = 0x80117794;
+gSoundTableSize = 0x80117798;
+gSeqSoundTableSize = 0x8011779C;
+sMusicTempo = 0x801177A0;
+gMusicAnimationTick = 0x801177A4;
+sMusicDelayTimer = 0x801177A8;
+sMusicDelayLength = 0x801177AC;
+gMusicPlaying = 0x801177B0;
+gJinglePlaying = 0x801177B1;
+gDelayedSounds = 0x801177B8;
+gMusicSequence = 0x801177F8;
+gJingleSequence = 0x801178F0;
+gSkipResetChannels = 0x801179E8;
+gAudioVolumeSetting = 0x801179E9;
+gDynamicMusicChannelMask = 0x801179EC;
+gGlobalSoundMask = 0x801179F0;
+gSpatialSoundMask = 0x801179F4;
+gRacerSoundMask = 0x801179F8;
+
+// audiomgr.c .bss
+
+gAudioSched = 0x80117A00;
+gAudioHeap = 0x80117A04;
+__am = 0x80117A08; // size:0x288
+gAudioSchedClient = 0x80117C90;
+gAudioThreadStack = 0x80117CA0;
+dmaState = 0x8011ACA0;
+dmaBuffs = 0x8011ACB0; // size:0x3E8
+minFrameSize = 0x8011B098;
+frameSize = 0x8011B09C;
+maxFrameSize = 0x8011B0A0;
+gAudioCmdLen = 0x8011B0A4;
+gAntiPiracyCRCStart = 0x8011B0A8;
+audDMAIOMesgBuf = 0x8011B0B0;
+audDMAMessageQ = 0x8011B560;
+audDMAMessageBuf = 0x8011B578;
+
+// audiosfx .bss
+
+gSoundPlayer = 0x8011B640;
+gSoundGroupVolume = 0x8011B698;
+
+// audio_vehicle .bss
+
+gBackgroundRacerSounds = 0x8011B6A0;
+gRacerSound = 0x8011B6A8;
+gSoundRacerObj = 0x8011B6AC;
+gSpatialSoundTable = 0x8011B6B0;
+gAudioPoints = 0x8011B6B4;
+gSoundMaskHeap = 0x8011B6B8;
+gLastFreePointIndex = 0x8011B6BC;
+gFreeAudioPoints = 0x8011B6C0;
+gAudioLines = 0x8011B6C8; // size:0xA80
+gReverbLines = 0x8011C148; // size:0x540
+gJinglesOff = 0x8011C688; // size:0x8
+
+// objects .bss
+
+gObjectHistory = 0x8011C690; // size:0x100
+gIsMixedVehicleRace = 0x8011C790;
+gCutsceneSignalIndex = 0x8011C791;
+gCutsceneSignalCounts = 0x8011C792; // size:0x2
+gSkipContactEntries = 0x8011C794; // size:0x2
+gBossRaceID = 0x8011C795;
+gInitChannel20Actors = 0x8011C796;
+gObjectModelScaleY = 0x8011C798;
+unused_8011AD2C = 0x8011C79C;
+gCurrentLightIntensity = 0x8011C7A0;
+gGhostObjPlayer = 0x8011C7A4;
+gTimeTrialContPak = 0x8011C7A8;
+gRacerSetupMode = 0x8011C7AC;
+gHighestAnimCameraPriority = 0x8011C7AD;
+gNextAnimCameraPriority = 0x8011C7AE;
+gTransformObject = 0x8011C7B0;
+gTransformTimer = 0x8011C7B4;
+gOverworldVehicle = 0x8011C7B5;
+gTransformPosX = 0x8011C7B6;
+gTransformPosY = 0x8011C7B8;
+gTransformPosZ = 0x8011C7BA;
+gTransformAngleY = 0x8011C7BC;
+gRaceEndTimer = 0x8011C7BE;
+gRaceEndStage = 0x8011C7C0;
+gNumRacersSaved = 0x8011C7C1;
+unused_D_8011AD52 = 0x8011C7C2;
+gHoldAnimPauses = 0x8011C7C3;
+unused_8011AD54 = 0x8011C7C4;
+gSpawnObjectHeap = 0x8011C7C8;
+unused_8011AD5C = 0x8011C7CC;
+unused_8011AD60 = 0x8011C7D0;
+gAssetsObjectHeadersTable = 0x8011C7D4;
+gAssetsObjectHeadersTableLength = 0x8011C7D8;
+gAssetsMiscSection = 0x8011C7DC;
+gAssetsMiscTable = 0x8011C7E0;
+pad_8011AD74 = 0x8011C7E4;
+gRecordedDisplayLists = 0x8011C7E8;
+gAssetsMiscTableLength = 0x8011C810;
+gRecordedDisplayListCount = 0x8011C814;
+gObjectUpdateRateF = 0x8011C818;
+gPathUpdateOff = 0x8011C81C;
+gEventCountdown = 0x8011C820;
+gRaceFinishTriggered = 0x8011C824;
+gEventStartTimer = 0x8011C828;
+gTimeSinceCountdown = 0x8011C82C;
+gNumFinishedRacers = 0x8011C830;
+gFirstTimeFinish = 0x8011C834;
+gRaceSetupVehicle = 0x8011C835;
+gBalloonCutsceneTimer = 0x8011C838;
+gDrawbridgeTimers = 0x8011C83C;
+gObjectOffsetY = 0x8011C840;
+gCurrentAnimActorIndex = 0x8011C844;
+gOverrideDoors = 0x8011C845;
+gOverridePosObjects = 0x8011C848;
+gOverridePosCount = 0x8011C870;
+gOverridePosNotApplied = 0x8011C871;
+gIsNonCarRacers = 0x8011C872;
+gIsSilverCoinRace = 0x8011C873;
+gDoorTable = 0x8011C878;
+gLoadedObjectHeaders = 0x8011C8B8;
+gObjectHeaderReferences = 0x8011C8BC;
+gSpawnShadowTexture = 0x8011C8C0;
+gSpawnWaterEffectTexture = 0x8011C8C4;
+gObjPtrList = 0x8011C8C8;
+gObjectCount = 0x8011C8CC;
+gObjectListStart = 0x8011C8D0;
+gParticleCount = 0x8011C8D4;
+gObjectMemoryPool = 0x8011C8D8;
+gCollisionObjects = 0x8011C8DC;
+gCollisionObjectCount = 0x8011C8E0;
+gAnimationNodes = 0x8011C8E4;
+gAnimationNodeCount = 0x8011C8E8;
+gCutsceneID = 0x8011C8EA;
+gFirstActiveObjectId = 0x8011C8EC;
+gRebuildAnimationLists = 0x8011C8EE;
+gTTGhostTimeToBeat = 0x8011C8F0;
+gPrevTimeTrialVehicle = 0x8011C8F2;
+gMapDefaultVehicle = 0x8011C8F4;
+unused_8011AE88 = 0x8011C8F8;
+gObjectCurrDisplayList = 0x8011C8FC;
+gObjectCurrMatrix = 0x8011C900;
+gObjectCurrVertexList = 0x8011C904;
+gObjectMapSpawnList = 0x8011C908;
+gObjectMapSize = 0x8011C910; // size:0x8
+gObjectMapID = 0x8011C918;
+gObjectMap = 0x8011C920;
+gAssetsLvlObjTranslationTable = 0x8011C928;
+gAssetsLvlObjTranslationTableLength = 0x8011C92C;
+gObjectMapIndex = 0x8011C930;
+gParticlePtrList = 0x8011C934;
+gFreeListCount = 0x8011C938;
+gTrackCheckpoints = 0x8011C93C;
+gNumberOfMainCheckpoints = 0x8011C940;
+gNumberOfTotalCheckpoints = 0x8011C944;
+gTajChallengeType = 0x8011C948;
+gCameraObjList = 0x8011C94C;
+gCameraObjCount = 0x8011C950;
+gRacers = 0x8011C954;
+gRacersByPosition = 0x8011C958;
+gRacersByPort = 0x8011C95C;
+gNumRacers = 0x8011C960;
+gTimeTrialEnabled = 0x8011C964;
+gIsTimeTrial = 0x8011C965;
+gIsTajChallenge = 0x8011C966;
+gTajRaceInit = 0x8011C967;
+gChallengePrevMusic = 0x8011C968;
+gChallengePrevInstruments = 0x8011C96C;
+gRaceIntroSkipState = 0x8011C970;
+gAINodes = 0x8011C974;
+gAINodeTail = 0x8011C978;
+gInitAINodes = 0x8011C980;
+pad_8011AF14 = 0x8011C984;
+gElevationHeights = 0x8011C988; // size:0x18
+gWorldShading = 0x8011C9A0;
+pad_8011AF34 = 0x8011C9A4;
+unused_8011AF38 = 0x8011C9A8;
+gActiveMidiFade = 0x8011C9D0;
+gEnvmapTexCoords = 0x8011C9D8;
+gEnvmapPos = 0x8011CA58; // size:0xC
+gCollisionContacts = 0x8011CA64;
+gBoostVertCount = 0x8011CA68;
+gNumOfBoostVerts = 0x8011CA6C;
+gBoostTriCount = 0x8011CA70;
+gNumOfBoostTris = 0x8011CA74;
+gBoostVertFlip = 0x8011CA78;
+gShieldSineTime = 0x8011CA80;
+gBoostEffectObjects = 0x8011CA90;
+gBoostVehicleIDs = 0x8011CAB8;
+gBoostTypes = 0x8011CAC8;
+gBoostEffectIdle = 0x8011CAD8;
+gRacerFXData = 0x8011CAE8; // size:0x28
+
+// tracks .bss
+
+gTrackDL = 0x8011CB10;
+gTrackMtxPtr = 0x8011CB14;
+gTrackVtxPtr = 0x8011CB18;
+gTrackTriPtr = 0x8011CB1C;
+gSceneActiveCamera = 0x8011CB20;
+gSceneCurrentPlayerID = 0x8011CB24;
+gSkydomeSegment = 0x8011CB28;
+gIsNearCurrBBox = 0x8011CB2C;
+unused_8011B0C0 = 0x8011CB30;
+gDisableShadows = 0x8011CB34;
+gShadowHeapFlip = 0x8011CB38;
+gShadowIndex = 0x8011CB3C;
+gWaterEffectIndex = 0x8011CB40;
+gSceneStartSegment = 0x8011CB44;
+unused_8011B0D8 = 0x8011CB48;
+gSceneRenderSkyDome = 0x8011CB4C;
+gDrawLevelSegments = 0x8011CB50;
+gVoidColourR = 0x8011CB51;
+gVoidColourG = 0x8011CB52;
+gVoidColourB = 0x8011CB53;
+gCollisionNormalX = 0x8011CB54;
+gCollisionNormalY = 0x8011CB58;
+gCollisionNormalZ = 0x8011CB5C;
+gHitWall = 0x8011CB60;
+gCollisionMode = 0x8011CB64;
+gTrackIsCutscene = 0x8011CB68;
+gAntiAliasing = 0x8011CB6C;
+gTTCamPlayerID = 0x8011CB70;
+gTTCamID = 0x8011CB74;
+gTTCamSmoothTimer = 0x8011CB78;
+unused_8011B10C = 0x8011CB7C;
+gTrackTexAnimOffset = 0x8011CB80;
+gTrackTexAnimFlags = 0x8011CB84;
+gShadowPointCount = 0x8011CB88;
+unused_8011B11C = 0x8011CB8C;
+gShadowPoints = 0x8011CB90;
+gShadowEdgePointCounts = 0x8011CD90; // size:0x10
+gShadowEdgePoints = 0x8011CDA0;
+gShadowPolyCount = 0x8011DCA0;
+unused_8011C234 = 0x8011DCA4;
+gShadowPolys = 0x8011DCA8;
+gShadowWaveTriangles = 0x8011DE28;
+gShadowWavePlanes = 0x8011E328;
+gShadowWavePlaneCount = 0x8011EB28;
+gShadowCurrPlane = 0x8011EB2C;
+gNewShadowTexture = 0x8011EB30;
+gNewShadowObj = 0x8011EB34;
+gNewShadowYOffset = 0x8011EB38;
+gNewShadowY1 = 0x8011EB3C;
+gNewShadowY2 = 0x8011EB3E;
+gNewShadowGroundY = 0x8011EB40;
+gShadowOpacity = 0x8011EB44;
+gNewShadowScale = 0x8011EB48;
+gNewShadowWidth = 0x8011EB4C;
+gNewShadowLength = 0x8011EB50;
+gNewShadowArea = 0x8011EB54;
+gShadowLastShade = 0x8011EB58;
+gShadowUniformShade = 0x8011EB5C;
+gNewShadowFadeStart = 0x8011EB60;
+gNewShadowFadeRange = 0x8011EB64;
+gFrustumPlanes = 0x8011EB68;
+gTrackWaveProperties = 0x8011EB98; // size:0x190
+gTrackWaves = 0x8011ED28;
+gTrackWaveCount = 0x8011ED78;
+gTrackModelHeap = 0x8011ED7C;
+gLevelModelTable = 0x8011ED80;
+gPrevCameraX = 0x8011ED84;
+gPrevCameraY = 0x8011ED88;
+gPrevCameraZ = 0x8011ED8C;
+gShadowHeapTris = 0x8011ED90;
+gCurrShadowTris = 0x8011EDA0;
+unused_8011D334 = 0x8011EDA4;
+gShadowHeapVerts = 0x8011EDA8;
+gCurrShadowVerts = 0x8011EDB8;
+unused_8011D34C = 0x8011EDBC;
+gShadowHeapData = 0x8011EDC0;
+gCurrShadowHeapData = 0x8011EDD0;
+gShadowTail = 0x8011EDD4;
+gNewShadowTriCount = 0x8011EDD8;
+gNewShadowVtxCount = 0x8011EDDC;
+gCollisionCandidates = 0x8011EDE0;
+gCollisionSurfaces = 0x8011EDE4;
+gNumCollisionCandidates = 0x8011EDE8;
+gScenePlayerViewports = 0x8011EDEC;
+gCurrBBoxDistanceToCamera = 0x8011EDF0;
+gWaveBlockCount = 0x8011EDF4;
+gFogData = 0x8011EDF8;
+gScenePerspectivePos = 0x8011EED8;
+gVoidMesh = 0x8011EEE4;
+gVoidPoints = 0x8011EEE8;
+gVoidEdgePointIndices = 0x8011EEEC;
+gVoidVerts = 0x8011EEF0;
+gVoidCurrVerts = 0x8011EEF8;
+unused_8011D48C = 0x8011EEFC;
+gVoidTris = 0x8011EF00;
+gVoidCurrTris = 0x8011EF08;
+gVoidEdgeCount = 0x8011EF0C;
+gVoidPointCount = 0x8011EF0E;
+gVoidAxisX = 0x8011EF10;
+gVoidAxisZ = 0x8011EF14;
+gVoidAxisOffset = 0x8011EF18;
+gVoidOriginX = 0x8011EF1C;
+gVoidOriginZ = 0x8011EF20;
+gVoidVertexFlip = 0x8011EF24;
+gVoidVertCount = 0x8011EF26;
+gVoidPrimCount = 0x8011EF28;
+gVoidPointLimit = 0x8011EF2A;
+gVoidPrimLimit = 0x8011EF2C;
+
+// lights .bss
+
+gLightDistance = 0x8011EF30;
+gLightDiffX = 0x8011EF34;
+gLightDiffY = 0x8011EF38;
+gLightDiffZ = 0x8011EF3C;
+
+// object_functions .bss
+
+gNPCPosY = 0x8011EF40;
+gTajSoundMask = 0x8011EF44;
+gTTSoundMask = 0x8011EF48;
+gRocketSoundTimer = 0x8011EF4C;
+gTajDialogueChoice = 0x8011EF50;
+gTajSoundID = 0x8011EF52;
+
+// racer .bss
+
+gCurrentCourseHeight = 0x8011EF60;
+gCurrentRacerWaterPos = 0x8011EF68;
+gRacerWaveType = 0x8011EF74;
+gCameraObject = 0x8011EF78;
+pad_8011D50C = 0x8011EF7C;
+gCurrentRacerTransform = 0x8011EF80;
+gCurrentRacerInput = 0x8011EF98;
+gCurrentButtonsPressed = 0x8011EF9C;
+gCurrentButtonsReleased = 0x8011EFA0;
+gCurrentStickX = 0x8011EFA4;
+gCurrentStickY = 0x8011EFA8;
+unused_8011D53C = 0x8011EFAC;
+gRaceStartTimer = 0x8011EFB0;
+gRaceOpeningTimer = 0x8011EFB4;
+gRacerCollisionOffsetX = 0x8011EFB8;
+gRacerCollisionOffsetZ = 0x8011EFBC;
+gCarLandingSoundID = 0x8011EFC0;
+gCarLandingForce = 0x8011EFC2; // size:0x2
+gCurrentCarSteerVel = 0x8011EFC4;
+gRacerRollTarget = 0x8011EFC8;
+gCurrentPlayerIndex = 0x8011EFCC;
+unused_8011D560 = 0x8011EFD0;
+gCurrentRacerMiscAssetPtr = 0x8011EFD4;
+gCurrentRacerCollisionSpheres = 0x8011EFD8;
+gCurrentRacerWeightStat = 0x8011EFDC;
+gCurrentRacerHandlingStat = 0x8011EFE0;
+gCurrentRacerUnusedMiscAsset11 = 0x8011EFE4;
+gRacerMagnetVelX = 0x8011EFE8;
+gRacerMagnetVelZ = 0x8011EFEC;
+gFinalLapTempoRaised = 0x8011EFF0;
+gCurrentSurfaceType = 0x8011EFF1;
+gTajInteractStatus = 0x8011EFF2;
+gRacerDialogueCamera = 0x8011EFF3;
+gRacerInputBlocked = 0x8011EFF4;
+gStartBoostTime = 0x8011EFF5;
+gDialogueCameraAngle = 0x8011EFF6;
+gEggChallengeFlags = 0x8011EFF8; // size:0x4
+gChallengeTargetedBy = 0x8011EFFC; // size:0x4
+gGhostData = 0x8011F000; // size:0xC
+gCurrentGhostIndex = 0x8011F00C;
+gPrevGhostNodeIndex = 0x8011F00D;
+gGhostNodeDelay = 0x8011F00E;
+gGhostNodeCount = 0x8011F010; // size:0x8
+gGhostNodeFull = 0x8011F018;
+gGhostMapID = 0x8011F01C;
+gRacerWaveCount = 0x8011F01E; // size:0x2
+gRacerCurrentWave = 0x8011F020;
+gChallengeRacerElevations = 0x8011F024;
+gBossSpeedupTimer = 0x8011F028;
+
+// vehicle_tricky .bss
+
+gPlayerBoostNoAccelTime = 0x8011F02A;
+gPlayerBoostCounted = 0x8011F02B;
+gPlayerPrevBalloonLevel = 0x8011F02C;
+gTrickyRacerPeakHeight = 0x8011F030;
+gTrickyCutsceneTimer = 0x8011F034;
+gBossSoundIDOffset = 0x8011F038;
+gTrickyStartBoost = 0x8011F03C;
+
+// vehicle_bluey .bss
+
+gBlueyCutsceneTimer = 0x8011F040;
+gBlueyStartBoost = 0x8011F041;
+
+// vehicle_smokey .bss
+
+gSmokeyCutsceneTimer = 0x8011F050;
+gSmokeyStartBoost = 0x8011F051;
+
+// vehicle_bubbler .bss
+
+gBubblerCutsceneTimer = 0x8011F060;
+gBubblerStartBoost = 0x8011F061;
+
+// vehicle_wizpig .bss
+
+gWizpigCutsceneTimer = 0x8011F070;
+gWizpigStartBoost = 0x8011F071;
+
+// vehicle_rocket .bss
+
+gRocketCutsceneTimer = 0x8011F080;
+gRocketStartBoost = 0x8011F081;
+
+// object_models .bss
+
+gObjectModelTable = 0x8011F090;
+gModelCache = 0x8011F094;
+gFreeModelCacheSlots = 0x8011F098;
+gModelCacheCount = 0x8011F09C;
+gNumModelIDs = 0x8011F0A0;
+gFreeModelCacheSlotCount = 0x8011F0A4;
+gAnimationTable = 0x8011F0A8;
+gObjectAnimationTable = 0x8011F0AC;
+gModelAnimOffsetID = 0x8011F0B0;
+gAnimVertexDeltas = 0x8011F0B4;
+
+// main .bss
+
+gThread1Stack = 0x8011F0C0;
+gThread1StackEnd = 0x8011F1C0;
+gThread3Stack = 0x8011F1C8; // size:0x2008
+gThread1 = 0x801211D0;
+gThread3 = 0x80121380;
+
+// entrypoint .bss
+
+entrypointThreadStack = 0x80121530;
+
+// camera .bss
+
+gCameras = 0x80122530; // size:0x220
+gViewportLayout = 0x80122750;
+gActiveCameraID = 0x80122754;
+gNumCameras = 0x80122758;
+pad_80120CEC = 0x8012275C;
+gCameraTransform = 0x80122760;
+gMtxOriginID = 0x80122778;
+gSpriteAnimMode = 0x8012277C;
+gCurCamFOV = 0x80122780;
+gCutsceneCameraActive = 0x80122784;
+gAdjustViewportHeight = 0x80122785;
+gNoCamShake = 0x80122788;
+gModelMatrixStackPos = 0x8012278C;
+gCameraMatrixPos = 0x80122790;
+pad_80120D24 = 0x80122794;
+gCameraRelPosStackX = 0x80122798;
+gCameraRelPosStackY = 0x801227B0;
+gCameraRelPosStackZ = 0x801227C8;
+perspNorm = 0x801227DC;
+gModelMatrixF = 0x801227E0; // size:0x18
+gModelMatrix = 0x801227F8;
+gModelMatrixStorage = 0x80122810;
+gPerspectiveMatrixF = 0x80122950;
+gViewProjMatrixF = 0x80122990;
+gViewMatrixF = 0x801229D0;
+gInverseViewMatrixF = 0x80122A10;
+gPerspectiveMatrix = 0x80122A50;
+gInverseViewMatrix = 0x80122A90;
+gCurrentModelMatrixF = 0x80122AD0;
+gCurrentMVPMatrixF = 0x80122B10;
+
+// controller .bss
+
+sSIMesgQueue = 0x80122B50;
+sSIMesgBuf = 0x80122B68;
+gSIMesg = 0x80122B6C;
+gControllerStatus = 0x80122B70; // size:0x10
+gControllerCurrData = 0x80122B80; // size:0x18
+gControllerPrevData = 0x80122B98;
+gControllerButtonsPressed = 0x80122BB0;
+gControllerButtonsReleased = 0x80122BB8;
+sPlayerID = 0x80122BC0; // size:0x10
+
+// game .bss
+
+gTempAssetTable = 0x80122BD0;
+gMapId = 0x80122BD4;
+gCurrentLevelHeader = 0x80122BD8;
+gLevelNames = 0x80122BDC;
+gNumberOfLevelHeaders = 0x80122BE0;
+gNumberOfWorlds = 0x80122BE4;
+gWorldHubLevels = 0x80122BE8;
+gGlobalLevelTable = 0x80122BEC;
+gRaceTypeCountTable = 0x80122BF0;
+gAIBehaviourTable = 0x80122C30;
+gLevelPropertyStack = 0x80122C38;
+
+// thread3_main .bss
+
+gDisplayLists = 0x80122C60;
+gCurrDisplayList = 0x80122C68;
+unused_801211FC = 0x80122C6C;
+gMatrixHeap = 0x80122C70; // size:0x8
+gGameCurrMatrix = 0x80122C78;
+gVertexHeap = 0x80122C80; // size:0x8
+gGameCurrVertexList = 0x80122C88;
+gTriangleHeap = 0x80122C90; // size:0x8
+gGameCurrTriList = 0x80122C98;
+unused_80121230 = 0x80122CA0;
+gLevelSettings = 0x80122CC0; // size:0x10
+gMainSched = 0x80122CD0;
+gSchedStack = 0x80122F58;
+gSPTaskNum = 0x80124F58;
+gGameMode = 0x80124F5C;
+gRenderMenu = 0x80124F60;
+gPlayableMapId = 0x80124F64;
+gLevelChangePending = 0x80124F68;
+gLevelExitMode = 0x80124F6C;
+gGameNumPlayers = 0x80124F70;
+gGameCurrentEntrance = 0x80124F74;
+gGameCurrentCutscene = 0x80124F78;
+gPrevPlayerCount = 0x80124F7C;
+gSettingsPtr = 0x80124F80;
+gIsLoading = 0x80124F84;
+gIsPaused = 0x80124F85;
+gPostRaceViewPort = 0x80124F86;
+gLevelDefaultVehicleID = 0x80124F88;
+gMenuVehicleID = 0x80124F8C;
+sBootDelayTimer = 0x80124F90;
+gLevelLoadType = 0x80124F94;
+gNextMap = 0x80124F95;
+unused_80123526 = 0x80124F96;
+gCurrNumF3dCmdsPerPlayer = 0x80124F98;
+gCurrNumHudMatPerPlayer = 0x80124F9C;
+gCurrNumHudTrisPerPlayer = 0x80124FA0;
+gCurrNumHudVertsPerPlayer = 0x80124FA4;
+gNMISched = 0x80124FA8;
+gNMIOSMesg = 0x80124FB4;
+gNMIMesgQueue = 0x80124FB8;
+gNMIMesgBuf = 0x80124FD0;
+unused_80123568 = 0x80124FD8;
+
+// memory .bss
+
+gMemoryPools = 0x80124FF0; // size:0x40
+gNumberOfMemoryPools = 0x80125030;
+unused_801235C4 = 0x80125034;
+gFreeQueue = 0x80125038;
+gFreeQueueCount = 0x80125838;
+gFreeQueueTimer = 0x8012583C;
+
+// osMotor .bss
+
+_MotorStopData = 0x80125840;
+_MotorStartData = 0x80125940;
+_motorstopbuf = 0x80125A40;
+_motorstartbuf = 0x80125A60;
+
+// save_data .bss
+
+sControllerMesgQueue = 0x80125A80;
+pad_80124014 = 0x80125A84;
+pfs = 0x80125A88;
+gRumble = 0x80125C28;
+sRumbleTable = 0x80125C50;
+gRumbleOn = 0x80125C54;
+gRumblePresent = 0x80125C55;
+gRumbleIdle = 0x80125C56;
+gRumbleActive = 0x80125C57;
+gRumbleDetectionTimer = 0x80125C58;
+gSaveBitsPtr = 0x80125C5C;
+gSaveBitsByte = 0x80125C60;
+gSaveBitsMask = 0x80125C64;
+
+// asset_loading .bss
+
+gAssetsDmaIoMesg = 0x80125C70;
+gDmaMesg = 0x80125C88;
+gDmaMesgQueue = 0x80125C90;
+gPIMesgBuf = 0x80125CA8;
+gPIMesgQueue = 0x80125CE8;
+gDmaMutexBuf = 0x80125D00; // NEW BSS
+gDmaMutex = 0x80125D08; // NEW BSS
+gAssetsLookupTable = 0x80125D20;
+
+// rcp .bss
+
+gDramStack = 0x80125D30;
+gGfxTaskOutputBuffer = 0x80126130;
+gRCPMesgQueue = 0x80127930;
+gRCPMesgBuf = 0x80127948;
+gUnusedMesgQueue = 0x80127950;
+gGfxTaskMesgQueue = 0x80127968;
+gUnusedMesgBuf = 0x80127980;
+gGfxTaskMesgBuf = 0x801279A0;
+gChequerBGColourR1 = 0x801279C0;
+gChequerBGColourG1 = 0x801279C1;
+gChequerBGColourB1 = 0x801279C2;
+gChequerBGColourA1 = 0x801279C3;
+gChequerBGColourR2 = 0x801279C4;
+gChequerBGColourG2 = 0x801279C5;
+gChequerBGColourB2 = 0x801279C6;
+gChequerBGColourA2 = 0x801279C7;
+gChequerBGWidth = 0x801279C8;
+gChequerBGHeight = 0x801279CC;
+gGfxTaskBuf = 0x801279D0;
+gGfxTaskBuf2 = 0x80127AB0;
+osScInterruptQ = 0x80127B90;
+
+// sc/sched .bss
+
+gCurRSPTaskIsSet = 0x80127BA0; // type:s32 size:0x4
+gCurRDPTaskIsSet = 0x80127BA4; // type:s32 size:0x4
+gYieldTime = 0x80127BA8; // type:u64 size:0x8
+gRSPAudTaskFlushTime = 0x80127BB0; // type:u32 size:0x4
+gRSPAudTaskDoneTime = 0x80127BB4; // type:u32 size:0x4
+unused_80126128 = 0x80127BB8; // type:s32 size:0x48
+
+// video .bss
+
+gVideoRefreshRate = 0x80127C00;
+gVideoAspectRatio = 0x80127C04;
+gVideoHeightRatio = 0x80127C08;
+unused_8012617C = 0x80127C0C;
+gVideoMesgBuf = 0x80127C10;
+gVideoMesgQueue = 0x80127C30;
+gTvViMode = 0x80127CF0;
+gVideoFbWidths = 0x80127D40;
+gVideoFbHeights = 0x80127D48;
+gVideoFramebuffers = 0x80127D50;
+gVideoCurrFbIndex = 0x80127D58;
+gVideoModeIndex = 0x80127D5C;
+sBlackScreenTimer = 0x80127D60;
+gVideoCurrFramebuffer = 0x80127D64;
+gVideoLastFramebuffer = 0x80127D68;
+gVideoCurrDepthBuffer = 0x80127D6C;
+gVideoLastDepthBuffer = 0x80127D70;
+gVideoMaxDelta = 0x80127D74;
+unused_801262E8 = 0x80127D78;
+gVideoDeltaCounter = 0x80127D98;
+gVideoDeltaTime = 0x80127D99;
+gVideoSched = 0x80127DA0;
+
+// textures_sprites .bss
+
+gTextureAssetTable = 0x80127DB0;
+gTextureCache = 0x80127DB8;
+gCiPalettes = 0x80127DBC;
+gNumberOfLoadedTextures = 0x80127DC0;
+unused_80126334 = 0x80127DC4;
+gTextureTableSize = 0x80127DC8; // size:0x8
+gCiPalettesSize = 0x80127DD0;
+gFirstTexIsLoaded = 0x80127DD4;
+gSpriteOffsetTable = 0x80127DD8;
+gSpriteCache = 0x80127DDC;
+gCurrentSpriteAsset = 0x80127DE0;
+gSpriteTableSize = 0x80127DE4;
+gSpriteCacheCount = 0x80127DE8;
+gSpriteLoadUnusedArg = 0x80127DEC;
+gSpriteVertices = 0x80127DF0;
+gSpriteDLists = 0x80127DF4;
+gSpriteTriangles = 0x80127DF8;
+gTempTextureHeader = 0x80127DFC;
+gSpriteTextureFlags = 0x80127E00;
+gCurrentRenderFlags = 0x80127E04;
+gBlockedRenderFlags = 0x80127E08;
+gCurrentTextureHeader = 0x80127E0C;
+gUsingTexture = 0x80127E10;
+gForceFlags = 0x80127E12;
+gUseDirectionalLighting = 0x80127E14;
+
+// menu .bss
+
+gCourseInitials = 0x80127E20;
+gFLapInitials = 0x80127E24;
+gNumberOfCheats = 0x80127E28;
+gNameEntryStickX = 0x80127E2C;
+sMenuCurrDisplayList = 0x80127E30;
+gCheatInputCurrentRow = 0x80127E34;
+sMenuCurrHudMat = 0x80127E38;
+gCheatInputCurrentColumn = 0x80127E3C;
+sMenuCurrHudVerts = 0x80127E40;
+gCheatInputStringLength = 0x80127E44;
+sMenuCurrHudTris = 0x80127E48;
+gOptionsMenuItemIndex = 0x80127E4C;
+gNameSelectionDone = 0x80127E50;
+gNewCheatID = 0x80127E54;
+gNameEntryOffsetX = 0x80127E58; // size:0x8
+gCheatInput = 0x80127E60; // size:0x14
+gNameEntryTargetX = 0x80127E74;
+gNumOnscreenMagicCodes = 0x80127E78;
+gNameEntryString = 0x80127E7C;
+gNameEntryAllowedLength = 0x80127E80;
+gPostRace = 0x80127E84; // size:0x4
+gUnlockedCheatIDs = 0x80127E88;
+gFileNew = 0x80127EC8;
+gOptionBlinkTimer = 0x80127ECC;
+gIgnorePlayerInputTime = 0x80127ED0;
+gAdventureSaveGhost = 0x80127ED4;
+gPreviousMenuID = 0x80127ED8;
+gTTSaveGhostPakErrorText = 0x80127EDC;
+sUnused_801263C8 = 0x80127EE0;
+gTrackmenuLoadedLevel = 0x80127EE4;
+gOpacityDecayTimer = 0x80127EE8;
+gMenuStage = 0x80127EEC; // Replaced with gPlayersCharacterArray?
+gMenuSelectedCharacter = 0x80127EF0;
+gMenuPreviousCharacter = 0x80127EF4;
+gMenuCurrentCharacter = 0x80127EF8;
+sEepromSettings = 0x80127F00; // type:u64
+sBootScreenTimer = 0x80127F08; // size:0x4
+gCurrCharacterSelectData = 0x80127F0C;
+gActivePlayersArray = 0x80127F10; // size:0x4
+gCharselectStatus = 0x80127F14;
+gPlayersCharacterArray = 0x80127F18;
+gCharacterIdSlots = 0x80127F20;
+gRankingsPoints = 0x80127F28;
+gResultsPlayers = 0x80127F48;
+gRankingsPlayers = 0x80127F50;
+gResultsPlayerIDs = 0x80127F58;
+gRankingsPlayerIDs = 0x80127F60; // size:0x8
+gControllersXAxisDelay = 0x80127F68; // size:0x4
+
+//D_80127F6C_128B6C = 0x80127F6C; //size:0x4 pad
+
+pad_80127F6C = 0x80127F6C;
+gRankingsPortraitIDs = 0x80127F70; // size:0xC Size 0x10 in other versions
+gControllersYAxisDelay = 0x80127F7C; // size:0x4
+gControllersXAxisDirection = 0x80127F80; // size:0x4
+gControllersYAxisDirection = 0x80127F84; // size:0x4
+gControllersXAxis = 0x80127F88; // size:0x4
+gControllersYAxis = 0x80127F8C; // size:0x4
+sUnused_80126470 = 0x80127F90;
+gTrackSelectViewPortHalfX = 0x80127F94;
+gTrackSelectViewPortHalfY = 0x80127F98;
+gTrackSelectViewPortX = 0x80127F9C;
+gTrackSelectViewportY = 0x80127FA0;
+gGameSelectElements = 0x80127FA4; // size:0x4
+gDialogueSubmenu = 0x80127FA8; // size:0x1
+sCurrentMenuID = 0x80127FA9;
+gFileCopy = 0x80127FAC;
+gFileErase = 0x80127FB0;
+sDialogueOptionMax = 0x80127FB4;
+gSaveFileIndex3 = 0x80127FB8;
+gDialogueOptionYOffset = 0x80127FBC;
+gSaveFileIndex2 = 0x80127FC0;
+gDialogueItemSelection = 0x80127FC4;
+gFileConfirm = 0x80127FC8;
+gSavefileData = 0x80127FD0; // size:0x10
+gGhostMenuOption = 0x80127FE0; // size:0x4
+
+//D_80127FE4_128BE4 = 0x80127FE4; // size:0x4 pad
+
+pad_8012649C = 0x80127FE4;
+gSavefileInfo = 0x80127FE8; // size:0x30
+gCpakGhostData = 0x80128018; // size:0x4
+gGhostMenuTotal = 0x8012801C; // size:0x4
+gGhostLevelIDsPak = 0x80128020; // size:0x8
+
+//D_80128024_128C24 = 0x80128024; // size:0x4 pad
+
+gGhostCharacterIDsPak = 0x80128028;
+gMenuAssets = 0x80128030; // size:0x200
+gGhostVehicleIDsPak = 0x80128230;
+gMenuAssetActive = 0x80128238;
+gGhostChecksumIDsPak = 0x801282B8;
+gGhostLevelIDsMenu = 0x801282C4;
+gGhostCharacterIDsMenu = 0x801282CC; // size:0x6
+
+//D_801282D2_128ED2 = 0xD_801282D2_128ED2; // size:0x6 pad
+
+pad_801282D2 = 0x801282D2;
+gMenuSoundMasks = 0x801282D8; // size:0x10
+gGhostVehicleIDsMenu = 0x801282E8;
+sUnused_80126828 = 0x801282EE;
+gGhostChecksumIDsMenu = 0x801282F0;
+gGhostWorldIDs = 0x801282FC;
+gMultiplayerSelectedNumberOfRacersCopy = 0x80128304;
+gTrackmenuType = 0x80128308;
+gMenuElementSkipMarker = 0x8012830C;
+gMenuButtons = 0x80128310; // size:0x14
+gCinematicParams = 0x80128324;
+gMenuElementScaleTimer = 0x80128328;
+buttonsPressed = 0x80128330;
+gCinematicPortraits = 0x80128344;
+gPostraceScaleIn = 0x80128348;
+gMenuStickX = 0x80128350; // size:0xC
+
+//D_8012835A_128F5A = 0x8012835A; // size:0x2 pad
+
+gCinematicEnd = 0x8012835C;
+gPostraceScaleMiddle = 0x80128360;
+gMenuStickY = 0x80128368; // size:0xC
+gCinematicSkipA = 0x80128374;
+gPostraceScaleOut = 0x80128378;
+gTrackTTSoundMask = 0x8012837C;
+gCinematicSkipB = 0x80128380;
+gTrackTTVoiceHandle = 0x80128384;
+gCinematicMusicChangeOff = 0x80128388;
+gTitleDemoIndex = 0x8012838C;
+gTitleRevealTimer = 0x80128390;
+gTitleAudioCounter = 0x80128394;
+sTitleScreenDemoIds = 0x80128398;
+gTitleDemoTimer = 0x8012839C;
+gTitleCinematicTextTrail = 0x801283A0;
+gTitleCinematicTimer = 0x80128420;
+unused_801268DC = 0x80128424;
+gOpeningNameID = 0x80128428;
+gTrackSelectIDs = 0x80128430;
+gFFLUnlocked = 0x80128460;
+gTrackSelectVertsFlip = 0x8012846C;
+unused_80126928 = 0x80128470;
+unused_8012692C = 0x80128474;
+gTrackSelectRenderDetails = 0x80128478; // size:0x90
+gPlayerSelectVehicle = 0x80128508; // size:0x4
+gPlayerSelectConfirm = 0x8012850C; // size:0x4
+gTrackSelectCursorX = 0x80128510; // size:0x4
+gTrackSelectCursorY = 0x80128514; // size:0x4
+gAudioOutputStrings = 0x80128518; // size:0xC
+gTrackSelectX = 0x80128524; // size:0x4
+gMusicTestString = 0x80128528; // size:0x4
+gTrackSelectY = 0x8012852C; // size:0x4
+gTrackSelectTargetX = 0x80128530; // size:0x4
+gTrackSelectTargetY = 0x80128534; // size:0x4
+gTrackMenuHubName = 0x80128538; // size:0x4
+gSelectedTrackX = 0x8012853C; // size:0x4
+gSelectedTrackY = 0x80128540; // size:0x4
+gSoundOptionMask = 0x80128544; // size:0x4
+gSaveMenuOptionCountLower = 0x80128548; // size:0x4
+gSaveMenuFilesDest = 0x8012854C; // size:0x4
+gSaveMenuOptionCountUpper = 0x80128550; // size:0x4
+gSaveMenuFilesSource = 0x80128554; // size:0x4
+gSaveMenuRumbleNag = 0x80128558; // size:0x4
+gSaveMenuRumbleConnected = 0x8012855C; // size:0x4
+gSaveMenuSourceState = 0x80128560; // size:0x4
+gSaveMenuDestState = 0x80128564; // size:0x4
+sControllerPakNotesFree = 0x80128568; // size:0x10
+sControllerPakIssueNotFound = 0x80128578; // size:0x4
+sControllerPakFatalErrorFound = 0x8012857C; // size:0x4
+sControllerPakNoFreeSpace = 0x80128580; // size:0x4
+sControllerPakBadData = 0x80128584; // size:0x4
+gMenuOptionText = 0x80128588; // size:0x20
+sControllerPakDataPresent = 0x801285A8; // size:0x4
+gSaveMenuFileNameBuffer = 0x801285AC;
+gMenuOption = 0x801285B0;
+gSaveMenuRumbleNagSet = 0x801285B4;
+gDeviceStatusStrings = 0x801285B8;
+gSaveMenuMessageLines = 0x801285BC;
+gSaveMenuMessageOption = 0x801285C0;
+gSaveMenuText = 0x801285C8; // size:0x10
+gPostRace1Player = 0x801285D8;
+gPostRaceTimer = 0x801285DC;
+gTracksSaveGhost = 0x801285E0;
+gBootPakData = 0x801285E8; // size:0x40
+sCurrentControllerPakAllFileNames = 0x80128628;
+sCurrentControllerPakAllFileExtensions = 0x80128668;
+sCurrentControllerPakAllFileTypes = 0x801286A8;
+sCurrentControllerPakNumberOfPages = 0x801286B8;
+sCurrentControllerPakFreePages = 0x801286F8;
+sControllerPakMenuNumberOfRows = 0x801286FC;
+gMenuMosaic1 = 0x80128700;
+gMenuMosaic2 = 0x80128704;
+gMenuMosaicShift = 0x80128708;
+gCreditsControlDataIndex = 0x8012870C;
+sControllerPakError = 0x80128710;
+gCreditsLevelIndex = 0x80128714;
+unused_80126BD0 = 0x80128718;
+gSaveMenuOptionSource = 0x8012871C;
+gCreditsWaitForLevel = 0x80128720;
+gSaveMenuScrollSource = 0x80128724;
+gCreditsTextActive = 0x80128728;
+gSaveMenuOptionDest = 0x8012872C;
+gCreditsTextDuration = 0x80128730;
+gSaveMenuScrollDest = 0x80128734;
+gResultOptionText = 0x80128738;
+gCpakWriteTimer = 0x80128758;
+gResultOptionCount = 0x8012875C;
+gBootMenuTimer = 0x80128760;
+gPostRaceMessage = 0x80128764;
+gBootMenuPhase = 0x80128768;
+gPostRaceLineCount = 0x8012876C;
+gPostraceFinishState = 0x80128770;
+gMenuGeometry = 0x80128774;
+gCheatsAssetData = 0x80128778;
+gNameEntryStickHeld = 0x8012877C;
+
+// game_ui .bss
+
+gMinimapOpacity = 0x80128780;
+gMinimapFade = 0x80128781;
+gShowHUD = 0x80128782;
+gMinimapXlu = 0x80128783;
+gRaceStartShowHudStep = 0x80128784;
+gHudPALScale = 0x80128785;
+gAssetHudElementStaleCounter = 0x80128788;
+gCurrentHud = 0x8012878C;
+gPlayerHud = 0x80128790; // size:0x10
+gAssetHudElementIds = 0x801287A0;
+gAssetHudElements = 0x801287A4;
+gAssetHudElementIdsCount = 0x801287A8;
+gHudDL = 0x801287AC;
+gHudMtx = 0x801287B0;
+gHudVtx = 0x801287B4;
+gHudCurrentViewport = 0x801287B8;
+gHUDNumPlayers = 0x801287BC;
+gHudController = 0x801287C0;
+gMinimapSpriteWidth = 0x801287C4;
+gMinimapSpriteHeight = 0x801287C8;
+gMinimapDotOffsetX = 0x801287CC;
+gMinimapDotOffsetY = 0x801287D0;
+gHudOffsetX = 0x801287D4;
+gHudBounceX = 0x801287D8;
+gHudBounceTimer = 0x801287DC;
+gHudBounceMag = 0x801287E0;
+gHudRaceStart = 0x801287E4;
+gHudSlide = 0x801287E5;
+gHideRaceTimer = 0x801287E6;
+gNumActivePlayers = 0x801287E7;
+gWrongWayNagPrefix = 0x801287E8;
+gRaceStartSoundMask = 0x801287EC;
+gHUDVoiceSoundMask = 0x801287F0;
+gHudBalloonSoundMask = 0x801287F4;
+gHudTTSoundID = 0x801287F8;
+gTTCrashVoiceTimer = 0x801287FC;
+gTTGhostVoiceTimer = 0x80128800;
+gMinimapRed = 0x80128804;
+gMinimapGreen = 0x80128805;
+gMinimapBlue = 0x80128806;
+gMinimapScreenX = 0x80128808;
+gMinimapScreenY = 0x8012880C;
+gHudLevelHeader = 0x80128810;
+gTTCrashVoicePlayed = 0x80128814;
+gStopwatchMouthTexture = 0x80128815;
+gStopwatchEyeTexture = 0x80128816;
+gStopwatchAnimID = 0x80128817;
+gStopwatchAnimPingPong = 0x80128818;
+gStopwatchAnimSpeed = 0x80128819;
+gWrongWayNagTimer = 0x8012881C;
+gHudAudioReset = 0x80128820;
+gHudTimeTrialGhost = 0x80128821;
+gHudVoiceTimer = 0x80128824;
+gHudVoicePlayerID = 0x80128828;
+gHudVoiceID = 0x8012882C;
+gHudSprites = 0x80128830;
+gHudSpriteCount = 0x80128C30;
+gHudSettings = 0x80128C34;
+gHudSilverCoinRace = 0x80128C38;
+gAdventurePlayerFinish = 0x80128C39;
+gAdvRaceStartedByP2 = 0x80128C3A;
+gMinimapOpacityTarget = 0x80128C3B;
+gStopwatchErrorX = 0x80128C3C;
+gStopwatchErrorY = 0x80128C40;
+gStopwatchMessageColour = 0x80128C44;
+unused_80127198 = 0x80128C48;
+
+// os_yield_data .bss
+
+gGfxTaskYieldData = 0x80128C60; // size:0xA00
+
+// weather .bss
+
+gSnowDensity = 0x80129660;
+gSnowParticleCount = 0x80129664;
+gWeather = 0x80129668;
+gSnowPlane = 0x801296A8;
+gSnowVertOffset = 0x801296B0;
+gSnowTriCount = 0x801296B4;
+gSnowVertexFlip = 0x801296B8;
+gCurrWeatherDisplayList = 0x801296BC;
+gCurrWeatherMatrix = 0x801296C0;
+gCurrWeatherVertexList = 0x801296C4;
+gCurrWeatherTriList = 0x801296C8;
+gWeatherCamera = 0x801296CC;
+gWeatherCameraMatrix = 0x801296D0;
+gLensFlareSet1 = 0x801296D4;
+gLensFlareSet2 = 0x801296D8;
+gLensFlareLarge = 0x801296DC;
+gLensFlarePos = 0x801296E0;
+gLensFlareSwitches = 0x801296F0;
+
+// particles .bss
+
+gParticleUpdateRate = 0x80129730;
+unused_80127C84 = 0x80129734;
+gHovercraftParticleOpacities = 0x80129738;
+
+// printf
+
+gTexture = 0x80129750; // size:0xC
+gDebugTextX = 0x8012975C;
+gDebugTextY = 0x8012975E;
+gDebugBackgroundX1 = 0x80129760;
+gDebugBackgroundY1 = 0x80129762;
+gDebugFixedWidthMode = 0x80129764;
+gDebugTextOn = 0x80129768;
+gDebugBoundsX1 = 0x8012976C;
+gDebugBoundsX2 = 0x80129770;
+gDebugBoundsY1 = 0x80129774;
+gDebugBoundsY2 = 0x80129778;
+gDebugFontTexture = 0x8012977C;
+gDebugScreenWidth = 0x80129780;
+gDebugScreenHeight = 0x80129782;
+unused_80127CD4 = 0x80129784;
+gDebugPrintBufferStart = 0x80129788;
+gDebugPrintBufferEnd = 0x8012A088;
+
+// thread0_epc
+
+gEPCStack = 0x8012A090;
+gEPCThread = 0x8012B090;
+gEPCMesgQueue = 0x8012B240;
+gEPCMesgBuf = 0x8012B258;
+gEPCPIBuf = 0x8012B278;
+gEPCPIQueue = 0x8012B298;
+gEpcInfo = 0x8012B2B0; // size:0x1B0
+gEpcInfoStack1 = 0x8012B460; // size:0x200
+gEpcInfoStack2 = 0x8012B660; // size:0x400
+gObjectStackTrace = 0x8012BA60; // size:0x10
+
+// waves .bss
+
+gWaveDL = 0x8012BA70;
+gWaveMtx = 0x8012BA74;
+gWaveController = 0x8012BA78; // size:0x50
+gWaveVertexFlip = 0x8012BAC8;
+gWaveLowerY = 0x8012BACC;
+gWaveUpperY = 0x8012BAD0;
+gWaveFlatVertices = 0x8012BAD8;
+gWavePlayerCount = 0x8012BB28;
+gWaveBatch = 0x8012BB2C;
+gWaveTexture = 0x8012BB30;
+gWaveUVBaseX = 0x8012BB34;
+gWaveUVBaseY = 0x8012BB38;
+gWaveUVStepX = 0x8012BB3C;
+gWaveUVStepY = 0x8012BB40;
+gWaveTexUVMaskX = 0x8012BB44;
+gWaveTexUVMaskY = 0x8012BB48;
+gWaveTexAnimFrame = 0x8012BB4C;
+gWaveBoundingBoxW = 0x8012BB50;
+gWaveBoundingBoxH = 0x8012BB54;
+gWaveBoundingBoxDiffX = 0x8012BB58;
+gWaveBoundingBoxDiffZ = 0x8012BB5C;
+gWaveBoundingBoxX1 = 0x8012BB60;
+gWaveBoundingBoxZ1 = 0x8012BB64;
+gWaveVtxStepX = 0x8012BB68;
+gWaveVtxStepZ = 0x8012BB6C;
+gWaveBlockBoundsX1 = 0x8012BB70;
+gWaveBlockBoundsZ1 = 0x8012BB74;
+gWaveBlockBoundsX2 = 0x8012BB78;
+gWaveBlockBoundsZ2 = 0x8012BB7C;
+gWaveBlockPosX = 0x8012BB80;
+gWaveBlockPosZ = 0x8012BB84;
+gWaveTileCountX = 0x8012BB88;
+gWaveTileCountZ = 0x8012BB8C;
+gNumberOfLevelSegments = 0x8012BB90;
+gWaveTileRowMasks = 0x8012BB98;
+gWaveBlockIDs = 0x8012BC98;
+gWaveActiveTiles = 0x8012C098; // size:0x138
+gWavePowerBase = 0x8012C1D0;
+gWaveMagnitude = 0x8012C1D4;
+gWavePowerDivisor = 0x8012C1D8;
+
+// fade_transition
+
+gCurFadeTransition = 0x8012C1E0;
+gCurFadeRed = 0x8012C1E4;
+gCurFadeGreen = 0x8012C1E5;
+gCurFadeBlue = 0x8012C1E6;
+gCurFadeAlpha = 0x8012C1E7;
+gLastFadeRed = 0x8012C1E8;
+gLastFadeGreen = 0x8012C1EC;
+gLastFadeBlue = 0x8012C1F0;
+gLastFadeRedStep = 0x8012C1F4;
+gLastFadeGreenStep = 0x8012C1F8;
+gLastFadeBlueStep = 0x8012C1FC;
+sTransitionOpacity = 0x8012C200;
+gTransitionOpacityVel = 0x8012C204;
+gTransitionCircleRadiusX = 0x8012C208;
+gTransitionCircleRadiusY = 0x8012C20C;
+gTransitionCircleStepX = 0x8012C210;
+gTransitionCircleStepY = 0x8012C214;
+gTransitionCircleTargetX = 0x8012C218;
+gTransitionCircleTargetY = 0x8012C21C;
+gTransitionNextVtx = 0x8012C220;
+gTransitionVtxStep = 0x8012C224;
+gTransitionVertexTarget = 0x8012C228;
+gTransitionVertexCount = 0x8012C22C;
+
+// game_text .bss
+
+gGameTextTable = 0x8012C230;
+gCloseTextMessage = 0x8012C234;
+gTextCloseTimerFrames = 0x8012C235;
+gTextCloseTimerSeconds = 0x8012C236;
+gTextButtonsEnabled = 0x8012C237;
+gTextPausesGame = 0x8012C238;
+gShowOnscreenMessage = 0x8012C239;
+gTextJustOpened = 0x8012C23A;
+unused_8012A78C = 0x8012C23C;
+gTextPage = 0x8012C23E;
+gTextTableEntries = 0x8012C240;
+pad_8012A792 = 0x8012C242;
+gGameTextTableEntries = 0x8012C248;
+gCurrentText = 0x8012C250;
+gTextBufferIndex = 0x8012C254;
+gDialogueAlpha = 0x8012C258;
+gTextAlphaVelocity = 0x8012C25A;
+gSubtitleTimer = 0x8012C25C;
+gDialogueXPos1 = 0x8012C25E;
+gDialogueYPos1 = 0x8012C260;
+gDialogueXPos2 = 0x8012C262;
+gDialogueYPos2 = 0x8012C264;
+gShowSubtitles = 0x8012C266;
+gSubtitleLineCount = 0x8012C268;
+gCurrentTextID = 0x8012C26A;
+pad_8012A7BC = 0x8012C26C;
+gSubtitleProperties = 0x8012C270;
+gCurrentMessageText = 0x8012C278;
+gCurrentTextProperties = 0x8012C280;
+gSubtitleBufferIndex = 0x8012C284;
+
+// font
+
+gNumberOfFonts = 0x8012C290;
+gFonts = 0x8012C294;
+gDialogueBoxBackground = 0x8012C298;
+gDialogueText = 0x8012C29C;
+gCompactKerning = 0x8012C2A0;
+gJpFontTable = 0x8012C2A4;
+gJpFontSpacing = 0x8012C2A8; // size:0x10
+fontInUse = 0x8012C2B8;
+gJpCacheSlots = 0x8012C2BC;
+gJpCacheTextures = 0x8012C2C0;
+gJpCache1DLs = 0x8012C2C4;
+gJpCache1Slots = 0x8012C2C8;
+gJpCache1Textures = 0x8012C2CC;
+gJpCache2DLs = 0x8012C2D0;
+gJpCache2Slots = 0x8012C2D4;
+gJpCache2Textures = 0x8012C2D8;
+sDialogueBoxCloseTimer = 0x8012C2DC;
+
+// osCreatePiManager .bss
+
+piThread = 0x8012C2E0;
+piThreadStack = 0x8012C490;
+piEventQueue = 0x8012C590;
+piEventBuf = 0x8012C5A8;
+
+// gzip .bss
+
+gzip_bit_buffer = 0x8012C5B0;
+gzip_num_bits = 0x8012C5B4;
+gHuftTablePos = 0x8012C5B8;
+
+// thread30_bgload .bss
+
+leoDiskStack = 0x8012C5C0;
+gThread30 = 0x8012C5D0;
+gThread30MesgQueue = 0x8012C780; // type:OSMesgQueue size:0x18
+gThread30Message = 0x8012C798; // type:OSMesg size:0x4
+unused_8012ACBC = 0x8012C79C;
+gThread30Stack = 0x8012C7A0; // type:u64 size:0x2000
+
+// initialize
+
+__osFinalrom = 0x8012E7A0; // type:u32 size:0x4
+
+// osSetEventMesg .bss
+
+pad_8012CCC4 = 0x8012E7A4;
+__osEventStateTab = 0x8012E7B0;
+
+// controller .bss
+
+__osContPifRam = 0x8012E830; // size:0x40
+__osContLastCmd = 0x8012E870;
+__osMaxControllers = 0x8012E871;
+__osEepromTimer = 0x8012E878;
+__osEepromTimerQ = 0x8012E898;
+__osEepromTimerMsg = 0x8012E8B0;
+
+// pfsisplug
+
+__osPfsPifRam = 0x8012E8C0; // size:0x40
+
+// siacs .bss
+
+siAccessBuf = 0x8012E900;
+__osSiAccessQueue = 0x8012E908;
+
+//conteepread
+
+__osEepPifRam = 0x8012E920; // size:0x40
+
+// vimgr
+
+viThread = 0x8012E960;
+gViMgrStack = 0x8012EB10;
+viEventQueue = 0x8012EC10;
+viEventBuf = 0x8012EC28;
+viRetraceMsg = 0x8012EC40;
+viCounterMsg = 0x8012EC58;
+retrace = 0x8012EC70;
+
+// sptask
+
+tmp_task = 0x8012EC80;
+
+// piacs
+
+piAccessBuf = 0x8012ECC0;
+__osPiAccessQueue = 0x8012ECC8;
+
+// timerintr
+
+__osBaseTimer = 0x8012ECE0; // type:OSTimer size:0x20
+__osCurrentTime = 0x8012ED00; // type:u64
+__osBaseCounter = 0x8012ED08;
+__osViIntrCount = 0x8012ED0C;
+__osTimerCounter = 0x8012ED10;
+pad_8012D238 = 0x8012ED18;
+
+// exceptasm
+
+__osThreadSave = 0x8012ED20; // type:OSThread size:0x1B0
+sDebugVersionInfoString = 0x800E8C70; // type:asciz
+sDebugBuildDateString = 0x800E8C78; // type:asciz
+sDebugUsernameString = 0x800E8C88; // type:asciz
+jpfont_init = 0x800C6464; // type:func
+jpfont_alloc_second_cache = 0x800C663C; // type:func
+jpfont_free_second_cache = 0x800C67F4; // type:func
+jpfont_select_cache = 0x800C6870; // type:func
+jpfont_load_glyph = 0x800C68CC; // type:func
+jpfont_build_glyph_dl = 0x800C6DD4; // type:func
+jpfont_draw_glyph = 0x800C7744; // type:func
+jpfont_mark_glyph_used = 0x800C7804; // type:func
+jpfont_convert_string = 0x800C7864; // type:func
+jpfont_age_caches = 0x800C78E0; // type:func
