@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure progress per version from the generated disassembly and update README.md + docs/progress.md.
+"""Measure progress per version from the generated disassembly and update docs/disassembly.md + docs/progress.md.
 
 usage: progress.py [--check]      --check only reports whether the committed numbers are current
 Needs asm/<version> and build/<version> for all versions (make -j4 check-all).
@@ -98,10 +98,10 @@ def details(rows):
 def main():
     described = descriptions()
     rows = [(v, measure(v, described)) for v in VERSIONS.values()]
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs/disassembly.md").read_text()
     head, rest = readme.split(MARK[0])
     tail = rest.split(MARK[1])[1]
-    outputs = {ROOT / "README.md": f"{head}{MARK[0]}\n{summary(rows)}\n{MARK[1]}{tail}",
+    outputs = {ROOT / "docs/disassembly.md": f"{head}{MARK[0]}\n{summary(rows)}\n{MARK[1]}{tail}",
                ROOT / "docs" / "progress.md": details(rows)}
     if "--check" in sys.argv:
         stale = [p.name for p, text in outputs.items() if not p.exists() or p.read_text() != text]

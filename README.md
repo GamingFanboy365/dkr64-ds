@@ -1,89 +1,64 @@
-# Diddy Kong Racing (N64) disassembly
+# Diddy Kong Racing 64 for Nintendo DSi
 
-A matching disassembly of all five retail builds of *Diddy Kong Racing* for the Nintendo 64.
-Every build is split into named source files and reassembles to a byte-identical ROM.
+A native port of the Nintendo 64 game *Diddy Kong Racing* to the Nintendo DSi, in progress. The game's own C code is
+compiled for the DSi's ARM9 processor; there is no emulation. The hardware-specific parts (graphics, sound, operating
+system, controllers and saves) are being rewritten for the DSi. This is not the 2007 DS remake, which serves only as a
+reference for how the game can look on the system.
 
-| `VERSION` | Release | Build stamp in the ROM | SHA-1 (big-endian `.z64`) |
-|---|---|---|---|
-| `us_v77` (default) | USA (En,Fr) 1.0 | Version 7.7 29/09/97 15.00 | `0cb115d8716dbbc2922fda38e533b9fe63bb9670` |
-| `pal_v77` | Europe (En,Fr,De) 1.0 | Version 7.7 29/09/97 15.00 | `dd5d64dd140cb7aa28404fa35abdcaba33c29260` |
-| `jpn_v79` | Japan | Version 7.9 14/10/97 19.40 | `23ba3d302025153d111416e751027cef11213a19` |
-| `us_v80` | USA (En,Fr) 1.1 | Version 8.0 27/10/97 12.30 | `6d96743d46f8c0cd0edb0ec5600b003c89b93755` |
-| `pal_v80` | Europe (En,Fr,De) 1.1 | Version 8.0 27/10/97 12.30 | `b7f628073237b3d211d40406aa0884ff8fdd70d5` |
+It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or in DS mode on other systems.
 
-## Progress
+## Status
 
-<!-- progress:begin -->
-| Version | Documentation progress | ROM match | Functions named | Functions described | Globals named |
-|---|---|---|---|---|---|
-| `us_v77` USA (En,Fr) | `████████████████████` **100.0%** | 100% | 100.0% | 100.0% | 100.0% |
-| `pal_v77` Europe (En,Fr,De) | `████████████████████` **100.0%** | 100% | 100.0% | 100.0% | 100.0% |
-| `jpn_v79` Japan | `████████████████████` **100.0%** | 100% | 100.0% | 100.0% | 100.0% |
-| `us_v80` USA (En,Fr) (Rev 1) | `████████████████████` **100.0%** | 100% | 100.0% | 100.0% | 100.0% |
-| `pal_v80` Europe (En,Fr,De) (Rev 1) | `████████████████████` **100.0%** | 100% | 100.0% | 100.0% | 100.0% |
-<!-- progress:end -->
+**Not playable yet.** There is no DSi ROM to build at this point.
 
-How these are counted: [docs/progress.md](docs/progress.md).
+| Part | State |
+|---|---|
+| Game code | Compiles for Linux (32-bit) and for the ARM9 |
+| Threads, messages, controllers, saves | Written, not yet run with the game |
+| Asset conversion from your ROM | In progress |
+| C versions of the handwritten assembly | In progress |
+| Graphics on the DS 3D hardware | In progress |
+| Audio on the DS sound channels | In progress |
+| DSi startup code and emulator tests | In progress |
+| Bottom screen | To be designed, perhaps as a HUD. There will be no touch controls |
 
-**No ROM data is included.** The assembly and assets are generated on your machine from your own dump.
+## You need your own ROM
+
+**No ROM data is included.** The port uses the European Rev 1 release, from your own dump:
+
+| Release | `VERSION` | SHA-1 (big-endian `.z64`) |
+|---|---|---|
+| Europe (En,Fr,De) 1.1 | `pal_v80` | `b7f628073237b3d211d40406aa0884ff8fdd70d5` |
+
+It runs at the 60 Hz timing of the American release.
 
 ## Building
 
-```bash
-sudo apt install make python3-venv binutils-mips-linux-gnu
-```
+Build instructions for the DSi will be added once there is something to run. The toolchain is
+[BlocksDS](https://blocksds.skylyrac.net/). `port/Makefile` is the Linux build used for debugging. It compiles the
+game but does not link yet.
 
-Put one or more of your own dumps in `baseroms/` (any name; `.z64`, `.v64`, `.n64` or zipped), then:
+## Layout
 
-```bash
-make setup
-```
-
-```bash
-make VERSION=us_v77
-```
-
-`make -j4 check-all` builds and verifies all five versions; `make help` lists the rest.
-The disassembly appears in `asm/<version>/`, with the RSP programs in `rsp/` and the boot code in `boot/`.
-
-## Extracting the assets
-
-```bash
-make assets VERSION=us_v77
-```
-
-unpacks everything in your ROM to `assets/<version>/`, in about ten seconds:
-
-| Folder | Contents |
+| Path | Contents |
 |---|---|
-| `banks/` | textures, sprites and menu pictures assembled from their tiles, and fonts as PNG; all text; levels, objects and tables as JSON |
-| `models/` | 55 level models and 390 object models as glTF (`.glb`), textured, with their animations |
-| `audio/` | 1,017 sound and instrument samples as WAV, 66 pieces of music as MIDI, and a soundfont to play them with |
+| [`game/`](game) | The game's C code, from the decompilation, with the changes the port needs |
+| [`port/`](port) | Everything that replaces the Nintendo 64's hardware and system libraries |
+| `tools/port/` | Build tools for the port |
+| [`docs/port/`](docs/port) | How the port works; start with [DESIGN.md](docs/port/DESIGN.md) |
+| [`docs/disassembly.md`](docs/disassembly.md) | The Nintendo 64 disassembly the port is built on |
 
-The E3 2002 demo of Star Fox Adventures still contains some Diddy Kong Racing files. If you have it, `make demo-assets DEMO=path/to/demo.iso`
-extracts [those files](docs/star_fox_adventures_demo.md), and only those. `make early-rom DEMO=path/to/demo.iso` puts the older graphics and menu text
-into your own ROM, playable as `build/us_v77_early.z64`.
-
-## Documentation
-
-* [ROM layout](docs/rom_layout.md) and [code map](docs/code_map.md); every function is described in
-  [`symbols/functions.tsv`](symbols/functions.tsv)
-* [Unused content](docs/unused_content.md)
-* [RSP microcode and boot code](docs/microcode.md): the graphics and audio programs and every display list command
-* Formats: [asset banks](docs/assets.md), [models](docs/formats_models.md), [audio](docs/formats_audio.md)
-* Differences between the five versions: [code](docs/versions_code.md), [assets](docs/versions_assets.md)
-* Tables: [levels](docs/data/levels.md), [objects](docs/data/objects.md), [music and sounds](docs/data/audio.md)
-* [Self checks](docs/self_checks.md): how the game detects changes to itself
-* [Diddy Kong Racing data in the Star Fox Adventures demo](docs/star_fox_adventures_demo.md): early textures, earlier menu text and
-  two level models, with an extractor
-* [Debugging](docs/debugging.md): scripted emulator runs with the symbol names
+The rest of the repository belongs to the disassembly: all five retail versions, split, named and described, with asset
+extraction. It still builds byte-identical Nintendo 64 ROMs.
 
 ## Thanks
 
-A big thank you to **[DavidSM64/Diddy-Kong-Racing](https://github.com/DavidSM64/Diddy-Kong-Racing)** and everyone
-who contributed to it. Their CC0 decompilation is the source of most symbol names, of the file splits and of many
-data structures used here, and its comments were the starting point for many function descriptions.
+* **[DavidSM64/Diddy-Kong-Racing](https://github.com/DavidSM64/Diddy-Kong-Racing)** and everyone who contributed to it.
+  Their CC0 decompilation is the game code this port compiles, and the source of most names in the disassembly.
+* The [Super Mario 64 port for the DSi](https://github.com/AngelTomkins/sm64-DSi), which showed that this kind of port is possible.
 
 ## License
 
-[CC0 1.0](LICENSE) for everything in this repository. The game itself belongs to its respective owners.
+[CC0 1.0](LICENSE) for this project's own work. The decompilation in `game/` was also released under
+[CC0 1.0](game/LICENSE.md). Many files there come from the Nintendo 64 system library and still carry Silicon Graphics
+copyright notices, so CC0 may not apply to them. The game itself belongs to its respective owners.
