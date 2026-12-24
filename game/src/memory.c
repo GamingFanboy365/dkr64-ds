@@ -26,10 +26,11 @@ s32 gFreeQueueTimer;
  */
 void mempool_init_main(void) {
 #ifdef DKR_PORT
-    static u8 sHeap[PORT_HEAP_SIZE] __attribute__((aligned(32)));
+    // Not a static array: a DSi program can only have 4 MB of static data, the rest of RAM belongs to the C heap.
+    extern void *calloc(__SIZE_TYPE__, __SIZE_TYPE__);
 
     gNumberOfMemoryPools = -1;
-    mempool_init((MemoryPoolSlot *) sHeap, sizeof(sHeap), MAIN_POOL_SLOT_COUNT);
+    mempool_init(calloc(1, PORT_HEAP_SIZE), PORT_HEAP_SIZE, MAIN_POOL_SLOT_COUNT);
 #else
     s32 ramEnd;
 
