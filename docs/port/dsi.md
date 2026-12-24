@@ -44,7 +44,8 @@ too coarse in play, ramp the stick value in `plat_pad`.
 
 - The program must end below `0x02400000`, because loaders put the DSi part of the program there. `build.mk` checks it. Take large
   buffers from the heap or mark them `TWL_BSS`.
-- The game's threads run on stacks of 24 KB in main RAM, not in DTCM. An overflow is detected at the next vertical blank
+- The game's main thread has its stack in DTCM, in the space of `main`'s. It may go on in the 8 KB below, which `coro_nds.c`
+  takes from the end of the heap. The other threads have 24 KB in main RAM. An overflow is detected at the next vertical blank
   (`stack overflow in thread N`), and `nds_stack_unused()` tells how much was never used.
 - DMA and the ARM7 see neither TCM nor the data cache.
 - libnds has one handler per interrupt. Use `nds_set_vblank_hook()` instead of `irqSet(IRQ_VBLANK, ...)`.
@@ -53,9 +54,12 @@ too coarse in play, ramp the stick value in `plat_pad`.
 - libnds handles messages from the ARM7 in a cooperative thread, which only runs when the main thread yields.
   `plat_wait_vblank` and `plat_pad` do. A loop that waits for the ARM7 must call `cothread_yield()`.
 
+- Do not create files, or call `time()`, before the ARM7 has set the date (`initClockIRQSystemTask`): libnds crashes otherwise.
+
 ## Assets
 
-`build/port/assets.bin` (11 MB) is `nitro:/assets.bin` inside the `.nds`. It does not fit into RAM next to the
+`build/port/assets.bin` (11 MB) is `nitro:/assets.bin` inside the `.nds`. The game opens the `.nds` itself, because NitroFS
+cannot read a file in more than 255 fragments; NitroFS remains for a cartridge. It does not fit into RAM next to the
 game, so `plat_asset_read` keeps the most recently used 16 KB blocks, 4 MB in all (`NDS_ASSET_CACHE_KB`), and reads the rest
 from the file. Reads of whole blocks go straight to their destination. If the cache does not fit, it is halved.
 
