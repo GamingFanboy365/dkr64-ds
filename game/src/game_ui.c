@@ -2183,6 +2183,19 @@ void hud_silver_coins(Object_Racer *racer, s32 updateRate) {
             gHudColour = COLOUR_RGBA32(128, 128, 128, 128);
         }
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_SILVER_COIN_TALLY]);
+#ifdef DKR_PORT
+        if (gHUDNumPlayers == ONE_PLAYER) { // a pile of eight has no room below the map: one, and their number
+            static const char count[9][4] = { "0/8", "1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8" };
+            HudItem text;
+            bzero(&text, sizeof(text));
+            text.text = count[racer->silverCoinCount];
+            text.x = 162;
+            text.y = 181;
+            text.colour = racer->silverCoinCount == 8 ? COLOUR_RGBA32(255, 255, 64, 255) : 0xFFFFFFFF;
+            bottom_hud(HUD_REGION_MAP, &text);
+            break;
+        }
+#endif
         gCurrentHud->entry[HUD_SILVER_COIN_TALLY].pos.y -=
             gCurrentHud->entry[HUD_SILVER_COIN_TALLY].silverCoinTally.offsetY;
     }
@@ -3461,6 +3474,9 @@ static const char *port_hud_opponent(Object_Racer *racer) {
 
 static s32 port_hud_place_of(Object_Racer *racer) {
     if (get_race_countdown()) { // as hud_race_position() does
+        if (level_type() == RACETYPE_BOSS || is_taj_challenge()) {
+            return racer->playerIndex != PLAYER_COMPUTER ? 2 : 1;
+        }
         return get_settings()->racers[racer->racerIndex].starting_position + 1;
     }
     return racer->racePosition;
@@ -4154,9 +4170,6 @@ static s32 port_hud_bottom(HudElement *hud) {
                     ? get_settings()->balloonsPtr[0]
                     : get_racer_object_by_port(PLAYER_ONE)->racer->bananas;
             x += i < 10 ? 6 : 1;
-        }
-        if (element == HUD_SILVER_COIN_TALLY) { // the game stacks them, each a little above the last
-            x += (gHudElementBase[element].pos.y - hud->pos.y) / hud->silverCoinTally.offsetY * 12;
         }
     }
 

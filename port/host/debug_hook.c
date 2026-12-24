@@ -3,7 +3,9 @@
  *   bot:1        from now on the game's own computer player holds controller 1 whenever a race runs (0: off)
  *   level:N[:V]  fades out, then loads level N (AssetLevelHeadersEnum) with vehicle V, as the game's own teleport does
  *   balloons:N   every world has N golden balloons;  flags:N:F sets the course flags of level N (1 seen, 2 won, 4 silver)
+ *   silver:N     level N is a silver coin race from now on;  taj:V  Taj's race with vehicle V, in the central area
  *   bananas:N, item:T:L  for player 1's racer: bananas; balloon type T (0 red.. 4 rainbow) at level L
+ *   clock:N      the current lap has taken N sixtieths of a second so far
  *   drive:X:Z    steers player 1 to a place; the next one follows when it is reached
  *   racer        prints player 1's state;  objects  lists what lies around: balloons, exits, characters */
 #include "structs.h"
@@ -75,6 +77,18 @@ static void command(const char *s, unsigned frame) {
         case 'f' << 8 | 'l':
             set->courseFlagsPtr[a] |= b;
             break;
+        case 'c' << 8 | 'l':
+            if (p != NULL) {
+                p->racer->lap_times[p->racer->lap] = a;
+            }
+            break;
+        case 's' << 8 | 'i':
+            set->courseFlagsPtr[a] = 3;
+            set->bosses |= 0x3E;
+            break;
+        case 't' << 8 | 'a':
+            init_racer_for_challenge(a);
+            break;
         case 'i' << 8 | 't':
             if (p != NULL) {
                 p->racer->balloon_type = a;
@@ -133,16 +147,21 @@ void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stic
     if (p == NULL || gIsPaused || p->racer->raceFinished || p->racer->exitObj != NULL || get_race_countdown() != 0) {
         return;
     }
-    if (sWayFirst != sWayLast) {
-        float x = sWay[sWayFirst % 32].x - p->trans.x_position, z = sWay[sWayFirst % 32].z - p->trans.z_position;
+    if (sWayFirst != sWayLast || is_in_time_trial()) { /* the computer only accelerates to keep up with others */
+        float x = sWay[sWayFirst % 32].x, z = sWay[sWayFirst % 32].z;
+        if (is_in_time_trial()) {
+            CheckpointNode *next = find_next_checkpoint_node(p->racer->nextCheckpoint, 0);
+            x = next->x, z = next->z;
+        }
+        x -= p->trans.x_position, z -= p->trans.z_position;
         s16 turn = (s16) (arctan2_f(x, z) - 0x8000 - p->racer->steerVisualRotation);
         int stick = -turn >> 4;
-        if (x * x + z * z < 60 * 60) {
+        if (!is_in_time_trial() && x * x + z * z < 60 * 60) {
             sWayFirst++;
             plat_log("%06u: at %d %d\n", frame, sWay[(sWayFirst - 1) % 32].x, sWay[(sWayFirst - 1) % 32].z);
         }
         *stick_x = stick > 70 ? 70 : stick < -70 ? -70 : stick;
-        if (p->racer->velocity > -(turn > 0x1800 || turn < -0x1800 ? 2.0f : 8.0f)) {
+        if (p->racer->velocity > -(turn > 0x1800 || turn < -0x1800 ? 2.0f : is_in_time_trial() ? 20.0f : 8.0f)) {
             *buttons |= A_BUTTON;
         }
         return;

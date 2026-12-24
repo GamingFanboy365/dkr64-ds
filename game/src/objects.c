@@ -47,6 +47,9 @@
 #include "video.h"
 #include "waves.h"
 #include "weather.h"
+#ifdef DKR_PORT
+#include "bottom_screen.h"
+#endif
 
 #define OBJECT_MAP_SIZE 0x3000
 #define MAX_CHECKPOINTS 60
@@ -9832,6 +9835,9 @@ void mode_init_taj_race(void) {
         levelHeader->laps = 3;
         levelHeader->race_type = RACETYPE_DEFAULT;
         hud_init_element();
+#ifdef DKR_PORT
+        bottom_hud_reset(); // other panels than in the hub
+#endif
         // clang-format off
         for (i = 0; i < ARRAY_COUNT(racer->lap_times); i++) { racer->lap_times[i] = 0; } // Must be a single line.
         // clang-format on
@@ -9977,6 +9983,9 @@ void mode_end_taj_race(s32 reason) {
     hud_audio_init();
     level_music_start(1.0f);
     gIsTajChallenge = FALSE;
+#ifdef DKR_PORT
+    bottom_hud_reset();
+#endif
 }
 
 CheckpointNode *func_800230D0(Object *obj, Object_Racer *racer) {
