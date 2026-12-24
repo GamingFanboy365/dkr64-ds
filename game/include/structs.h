@@ -391,7 +391,7 @@ typedef struct {
             u8 a;
         };
         u32 word;
-    };
+    } BIG_ENDIAN_WORDS; // the attribute does not reach nested unions by itself
 } BIG_ENDIAN_WORDS ColourRGBA; // `word` is red in the top byte on every target
 
 /* Unknown size */

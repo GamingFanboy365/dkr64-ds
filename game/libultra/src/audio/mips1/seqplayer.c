@@ -37,8 +37,8 @@
 #include <os_internal.h>
 #include <ultraerror.h>
 #include <assert.h>
-#include "seqp.h"
-#include "seq.h"
+#include "../seqp.h"
+#include "../seq.h"
 
 #if defined(__sgi)
 #define stubbed_printf

@@ -119,10 +119,23 @@ typedef struct ParticleDescriptor {
     union {
         /* 0x0A */ s16 lifeTimeRange; // Used by general particle
         struct {
+#ifdef DKR_PORT // little endian: the first field of the ROM data is in the upper bits
+            /* 0x0A */ u16 : 4;
+            /* 0x0A */ u16 line_unused_B : 6;
+            /* 0x0A */ u16 lineOrientation : 6;
+#else
             /* 0x0A */ u16 lineOrientation : 6; // Used by line particle
             /* 0x0A */ u16 line_unused_B : 6; // (Not) Used by line particle
+#endif
         };
+#ifdef DKR_PORT
+        struct {
+            /* 0x0A */ u16 : 10;
+            /* 0x0A */ u16 unused_point_field : 6;
+        };
+#else
         /* 0x0A */ u16 unused_point_field : 6; // (Not) Used by point particle
+#endif
     };
     /* 0x0C */ u8 opacity;
     /* 0x0D */ u8 opacityVel;

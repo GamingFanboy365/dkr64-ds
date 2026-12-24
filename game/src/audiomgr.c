@@ -9,6 +9,43 @@
 #include "stacks.h"
 #include "video.h"
 
+#ifdef DKR_PORT
+/* The players run on the audio thread as before. What they ask for is played by the sound hardware
+ * (port/common/audio_synth.c), so there are no command lists, output buffers or sample DMAs. */
+#include "port.h"
+#include "audio_port.h"
+
+static OSThread sAudioThread;
+static OSScClient sAudioClient;
+static OSMesgQueue sAudioFrameMsgQ;
+static OSMesg sAudioFrameMsgBuf[MAX_MESGS];
+static ALGlobals sAudioGlobals;
+
+static void __amMain(UNUSED void *arg) {
+    for (;;) {
+        osRecvMesg(&sAudioFrameMsgQ, NULL, OS_MESG_BLOCK);
+        audio_frame();
+    }
+}
+
+void amCreateAudioMgr(ALSynConfig *c, OSPri pri, OSSched *audSched) {
+    c->outputRate = OUTPUT_RATE;
+    audio_backend_init();
+    alInit(&sAudioGlobals, c);
+    osCreateMesgQueue(&sAudioFrameMsgQ, sAudioFrameMsgBuf, MAX_MESGS);
+    osScAddClient(audSched, &sAudioClient, &sAudioFrameMsgQ, OS_SC_ID_AUDIO);
+    osCreateThread(&sAudioThread, 4, __amMain, NULL, NULL, pri);
+}
+
+void audioStartThread(void) {
+    osStartThread(&sAudioThread);
+}
+
+void audioStopThread(void) {
+    osStopThread(&sAudioThread);
+}
+#else
+
 /****  type define's for structures unique to audiomgr ****/
 typedef union {
 
@@ -524,3 +561,4 @@ static void __clearAudioDMA(void) {
     nextDMA = 0; /* reset */
     audFrameCt++;
 }
+#endif

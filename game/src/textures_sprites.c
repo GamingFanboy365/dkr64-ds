@@ -1,3 +1,6 @@
+#ifdef DKR_PORT
+#include "port/common/gfx_dkr.h"
+#endif
 #include "textures_sprites.h"
 #include "asset_loading.h"
 #include "game_ui.h"
@@ -521,6 +524,15 @@ TextureHeader *load_texture(s32 id) {
         gzip_inflate((u8 *) (compressedStart + sizeof(TextureHeader)), (u8 *) tex);
         assetSize = uncompressedSize - sizeof(TextureHeader);
     }
+
+#ifdef DKR_PORT
+    // `tex` may take the place of a freed texture that the renderer still has in video memory.
+    if (gTempTextureHeader->header.isCompressed) {
+        gfx_texture_invalidate(tex, numberOfTextures * TEXTURE_GFX_SIZE + uncompressedSize);
+    } else {
+        gfx_texture_invalidate(tex, numberOfTextures * TEXTURE_GFX_SIZE + assetSize);
+    }
+#endif
 
     // Find an available slot in the texture cache and store the newly loaded texture
     slotIndex = -1;

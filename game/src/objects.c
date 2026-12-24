@@ -316,7 +316,7 @@ s32 gInitAINodes;
 s32 D_8011AF14;
 f32 gElevationHeights[5];
 s32 D_8011AF2C;
-ShadeProperties *gWorldShading; // Effectively unused.
+ShadeProperties gWorldShading; // Effectively unused.
 s32 D_8011AF34;
 s32 D_8011AF38[10];
 Object_MidiFade *D_8011AF60;
@@ -1512,7 +1512,7 @@ void track_setup_racers(Vehicle vehicle, u32 entranceID, s32 playerCount) {
             // Taj will teleport straight to the player to initiate a challenge.
             if (j) {
                 set_taj_voice_line(SOUND_VOICE_TAJ_CHALLENGE_RACE);
-                settings->tajFlags |= 1 << (j + 31);
+                settings->tajFlags |= 1 << ((j + 31) & 31);
                 set_taj_status(TAJ_TELEPORT);
                 set_next_taj_challenge_menu(j);
                 safe_mark_write_save_file(get_save_file_index());
@@ -7838,7 +7838,7 @@ UNUSED void func_8001D248(UNUSED s32 arg0, UNUSED s32 arg1, UNUSED s32 arg2) {
  * Presumably intended for level geometry, which supports shading, but never uses it.
  */
 void set_world_shading(f32 ambient, f32 diffuse, s16 angleX, s16 angleY, s16 angleZ) {
-    set_shading_properties((ShadeProperties *) &gWorldShading, ambient, diffuse, angleX, angleY, angleZ);
+    set_shading_properties(&gWorldShading, ambient, diffuse, angleX, angleY, angleZ);
 }
 
 /**

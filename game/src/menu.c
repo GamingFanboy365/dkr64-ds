@@ -1393,7 +1393,7 @@ MenuElement gRecordTimesMenuElements[9] = {
 // The length of the array must be a power of two.
 u8 gFileNameValidChars[32] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.?    ";
 
-char gCurFilenameCharBeingDrawn = '\0';
+char gCurFilenameCharBeingDrawn[2]; // drawn as a string
 s32 gEnterInitalsY = 192;
 s32 gFilenameX = 160;
 s32 gFilenameY = 120;
@@ -11731,8 +11731,8 @@ void filename_render(UNUSED s32 updateRate) {
             }
             if (charIndex < 28) {
                 set_text_font(ASSET_FONTS_BIGFONT);
-                gCurFilenameCharBeingDrawn = gFileNameValidChars[charIndex];
-                draw_text(&sMenuCurrDisplayList, x, y, &gCurFilenameCharBeingDrawn, ALIGN_MIDDLE_CENTER);
+                gCurFilenameCharBeingDrawn[0] = gFileNameValidChars[charIndex];
+                draw_text(&sMenuCurrDisplayList, x, y, gCurFilenameCharBeingDrawn, ALIGN_MIDDLE_CENTER);
             } else {
                 set_text_font(ASSET_FONTS_FUNFONT);
                 if (charIndex == 28) {

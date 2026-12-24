@@ -4,10 +4,13 @@
  *   DKR_ASSETS  converted asset image (default build/port/assets.bin)
  *   DKR_FRAMES  vertical blanks to run before exiting (default 600)
  *   DKR_INPUT   controller 1 script: "first-last:hexbuttons[:x:y],..." in vertical blanks
+ *   DKR_SHOTS   vertical blanks between screenshots (default 0: none), written to DKR_SHOT_DIR (default build/port/shots)
  *   DKR_EEPROM  save file (default: none, starts empty)
  */
+#include "gx.h"
 #include "port.h"
 #include <execinfo.h>
+#include <malloc.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -36,6 +39,7 @@ void plat_init(void) {
     struct sigaction sa = { .sa_handler = crash, .sa_flags = SA_ONSTACK };
     void *warm[1];
     backtrace(warm, 1);
+    mallopt(M_MMAP_MAX, 0); /* keep the heap below 0x80000000, as on the DSi: the game compares addresses as s32 */
     sigaltstack(&ss, NULL);
     sigaction(SIGSEGV, &sa, NULL);
     sigaction(SIGBUS, &sa, NULL);
@@ -77,7 +81,22 @@ uint64_t plat_time_us(void) {
     return (uint64_t) sVblank * 1000000 / 60;
 }
 
+static void screenshot(void) {
+    const char *every = getenv("DKR_SHOTS"), *dir = getenv("DKR_SHOT_DIR");
+    unsigned n = every ? strtoul(every, NULL, 0) : 0;
+    if (n != 0 && sVblank % n == 0) {
+        const GxStats *st = gx_soft_stats();
+        char path[512];
+        snprintf(path, sizeof(path), "%s/%06u.png", dir ? dir : "build/port/shots", sVblank);
+        if (!gx_soft_png(path)) {
+            plat_log("cannot write %s\n", path);
+        }
+        plat_log("%06u: %d polygons, %d vertices, %d dropped\n", sVblank, st->polygons, st->vertices, st->dropped);
+    }
+}
+
 void plat_wait_vblank(void) {
+    screenshot();
     if (++sVblank > sLastVblank) {
         plat_log("ran %u vertical blanks\n", sLastVblank);
         exit(0);

@@ -71,6 +71,18 @@ SoundHandle gRacerSoundMask;
 
 /******************************/
 
+#ifdef DKR_PORT
+#include "audio_port.h"
+
+/* The wave data stays in memory, where the sound channels read it. Returns its address. */
+static u8 *load_samples(u32 start, u32 end) {
+    u8 *samples = audio_backend_sample_memory(end - start);
+    asset_load(ASSET_AUDIO, (u32) samples, start, end - start);
+    audio_backend_samples_ready(samples, end - start);
+    return samples;
+}
+#endif
+
 /**
  * Allocate memory for all the audio systems, including sequence data, sound data and heaps.
  * Afterwards, set up the audio thread and start it.
@@ -90,7 +102,11 @@ void audio_init(OSSched *sc) {
     addrPtr = (s32 *) asset_table_load(ASSET_AUDIO_TABLE);
     gSoundBank = (ALBankFile *) mempool_alloc_safe(addrPtr[ASSET_AUDIO_2] - addrPtr[ASSET_AUDIO_1], COLOUR_TAG_CYAN);
     asset_load(ASSET_AUDIO, (u32) gSoundBank, addrPtr[ASSET_AUDIO_1], addrPtr[ASSET_AUDIO_2] - addrPtr[ASSET_AUDIO_1]);
+#ifdef DKR_PORT
+    alBnkfNew(gSoundBank, load_samples(addrPtr[ASSET_AUDIO_2], addrPtr[ASSET_AUDIO_3]));
+#else
     alBnkfNew(gSoundBank, asset_rom_offset(ASSET_AUDIO, addrPtr[ASSET_AUDIO_2]));
+#endif
 
     gSoundTableSize = addrPtr[ASSET_AUDIO_7] - addrPtr[ASSET_AUDIO_6];
     gSoundTable = (SoundData *) mempool_alloc_safe(gSoundTableSize, COLOUR_TAG_CYAN);
@@ -104,7 +120,11 @@ void audio_init(OSSched *sc) {
 
     gSequenceBank = (ALBankFile *) mempool_alloc_safe(addrPtr[ASSET_AUDIO_0], COLOUR_TAG_CYAN);
     asset_load(ASSET_AUDIO, (u32) gSequenceBank, 0, addrPtr[ASSET_AUDIO_0]);
+#ifdef DKR_PORT
+    alBnkfNew(gSequenceBank, load_samples(addrPtr[ASSET_AUDIO_0], addrPtr[ASSET_AUDIO_1]));
+#else
     alBnkfNew(gSequenceBank, asset_rom_offset(ASSET_AUDIO, addrPtr[ASSET_AUDIO_0]));
+#endif
     gSequenceTable = (ALSeqFile *) alHeapAlloc(&gALHeap, 1, 4);
     asset_load(ASSET_AUDIO, (u32) gSequenceTable, addrPtr[ASSET_AUDIO_4], 4);
 

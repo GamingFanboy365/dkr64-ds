@@ -1,0 +1,86 @@
+# The DSi program
+
+    make -f port/nds/Makefile -j3        # build/port/nds/dkr64ds.nds
+    make -f port/nds/test/Makefile       # build/port/nds-test/ndstest.nds, a test of the platform layer
+
+`port/nds/build.mk` has the rules and describes its variables; the two makefiles only list sources. Files in `port/nds/` are
+compiled against libnds, all others with the game's flags. Only the former use short enums, so no struct that both sides use may
+contain an enum.
+
+| File | Contents |
+|---|---|
+| `port/nds/arm9/platform_nds.c` | `plat_*` from `port.h`: buttons, clock, assets, save data, log, panic screen |
+| `port/nds/arm9/coro_nds.c` | Stacks and switching for the game's threads |
+| `port/nds/arm7/main.c` | ARM7: input, power button, SD card; calls `audio7_init` once and `audio7_update` every vertical blank |
+| `port/nds/test/` | Test program: 3D, asset file, RAM, cache, threads, save file, sound, buttons |
+
+## Buttons
+
+There are no touch controls. The table in `platform_nds.c` is the only place to change this.
+
+| DSi | N64 | Use |
+|---|---|---|
+| D-pad | Stick at 80 (the game limits it to 70) | Steer, menus |
+| A | A | Accelerate, confirm |
+| B | B | Brake, back |
+| R | R | Hop, drift |
+| L | Z | Use item |
+| X | C up | Camera distance |
+| Y | C down | Course arrows; in multiplayer the position display |
+| SELECT | C right | Change the HUD |
+| START | START | Pause |
+
+The N64's L, C left and D-pad do nothing in the finished game. Steering is all or nothing; if that proves
+too coarse in play, ramp the stick value in `plat_pad`.
+
+## Memory
+
+| Address | Size | Contents |
+|---|---|---|
+| `0x01FF0000` | 32 KB | ITCM: `*.itcm.c`, `ITCM_CODE`. Never misses the cache |
+| `0x02000000` | below 4 MB | Code and static data |
+| up to `0x02E80000` | the rest | C heap: game pool, asset cache, thread stacks |
+| `0x02FF4000` | 16 KB | DTCM: 4 KB for `DTCM_DATA` and `DTCM_BSS` (`DTCM_DATA_SIZE`), the rest is the stack of `main` |
+| `0x0C000000` | 16 MB | The same main RAM, uncached (`memUncached`) |
+
+- The program must end below `0x02400000`, because loaders put the DSi part of the program there. `build.mk` checks it. Take large
+  buffers from the heap or mark them `TWL_BSS`.
+- The game's threads run on stacks of 24 KB in main RAM, not in DTCM. An overflow is detected at the next vertical blank
+  (`stack overflow in thread N`), and `nds_stack_unused()` tells how much was never used.
+- DMA and the ARM7 see neither TCM nor the data cache.
+- libnds has one handler per interrupt. Use `nds_set_vblank_hook()` instead of `irqSet(IRQ_VBLANK, ...)`.
+- `VRAM_H` belongs to the text console on the bottom screen.
+- Timer 3 of both CPUs is libnds's clock, timer 2 its task system.
+- libnds handles messages from the ARM7 in a cooperative thread, which only runs when the main thread yields.
+  `plat_wait_vblank` and `plat_pad` do. A loop that waits for the ARM7 must call `cothread_yield()`.
+
+## Assets
+
+`build/port/assets.bin` (11 MB) is `nitro:/assets.bin` inside the `.nds`. It does not fit into RAM next to the
+game, so `plat_asset_read` keeps the most recently used 16 KB blocks, 4 MB in all (`NDS_ASSET_CACHE_KB`), and reads the rest
+from the file. Reads of whole blocks go straight to their destination. If the cache does not fit, it is halved.
+
+## Save data
+
+512 bytes, the N64's 4 Kbit EEPROM, in `<name of the .nds>.sav` next to the `.nds`, or else in `sd:/dkr64ds.sav`. The file is
+one sector, is written only when something changed, and is overwritten in place. Without a writable card the game runs and forgets
+its progress at power-off; the log says so. A failed write is tried again at the next save.
+
+## Starting it on a console
+
+The `.nds` has to learn its own path to find the assets.
+
+| Loader | How it tells | Notes |
+|---|---|---|
+| TWiLight Menu++ | `argv` | Recognises BlocksDS programs as homebrew by their startup code and starts them directly, without nds-bootstrap. Set the per-game option to DSi mode if it is not the default |
+| nds-hb-menu | `argv` | |
+| Unlaunch | DSi device list | Short path: 8.3 names, 64 characters at most |
+| hiyaCFW, installed titles | DSi device list | The NAND is read-only for us, so the save goes to the SD card |
+| nds-bootstrap | | Not needed. For retail ROMs and old homebrew |
+| DS flashcards | | Start in DS mode: not supported |
+
+Header: unit code 3 (DSi only), title ID `00030004` (BlocksDS's default since 1.14.2), game code `####` (homebrew), and BlocksDS's
+default access flags, which include the SD card. The clock is set to 134 MHz at start whatever the loader left.
+
+None of this has been tried on a console yet. The table comes from BlocksDS's documentation and from the source of libnds
+and TWiLight Menu++.

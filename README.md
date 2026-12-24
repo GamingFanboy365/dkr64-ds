@@ -9,34 +9,37 @@ It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or i
 
 ## Status
 
-**Not playable yet.** There is no DSi ROM to build at this point.
+**Not playable yet.** The intro, the menus and driving around Timber's Island work in a Linux test build that models
+the DS 3D hardware in software. There is no complete DSi ROM to build at this point.
 
 | Part | State |
 |---|---|
 | Game code | Compiles for Linux (32-bit) and for the ARM9 |
-| Threads, messages, controllers, saves | Written, not yet run with the game |
-| Asset conversion from your ROM | In progress |
-| C versions of the handwritten assembly | In progress |
-| Graphics on the DS 3D hardware | In progress |
-| Audio on the DS sound channels | In progress |
-| DSi startup code and emulator tests | In progress |
+| Threads, messages, controllers, saves | Written; the game runs on them in the Linux build. Saving is untested |
+| Asset conversion from your ROM | Done |
+| C versions of the handwritten assembly | Working; being tested and made faster |
+| Graphics on the DS 3D hardware | Working in the software model; the DSi driver is in progress |
+| Audio on the DS sound channels | Produces sound; being tested |
+| DSi startup code | Works in an emulator. Nothing has run on a real DSi |
 | Bottom screen | To be designed, perhaps as a HUD. There will be no touch controls |
 
 ## You need your own ROM
 
-**No ROM data is included.** The port uses the European Rev 1 release, from your own dump:
+**No ROM data is included.** Put your own dump of one of these releases in `baseroms/`; the result is the same with
+either, because both hold the same game data:
 
 | Release | `VERSION` | SHA-1 (big-endian `.z64`) |
 |---|---|---|
-| Europe (En,Fr,De) 1.1 | `pal_v80` | `b7f628073237b3d211d40406aa0884ff8fdd70d5` |
+| USA (En,Fr) 1.1 (Rev 1) | `us_v80` | `6d96743d46f8c0cd0edb0ec5600b003c89b93755` |
+| Europe (En,Fr,De) 1.1 (Rev 1) | `pal_v80` | `b7f628073237b3d211d40406aa0884ff8fdd70d5` |
 
-It runs at the 60 Hz timing of the American release.
+The first USA and European releases (1.0) and the Japanese release are not supported. The game runs at
+the 60 Hz timing of the American release.
 
 ## Building
 
 Build instructions for the DSi will be added once there is something to run. The toolchain is
-[BlocksDS](https://blocksds.skylyrac.net/). `port/Makefile` is the Linux build used for debugging. It compiles the
-game but does not link yet.
+[BlocksDS](https://blocksds.skylyrac.net/). `port/Makefile` is the Linux build used for debugging.
 
 ## Layout
 
@@ -61,4 +64,5 @@ extraction. It still builds byte-identical Nintendo 64 ROMs.
 
 [CC0 1.0](LICENSE) for this project's own work. The decompilation in `game/` was also released under
 [CC0 1.0](game/LICENSE.md). Many files there come from the Nintendo 64 system library and still carry Silicon Graphics
-copyright notices, so CC0 may not apply to them. The game itself belongs to its respective owners.
+copyright notices, so CC0 may not apply to them. `tools/port/emu/` is a test tool based on melonDS, under the GNU GPL
+version 3 or later; no part of it goes into the game. The game itself belongs to its respective owners.

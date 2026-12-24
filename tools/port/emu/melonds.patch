@@ -1,0 +1,709 @@
+diff --git a/src/ARM.cpp b/src/ARM.cpp
+index 3937a99..ed4ebfa 100644
+--- a/src/ARM.cpp
++++ b/src/ARM.cpp
+@@ -23,6 +23,7 @@
+ #include "DSi.h"
+ #include "ARM.h"
+ #include "ARMInterpreter.h"
++#include "ARM_InstrInfo.h"
+ #include "AREngine.h"
+ #include "ARMJIT.h"
+ #include "Platform.h"
+@@ -549,6 +550,7 @@ void ARM::TriggerIRQ()
+ 
+ void ARMv5::PrefetchAbort()
+ {
++    Platform::GuestException(0, Platform::Guest_PrefetchAbort, R[15] - ((CPSR & 0x20) ? 2 : 4), 0);
+     Log(LogLevel::Warn, "ARM9: prefetch abort (%08X)\n", R[15]);
+ 
+     u32 oldcpsr = CPSR;
+@@ -572,6 +574,7 @@ void ARMv5::PrefetchAbort()
+ 
+ void ARMv5::DataAbort()
+ {
++    Platform::GuestException(0, Platform::Guest_DataAbort, R[15] - ((CPSR & 0x20) ? 4 : 8), DataRegion);
+     Log(LogLevel::Warn, "ARM9: data abort (%08X)\n", R[15]);
+ 
+     u32 oldcpsr = CPSR;
+@@ -589,6 +592,25 @@ void ARM::CheckGdbIncoming()
+     GdbCheckA();
+ }
+ 
++// dsi-run: the ARM9E-S stalls when an instruction uses the result of the load just before it
++template <bool thumb>
++void ARMv5::CheckInterlock()
++{
++    ARMInstrInfo::Info info = ARMInstrInfo::Decode(thumb, 0, thumb ? (CurInstr & 0xFFFF) : CurInstr, false);
++    if (info.SrcRegs & LoadReg)
++    {
++        Cycles += LoadPenalty;
++        StatInterlock += LoadPenalty;
++    }
++    LoadReg = 0;
++}
++
++void ARMv5::TakeSample()
++{
++    Platform::GuestSample(R[15] - ((CPSR & 0x20) ? 4 : 8), R[14], Halted != 0);
++    while (SampleNext <= NDS.ARM9Timestamp) SampleNext += SamplePeriod;
++}
++
+ template <CPUExecuteMode mode>
+ void ARMv5::Execute()
+ {
+@@ -609,6 +631,7 @@ void ARMv5::Execute()
+         }
+         else
+         {
++            if (NDS.ARM9Timestamp < NDS.ARM9Target) NDS.StatIdle9 += NDS.ARM9Target - NDS.ARM9Timestamp;
+             NDS.ARM9Timestamp = NDS.ARM9Target;
+             return;
+         }
+@@ -647,6 +670,7 @@ void ARMv5::Execute()
+                     if ((Halted == 1 || IdleLoop) && NDS.ARM9Timestamp < NDS.ARM9Target)
+                     {
+                         Cycles = 0;
++                        NDS.StatIdle9 += NDS.ARM9Target - NDS.ARM9Timestamp;
+                         NDS.ARM9Timestamp = NDS.ARM9Target;
+                     }
+                     IdleLoop = 0;
+@@ -668,6 +692,7 @@ void ARMv5::Execute()
+                 NextInstr[0] = NextInstr[1];
+                 if (R[15] & 0x2) { NextInstr[1] >>= 16; CodeCycles = 0; }
+                 else             NextInstr[1] = CodeRead32(R[15], false);
++                if (LoadReg) CheckInterlock<true>();
+ 
+                 // actually execute
+                 u32 icode = (CurInstr >> 6) & 0x3FF;
+@@ -683,6 +708,7 @@ void ARMv5::Execute()
+                 CurInstr = NextInstr[0];
+                 NextInstr[0] = NextInstr[1];
+                 NextInstr[1] = CodeRead32(R[15], false);
++                if (LoadReg) CheckInterlock<false>();
+ 
+                 // actually execute
+                 if (CheckCondition(CurInstr >> 28))
+@@ -698,11 +724,15 @@ void ARMv5::Execute()
+                     AddCycles_C();
+             }
+ 
++            StatInstrs++;
++            if (NDS.ARM9Timestamp >= SampleNext) TakeSample();
++
+             // TODO optimize this shit!!!
+             if (Halted)
+             {
+                 if (Halted == 1 && NDS.ARM9Timestamp < NDS.ARM9Target)
+                 {
++                    NDS.StatIdle9 += NDS.ARM9Target - NDS.ARM9Timestamp;
+                     NDS.ARM9Timestamp = NDS.ARM9Target;
+                 }
+                 break;
+diff --git a/src/ARM.h b/src/ARM.h
+index 88f970b..ffa0682 100644
+--- a/src/ARM.h
++++ b/src/ARM.h
+@@ -316,6 +316,35 @@ public:
+     u32 RandomLineIndex();
+ 
+     void ICacheLookup(u32 addr);
++
++    // dsi-run: cache and write buffer model (interpreter only), see tools/port/emu/README.md
++    bool CacheModel = false;
++    u8 DCache[0x1000];
++    u32 DCacheTags[32*4];   // address of the line | flags
++    enum { DC_Valid = 1, DC_DirtyLo = 2, DC_DirtyHi = 4 };
++    u64 WBuffer[16];        // time at which each write buffer slot becomes free
++    u32 WBufferPos;
++    u64 WBufferEnd;         // time at which the write buffer is empty
++    u32 WBufferNext;        // address following the last buffered write
++    u32 LoadReg;            // registers written by the previous load instruction
++    u32 LoadPenalty;
++    u64 StatICMiss = 0, StatDCMiss = 0, StatWrites = 0, StatWBStall = 0, StatInterlock = 0, StatInstrs = 0;
++    u64 SampleNext = ~0ull;
++    u32 SamplePeriod = 0;
++
++    void DCacheReset();
++    int DCacheFind(u32 addr) const;
++    int DCacheFill(u32 addr, u64 now, u32& cycles);
++    void DCacheClean(u32 line, u64 now);
++    u32 DCacheOp(u32 id, u32 val);
++    u32 BufferedWrite(u32 addr, u32 bytes, u64 now);
++    u32 WaitWriteBuffer(u64 now) const;
++    template<typename T> void ModelRead(u32 addr, u32* val, bool seq);
++    template<typename T> void ModelWrite(u32 addr, T val, bool seq);
++    void LoadInterlock(u32 penalty);
++    template<bool thumb> void CheckInterlock();
++    void TakeSample();
++    u8 DebugRead8(u32 addr);
+     void ICacheInvalidateByAddr(u32 addr);
+     void ICacheInvalidateAll();
+ 
+diff --git a/src/ARMInterpreter.cpp b/src/ARMInterpreter.cpp
+index a5726e5..b25a0cf 100644
+--- a/src/ARMInterpreter.cpp
++++ b/src/ARMInterpreter.cpp
+@@ -36,6 +36,7 @@ namespace melonDS::ARMInterpreter
+ 
+ void A_UNK(ARM* cpu)
+ {
++    Platform::GuestException(cpu->Num, Platform::Guest_Undefined, cpu->R[15]-8, cpu->CurInstr);
+     Log(LogLevel::Warn, "undefined ARM%d instruction %08X @ %08X\n", cpu->Num?7:9, cpu->CurInstr, cpu->R[15]-8);
+ #ifdef GDBSTUB_ENABLED
+     cpu->GdbStub.Enter(cpu->GdbStub.IsConnected(), Gdb::TgtStatus::FaultInsn, cpu->R[15]-8);
+@@ -54,6 +55,7 @@ void A_UNK(ARM* cpu)
+ 
+ void T_UNK(ARM* cpu)
+ {
++    Platform::GuestException(cpu->Num, Platform::Guest_Undefined, cpu->R[15]-4, cpu->CurInstr);
+     Log(LogLevel::Warn, "undefined THUMB%d instruction %04X @ %08X\n", cpu->Num?7:9, cpu->CurInstr, cpu->R[15]-4);
+ #ifdef GDBSTUB_ENABLED
+     cpu->GdbStub.Enter(cpu->GdbStub.IsConnected(), Gdb::TgtStatus::FaultInsn, cpu->R[15]-4);
+diff --git a/src/CP15.cpp b/src/CP15.cpp
+index 9fa0281..3997a1e 100644
+--- a/src/CP15.cpp
++++ b/src/CP15.cpp
+@@ -59,6 +59,7 @@ void ARMv5::CP15Reset()
+     memset(ICache, 0, 0x2000);
+     ICacheInvalidateAll();
+     memset(ICacheCount, 0, 64);
++    DCacheReset();
+ 
+     PU_CodeCacheable = 0;
+     PU_DataCacheable = 0;
+@@ -383,24 +384,18 @@ void ARMv5::ICacheLookup(u32 addr)
+ 
+     line += id;
+ 
++    // dsi-run: only the tags are modelled, code is always read from memory
+     addr &= ~0x1F;
+     u8* ptr = &ICache[line << 5];
+-
+-    if (CodeMem.Mem)
+-    {
+-        memcpy(ptr, &CodeMem.Mem[addr & CodeMem.Mask], 32);
+-    }
+-    else
+-    {
+-        for (int i = 0; i < 32; i+=4)
+-            *(u32*)&ptr[i] = NDS.ARM9Read32(addr+i);
+-    }
++    u64 now = NDS.ARM9Timestamp + Cycles;
+ 
+     ICacheTags[line] = tag;
+ 
+     // ouch :/
+     //printf("cache miss %08X: %d/%d\n", addr, NDS::ARM9MemTimings[addr >> 14][2], NDS::ARM9MemTimings[addr >> 14][3]);
+-    CodeCycles = (NDS.ARM9MemTimings[addr >> 14][2] + (NDS.ARM9MemTimings[addr >> 14][3] * 7)) << NDS.ARM9ClockShift;
++    CodeCycles = WaitWriteBuffer(now)
++        + ((NDS.ARM9MemTimings[addr >> 14][2] + (NDS.ARM9MemTimings[addr >> 14][3] * 7)) << NDS.ARM9ClockShift);
++    StatICMiss++;
+     CurICacheLine = ptr;
+ }
+ 
+@@ -619,18 +614,15 @@ void ARMv5::CP15Write(u32 id, u32 val)
+         return;
+ 
+ 
+-    case 0x761:
+-        //printf("inval data cache %08X\n", val);
+-        return;
+-    case 0x762:
+-        //printf("inval data cache SI\n");
+-        return;
+-
+-    case 0x7A1:
+-        //printf("flush data cache %08X\n", val);
+-        return;
+-    case 0x7A2:
+-        //printf("flush data cache SI\n");
++    case 0x760: // invalidate data cache
++    case 0x761: // ... by address
++    case 0x762: // ... by index
++    case 0x7A1: // clean by address
++    case 0x7A2: // ... by index
++    case 0x7E1: // clean and invalidate by address
++    case 0x7E2: // ... by index
++    case 0x7A4: // drain write buffer
++        if (CacheModel) Cycles += DCacheOp(id, val);
+         return;
+ 
+ 
+@@ -778,6 +770,217 @@ u32 ARMv5::CP15Read(u32 id) const
+ }
+ 
+ 
++// ---- dsi-run: data cache, write buffer and interlock model ----
++//
++// ARM946E-S: 4KB data cache, 4 ways, 32 byte lines, read allocate only, write back or write through, one dirty
++// bit per half line. Contents are modelled too, so that missing cache maintenance shows up as it does on the console.
++// Bus timings are those of ARM9MemTimings (GBATEK).
++
++void ARMv5::DCacheReset()
++{
++    memset(DCache, 0, sizeof(DCache));
++    memset(DCacheTags, 0, sizeof(DCacheTags));
++    memset(WBuffer, 0, sizeof(WBuffer));
++    WBufferPos = 0;
++    WBufferEnd = 0;
++    WBufferNext = 0;
++    LoadReg = 0;
++    LoadPenalty = 0;
++}
++
++int ARMv5::DCacheFind(u32 addr) const
++{
++    u32 set = ((addr >> 5) & 0x1F) << 2;
++    u32 line = addr & ~0x1F;
++    for (int i = 0; i < 4; i++)
++    {
++        u32 tag = DCacheTags[set+i];
++        if ((tag & DC_Valid) && (tag & ~0x1F) == line) return set+i;
++    }
++    return -1;
++}
++
++u32 ARMv5::WaitWriteBuffer(u64 now) const
++{
++    u64 start = WBufferEnd > now ? WBufferEnd : now;
++    // bus accesses start on a bus clock
++    u64 mask = (1 << NDS.ARM9ClockShift) - 1;
++    start = (start + mask) & ~mask;
++    return (u32)(start - now);
++}
++
++// returns the cycles for which the CPU is stalled
++u32 ARMv5::BufferedWrite(u32 addr, u32 bytes, u64 now)
++{
++    // the buffer has 16 entries, shared by addresses and data
++    bool seq = (addr == WBufferNext) && (WBufferEnd > now) && (addr & 0x1F);
++    u32 slots = seq ? 1 : 2;
++    u8* t = NDS.ARM9MemTimings[addr >> 14];
++    u32 dur = seq ? (bytes == 4 ? t[3] : t[1]) : (bytes == 4 ? t[2] : t[0]);
++    u64 begin = now;
++    while (slots--)
++    {
++        if (WBuffer[WBufferPos] > now) now = WBuffer[WBufferPos];
++        u64 start = WBufferEnd > now ? WBufferEnd : now + WaitWriteBuffer(now);
++        if (!slots) WBufferEnd = start + (dur << NDS.ARM9ClockShift);
++        WBuffer[WBufferPos] = start + (dur << NDS.ARM9ClockShift);
++        WBufferPos = (WBufferPos + 1) & 15;
++    }
++    WBufferNext = addr + bytes;
++    StatWrites++;
++    StatWBStall += now - begin;
++    return (u32)(now - begin);
++}
++
++void ARMv5::DCacheClean(u32 line, u64 now)
++{
++    u32 tag = DCacheTags[line];
++    u32 addr = tag & ~0x1F;
++    for (int half = 0; half < 2; half++)
++    {
++        if (!(tag & (half ? DC_DirtyHi : DC_DirtyLo))) continue;
++        for (int i = half*16; i < half*16+16; i += 4)
++        {
++            BusWrite32(addr+i, *(u32*)&DCache[(line<<5) + i]);
++            now += BufferedWrite(addr+i, 4, now);
++        }
++    }
++    DCacheTags[line] = tag & ~(DC_DirtyLo | DC_DirtyHi);
++}
++
++int ARMv5::DCacheFill(u32 addr, u64 now, u32& cycles)
++{
++    u32 set = ((addr >> 5) & 0x1F) << 2;
++    addr &= ~0x1F;
++    int line = -1;
++    for (int i = 0; i < 4; i++)
++        if (!(DCacheTags[set+i] & DC_Valid)) { line = set+i; break; }
++    if (line < 0) line = set + RandomLineIndex();
++
++    u8* t = NDS.ARM9MemTimings[addr >> 14];
++    cycles = WaitWriteBuffer(now) + ((t[2] + t[3]*7) << NDS.ARM9ClockShift);
++    StatDCMiss++;
++
++    if ((DCacheTags[line] & (DC_DirtyLo | DC_DirtyHi)))
++        DCacheClean(line, now + cycles); // the victim leaves through the write buffer
++
++    u32* dst = (u32*)&DCache[line<<5];
++    if ((addr >> 24) == 2)
++        memcpy(dst, &NDS.MainRAM[addr & NDS.MainRAMMask], 32);
++    else
++        for (int i = 0; i < 8; i++) dst[i] = BusRead32(addr + i*4);
++    DCacheTags[line] = addr | DC_Valid;
++    return line;
++}
++
++u32 ARMv5::DCacheOp(u32 id, u32 val)
++{
++    u64 now = NDS.ARM9Timestamp + Cycles;
++    if (id == 0x7A4) return WaitWriteBuffer(now);
++    if (id == 0x760)
++    {
++        for (int i = 0; i < 32*4; i++) DCacheTags[i] = 0;
++        return 0;
++    }
++
++    int line;
++    if (id & 1) line = DCacheFind(val);
++    else        line = (((val >> 5) & 0x1F) << 2) | (val >> 30);
++    if (line < 0) return 0;
++
++    u64 before = StatWBStall;
++    if ((id & 0xF0) != 0x60) DCacheClean(line, now);
++    if ((id & 0xF0) != 0xA0) DCacheTags[line] = 0;
++    return (u32)(StatWBStall - before);
++}
++
++u8 ARMv5::DebugRead8(u32 addr)
++{
++    if (addr < ITCMSize) return ITCM[addr & (ITCMPhysicalSize - 1)];
++    if ((addr & DTCMMask) == DTCMBase) return DTCM[addr & (DTCMPhysicalSize - 1)];
++    if (CacheModel)
++    {
++        int line = DCacheFind(addr);
++        if (line >= 0) return DCache[(line<<5) + (addr & 0x1F)];
++    }
++    return BusRead8(addr);
++}
++
++void ARMv5::LoadInterlock(u32 penalty)
++{
++    if (CPSR & 0x20)
++    {
++        u32 op = (CurInstr >> 12) & 0xF;
++        if (op == 0xB || op == 0xC) return; // POP, LDMIA
++        LoadReg = (op == 4 || op == 9) ? (1 << ((CurInstr >> 8) & 7)) : (1 << (CurInstr & 7));
++    }
++    else
++    {
++        if ((CurInstr & 0x0E000000) == 0x08000000) return; // LDM
++        LoadReg = 1 << ((CurInstr >> 12) & 0xF);
++        if (penalty == 2 && (CurInstr & 0x0E0000F0) == 0x000000D0) penalty = 1; // LDRD
++    }
++    LoadPenalty = penalty;
++}
++
++template<typename T> void ARMv5::ModelRead(u32 addr, u32* val, bool seq)
++{
++    u8 pu = PU_Map[addr >> 12];
++    if (!seq) DataCycles = 0;
++    u64 now = NDS.ARM9Timestamp + Cycles + DataCycles;
++
++    if (pu & 0x10)
++    {
++        int line = DCacheFind(addr);
++        u32 cycles = 1;
++        if (line < 0) line = DCacheFill(addr, now, cycles);
++        *val = 0;
++        memcpy(val, &DCache[(line<<5) + (addr & 0x1F)], sizeof(T));
++        DataCycles += cycles;
++        return;
++    }
++
++    if (sizeof(T) == 1)      *val = BusRead8(addr);
++    else if (sizeof(T) == 2) *val = BusRead16(addr);
++    else                     *val = BusRead32(addr);
++    if (seq) DataCycles += MemTimings[addr >> 12][3];
++    else     DataCycles += WaitWriteBuffer(now) + MemTimings[addr >> 12][sizeof(T) == 4 ? 2 : 1];
++}
++
++template<typename T> void ARMv5::ModelWrite(u32 addr, T val, bool seq)
++{
++    u8 pu = PU_Map[addr >> 12];
++    if (!seq) DataCycles = 0;
++    u64 now = NDS.ARM9Timestamp + Cycles + DataCycles;
++
++    if (pu & 0x10)
++    {
++        int line = DCacheFind(addr);
++        if (line >= 0)
++        {
++            memcpy(&DCache[(line<<5) + (addr & 0x1F)], &val, sizeof(T));
++            if (pu & 0x20) // write back
++            {
++                DCacheTags[line] |= (addr & 0x10) ? DC_DirtyHi : DC_DirtyLo;
++                DataCycles += 1;
++                return;
++            }
++        }
++    }
++
++    if (sizeof(T) == 1)      BusWrite8(addr, val);
++    else if (sizeof(T) == 2) BusWrite16(addr, val);
++    else                     BusWrite32(addr, val);
++
++    if (pu & 0x30)
++        DataCycles += 1 + BufferedWrite(addr, sizeof(T), now);
++    else if (seq)
++        DataCycles += MemTimings[addr >> 12][3];
++    else
++        DataCycles += WaitWriteBuffer(now) + MemTimings[addr >> 12][sizeof(T) == 4 ? 2 : 1];
++}
++
++
+ // TCM are handled here.
+ // TODO: later on, handle PU, and maybe caches
+ 
+@@ -802,7 +1005,10 @@ u32 ARMv5::CodeRead32(u32 addr, bool branch)
+     if (CodeCycles == 0xFF) // cached memory. hax
+     {
+         if (branch || !(addr & 0x1F))
+-            CodeCycles = kCodeCacheTiming;//ICacheLookup(addr);
++        {
++            if (CacheModel) ICacheLookup(addr);
++            else            CodeCycles = kCodeCacheTiming;
++        }
+         else
+             CodeCycles = 1;
+ 
+@@ -817,8 +1023,10 @@ u32 ARMv5::CodeRead32(u32 addr, bool branch)
+ 
+ void ARMv5::DataRead8(u32 addr, u32* val)
+ {
++    if (CacheModel) LoadInterlock(2);
+     if (!(PU_Map[addr>>12] & 0x01))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -838,14 +1046,17 @@ void ARMv5::DataRead8(u32 addr, u32* val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelRead<u8>(addr, val, false); return; }
+     *val = BusRead8(addr);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+ 
+ void ARMv5::DataRead16(u32 addr, u32* val)
+ {
++    if (CacheModel) LoadInterlock(2);
+     if (!(PU_Map[addr>>12] & 0x01))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -867,14 +1078,17 @@ void ARMv5::DataRead16(u32 addr, u32* val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelRead<u16>(addr, val, false); return; }
+     *val = BusRead16(addr);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+ 
+ void ARMv5::DataRead32(u32 addr, u32* val)
+ {
++    if (CacheModel) LoadInterlock(1);
+     if (!(PU_Map[addr>>12] & 0x01))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -896,6 +1110,7 @@ void ARMv5::DataRead32(u32 addr, u32* val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelRead<u32>(addr, val, false); return; }
+     *val = BusRead32(addr);
+     DataCycles = MemTimings[addr >> 12][2];
+ }
+@@ -917,6 +1132,7 @@ void ARMv5::DataRead32S(u32 addr, u32* val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelRead<u32>(addr, val, true); return; }
+     *val = BusRead32(addr);
+     DataCycles += MemTimings[addr >> 12][3];
+ }
+@@ -925,6 +1141,7 @@ void ARMv5::DataWrite8(u32 addr, u8 val)
+ {
+     if (!(PU_Map[addr>>12] & 0x02))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -945,6 +1162,7 @@ void ARMv5::DataWrite8(u32 addr, u8 val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelWrite<u8>(addr, val, false); return; }
+     BusWrite8(addr, val);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+@@ -953,6 +1171,7 @@ void ARMv5::DataWrite16(u32 addr, u16 val)
+ {
+     if (!(PU_Map[addr>>12] & 0x02))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -975,6 +1194,7 @@ void ARMv5::DataWrite16(u32 addr, u16 val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelWrite<u16>(addr, val, false); return; }
+     BusWrite16(addr, val);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+@@ -983,6 +1203,7 @@ void ARMv5::DataWrite32(u32 addr, u32 val)
+ {
+     if (!(PU_Map[addr>>12] & 0x02))
+     {
++        DataRegion = addr;
+         DataAbort();
+         return;
+     }
+@@ -1005,6 +1226,7 @@ void ARMv5::DataWrite32(u32 addr, u32 val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelWrite<u32>(addr, val, false); return; }
+     BusWrite32(addr, val);
+     DataCycles = MemTimings[addr >> 12][2];
+ }
+@@ -1029,6 +1251,7 @@ void ARMv5::DataWrite32S(u32 addr, u32 val)
+         return;
+     }
+ 
++    if (CacheModel) { ModelWrite<u32>(addr, val, true); return; }
+     BusWrite32(addr, val);
+     DataCycles += MemTimings[addr >> 12][3];
+ }
+diff --git a/src/DSi.cpp b/src/DSi.cpp
+index 86dea3a..631b44c 100644
+--- a/src/DSi.cpp
++++ b/src/DSi.cpp
+@@ -1617,7 +1617,7 @@ u32 DSi::ARM9Read32(u32 addr)
+     case 0x02000000:
+         // HACK to bypass region locking
+         // TODO: make optional
+-        if (addr == 0x02FE71B0) return 0xFFFFFFFF;
++        // dsi-run: removed, homebrew uses this address as ordinary RAM
+         break;
+ 
+     case 0x03000000:
+diff --git a/src/NDS.cpp b/src/NDS.cpp
+index cd88ec2..90886ff 100644
+--- a/src/NDS.cpp
++++ b/src/NDS.cpp
+@@ -258,6 +258,8 @@ void NDS::InitTimings()
+ 
+     SetARM9RegionTimings(0xFFFF0, 0x100000, Mem9_BIOS,    32, 1, 1); // BIOS
+     SetARM9RegionTimings(0x02000, 0x03000,  Mem9_MainRAM, 16, 8, 1);     // main RAM
++    if (ConsoleType == 1)
++        SetARM9RegionTimings(0x0C000, 0x0D000,  Mem9_MainRAM, 16, 8, 1); // dsi-run: DSi mirror of main RAM
+     SetARM9RegionTimings(0x03000, 0x04000,  Mem9_WRAM,    32, 1, 1); // ARM9/shared WRAM
+     SetARM9RegionTimings(0x04000, 0x05000,  Mem9_IO,      32, 1, 1); // IO
+     SetARM9RegionTimings(0x05000, 0x06000,  Mem9_Pal,     16, 1, 1); // palette
+@@ -988,10 +990,13 @@ u32 NDS::RunFrame()
+                     // GXFIFO stall
+                     s32 cycles = GPU.GPU3D.CyclesToRunFor();
+ 
++                    u64 before = ARM9Timestamp;
+                     ARM9Timestamp = std::min(ARM9Target, ARM9Timestamp+(cycles<<ARM9ClockShift));
++                    StatGXStall9 += ARM9Timestamp - before;
+                 }
+                 else if (CPUStop & CPUStop_DMA9)
+                 {
++                    u64 before = ARM9Timestamp;
+                     DMAs[0].Run();
+                     if (!(CPUStop & CPUStop_GXStall)) DMAs[1].Run();
+                     if (!(CPUStop & CPUStop_GXStall)) DMAs[2].Run();
+@@ -1001,6 +1006,7 @@ u32 NDS::RunFrame()
+                         auto& dsi = dynamic_cast<melonDS::DSi&>(*this);
+                         dsi.RunNDMAs(0);
+                     }
++                    StatDMA9 += ARM9Timestamp - before;
+                 }
+                 else
+                 {
+@@ -1562,7 +1568,7 @@ void NDS::NocashPrint(u32 ncpu, u32 addr, bool appendNewline)
+ 
+     for (int i = 0; i < 120 && ptr < 1023; )
+     {
+-        char ch = (this->*readfn)(addr++);
++        char ch = ncpu ? (this->*readfn)(addr) : ARM9.DebugRead8(addr); addr++;
+         i++;
+ 
+         if (ch == '%')
+@@ -1570,7 +1576,7 @@ void NDS::NocashPrint(u32 ncpu, u32 addr, bool appendNewline)
+             char cmd[16]; int j;
+             for (j = 0; j < 15; )
+             {
+-                char ch2 = (this->*readfn)(addr++);
++                char ch2 = ncpu ? (this->*readfn)(addr) : ARM9.DebugRead8(addr); addr++;
+                 i++;
+                 if (i >= 120) break;
+                 if (ch2 == '%') break;
+@@ -1628,7 +1634,8 @@ void NDS::NocashPrint(u32 ncpu, u32 addr, bool appendNewline)
+     }
+ 
+     output[ptr] = '\0';
+-    Log(LogLevel::Debug, appendNewline ? "%s\n" : "%s", output);
++    if (appendNewline && ptr < 1022) { output[ptr] = '\n'; output[ptr+1] = 0; }
++    Platform::GuestPrint(ncpu, output);
+ }
+ 
+ void NDS::MonitorARM9Jump(u32 addr)
+@@ -3247,7 +3254,7 @@ void NDS::ARM9IOWrite8(u32 addr, u8 val)
+         return;
+ 
+     // NO$GBA debug register "Char Out"
+-        case 0x04FFFA1C: Log(LogLevel::Debug, "%c", char(val)); return;
++        case 0x04FFFA1C: { char s[2] = {char(val), 0}; Platform::GuestPrint(0, s); } return;
+     }
+ 
+     if (addr >= 0x04000000 && addr < 0x04000060)
+@@ -3613,7 +3620,7 @@ void NDS::ARM9IOWrite32(u32 addr, u32 val)
+         }
+ 
+     // NO$GBA debug register "Char Out"
+-        case 0x04FFFA1C: Log(LogLevel::Debug, "%c", val & 0xFF); return;
++        case 0x04FFFA1C: { char s[2] = {char(val), 0}; Platform::GuestPrint(0, s); } return;
+     }
+ 
+     if (addr >= 0x04000000 && addr < 0x04000060)
+diff --git a/src/NDS.h b/src/NDS.h
+index 729706b..c3dfa58 100644
+--- a/src/NDS.h
++++ b/src/NDS.h
+@@ -448,6 +448,9 @@ public: // TODO: Encapsulate the rest of these members
+ 
+     u32 GetPC(u32 cpu) const;
+     u64 GetSysClockCycles(int num);
++    // dsi-run statistics, in ARM9 cycles
++    u64 StatIdle9 = 0, StatGXStall9 = 0, StatDMA9 = 0, StatIdle7 = 0;
++
+     void NocashPrint(u32 cpu, u32 addr, bool appendNewline = true);
+ 
+     void MonitorARM9Jump(u32 addr);
+diff --git a/src/Platform.h b/src/Platform.h
+index 4341f6d..52cb922 100644
+--- a/src/Platform.h
++++ b/src/Platform.h
+@@ -71,6 +71,15 @@ enum StopReason {
+  */
+ void SignalStop(StopReason reason, void* userdata);
+ 
++// dsi-run additions
++enum GuestExceptionKind { Guest_Undefined, Guest_PrefetchAbort, Guest_DataAbort };
++/** Text printed by the guest through the no$gba message channels. */
++void GuestPrint(int cpu, const char* text);
++/** Called before the CPU switches mode, so that the registers are those of the faulting code. */
++void GuestException(int cpu, GuestExceptionKind kind, u32 pc, u32 addr);
++/** Periodic ARM9 PC sample. */
++void GuestSample(u32 pc, u32 lr, bool halted);
++
+ 
+ /**
+  * Denotes how a file will be opened and accessed.

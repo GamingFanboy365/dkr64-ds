@@ -40,10 +40,10 @@
 #include <os_internal.h>
 #include <ultraerror.h>
 #include <assert.h>
-#include "seqp.h"
-#include "cseqp.h"
-#include "cseq.h"
-#include "synthInternals.h"
+#include "../seqp.h"
+#include "../cseqp.h"
+#include "../cseq.h"
+#include "../synthInternals.h"
 
 /************ .rodata ************/
 const char D_800E6C20[] = "CSP: oh oh \n";

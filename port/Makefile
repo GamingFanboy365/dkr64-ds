@@ -5,9 +5,21 @@ VERSION_DEFS := -DVERSION_pal_v80 -DCIC_ID=6103 -DBUILD_VERSION=VERSION_G
 GAME_DEFS := -DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -D_FINALROM -DNDEBUG -DTARGET_N64 -DF3DDKR_GBI $(VERSION_DEFS) \
 	-D_MIPS_SZLONG=32 -D_LANGUAGE_C
 GAME_INC := -Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/include/libc -Igame/src -Igame \
-	-Igame/libultra/src/audio -Iport/include
+	-Igame/libultra/src/audio -I. -Iport/include
 ABI := -m32 -std=gnu99 -malign-double -funsigned-char -fno-strict-aliasing -fwrapv
 OPT ?= -O1 -g
+# make -f port/Makefile SANITIZE=1 builds build/port/asan/dkr, which reports accesses outside of variables.
+ifdef SANITIZE
+B := build/port/asan
+ABI += -fsanitize=address -fsanitize-recover=address --param asan-stack=0 -fno-omit-frame-pointer
+endif
+
+# Replaced by port/common: the synthesizer (audio_synth.c) and the stack pointer helper. sinf and cosf depend on byte
+# order; the C library has its own.
+A := game/libultra/src/audio
+SKIP := game/src/get_stack_pointer.c game/libultra/src/gu/sinf.c game/libultra/src/gu/cosf.c $(A)/env.c $(A)/filter.c $(A)/initfx.c $(A)/load.c $(A)/mainbus.c $(A)/resample.c \
+	$(A)/save.c $(A)/synallocvoice.c $(A)/synfreevoice.c $(A)/synsetfxmix.c $(A)/synsetpitch.c \
+	$(A)/synsetvol.c $(A)/synstartvoice.c $(A)/synstopvoice.c $(A)/mips1/syn%.c $(A)/mips1/auxbus.c $(A)/mips1/drvrnew.c $(A)/mips1/reverb.c
 
 GAME_SRC := $(filter-out $(SKIP),$(wildcard game/src/*.c game/libultra/src/audio/*.c game/libultra/src/audio/mips1/*.c \
 	game/libultra/src/gu/*.c))
@@ -21,7 +33,7 @@ ASSETS_LUT_SIZE ?= $(shell $(PYTHON) tools/port/lut_size.py build/port/assets.bi
 PYTHON ?= python3
 
 $(B)/dkr: $(OBJ)
-	$(CC) -m32 -no-pie -rdynamic -o $@ $^ -lm -Wl,--defsym=__ASSETS_LUT_START=0 \
+	$(CC) $(ABI) -no-pie -rdynamic -o $@ $^ -lm -Wl,--defsym=__ASSETS_LUT_START=0 \
 		-Wl,--defsym=__ASSETS_LUT_END=$(ASSETS_LUT_SIZE) -Wl,--defsym=__ROM_END=0x1000
 
 $(B)/game/%.o: game/%.c
