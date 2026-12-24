@@ -466,10 +466,11 @@ void plat_init(void) {
     irqSet(IRQ_VBLANK, vblank_irq);
     irqEnable(IRQ_VBLANK);
     if (!isDSiMode()) {
-        plat_panic("This game needs a Nintendo DSi or\n3DS, and must run in DSi mode.");
+        plat_panic("This game needs a Nintendo\nDSi or 3DS, in DSi mode.");
     }
     setCpuClock(true);
     text_screen(); /* the bottom screen is white while it is off */
+    printf("\n Loading...\n"); /* several seconds from a slow SD card */
 
     if (__system_argv->argvMagic == ARGV_MAGIC && __system_argv->argc >= 1) {
         rom = __system_argv->argv[0];

@@ -45,7 +45,7 @@ struct Options
     std::string rom, elf, input, wav, sd, csv, exitOn;
     std::map<u32, std::vector<std::string>> shots;
     u32 frames = 600;
-    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, threads = false, check = false, sdReadOnly = false, sdSlow = false;
+    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, threads = false, check = false, sdReadOnly = false, sdSlow = false, ds = false;
     u32 garbage = 0;
     u32 profileFrom = 0, profileTo = ~0u, profileLines = 40, samplePeriod = 1024;
 };
@@ -68,6 +68,7 @@ static const char* usageText =
 "                        as TWiLight Menu++ does. Files written by the guest appear in DIR at exit.\n"
 "  --no-argv             with --sd, do not pass argv\n"
 "  --sd IMAGE            the same with a file that is the image of a card, which must contain the program\n"
+"  --ds                  DS mode with 4 MB of memory, as from a flashcard in a DS\n"
 "  --sd-readonly         write-protected card\n"
 "  --sd-slow             a slow card: 3 ms for each read command, 1 MB/s\n"
 "  --garbage SEED        fill all memory with random numbers before the program is loaded, and leave registers as a\n"
@@ -404,7 +405,7 @@ static std::map<u32, std::vector<std::pair<u32, bool>>> inputEvents;
 
 static u32 buttonMask(std::string names)
 {
-    static const char* n[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "X", "Y"};
+    static const char* n[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "X", "Y", "LID"};
     u32 m = 0;
     std::replace(names.begin(), names.end(), '+', ' ');
     std::istringstream ss(names);
@@ -412,8 +413,8 @@ static u32 buttonMask(std::string names)
     {
         std::transform(s.begin(), s.end(), s.begin(), ::toupper);
         int i = 0;
-        while (i < 12 && s != n[i]) i++;
-        if (i == 12) { fprintf(stderr, "dsi-run: unknown button %s\n", s.c_str()); exit(2); }
+        while (i < 13 && s != n[i]) i++;
+        if (i == 13) { fprintf(stderr, "dsi-run: unknown button %s\n", s.c_str()); exit(2); }
         m |= 1 << i;
     }
     return m;
@@ -566,6 +567,7 @@ int main(int argc, char** argv)
         else if (a == "--jit") opt.jit = true;
         else if (a == "--sd-readonly") opt.sdReadOnly = true;
         else if (a == "--sd-slow") opt.sdSlow = true;
+        else if (a == "--ds") opt.ds = true;
         else if (a == "--check") opt.check = true;
         else if (a == "--garbage") opt.garbage = std::max(1ul, strtoul(arg(argc, argv, i).c_str(), nullptr, 0));
         else if (a == "--threads") opt.threads = true;
@@ -582,7 +584,8 @@ int main(int argc, char** argv)
     std::vector<u8> rom((std::istreambuf_iterator<char>(f)), {});
     if (rom.size() < 0x1000) { fprintf(stderr, "dsi-run: cannot read %s\n", opt.rom.c_str()); return 1; }
     const NDSHeader& hdr = *(const NDSHeader*)rom.data();
-    if (!hdr.IsDSi()) { fprintf(stderr, "dsi-run: %s is not a DSi mode ROM (unit code %d)\n", opt.rom.c_str(), hdr.UnitCode); return 1; }
+    if (opt.ds) rom[0x12] = 0;
+    else if (!hdr.IsDSi()) { fprintf(stderr, "dsi-run: %s is not a DSi mode ROM (unit code %d)\n", opt.rom.c_str(), hdr.UnitCode); return 1; }
 
     if (opt.elf.empty())
     {
@@ -680,7 +683,7 @@ int main(int argc, char** argv)
     if (csv) fprintf(csv, "frame,busy_pct,idle_pct,gxstall_pct,dma_pct,instructions,icache_misses,dcache_misses,buffered_writes,writebuffer_stall,interlock\n");
 
     std::vector<s16> audio;
-    u32 keys = 0, frames = 0;
+    u32 keys = 0, lastKeys = 0, frames = 0;
     ARMv5& c = dsi->ARM9;
     struct Snap { u64 t, idle, gx, dma, ins, ic, dc, wr, ws, il; };
     auto snap = [&] { return Snap{dsi->ARM9Timestamp, dsi->StatIdle9, dsi->StatGXStall9, dsi->StatDMA9, c.StatInstrs, c.StatICMiss, c.StatDCMiss, c.StatWrites, c.StatWBStall, c.StatInterlock}; };
@@ -693,6 +696,8 @@ int main(int argc, char** argv)
         if (ev != inputEvents.end())
             for (auto& [m, down] : ev->second) keys = down ? keys | m : keys & ~m;
         dsi->SetKeyMask(~keys & 0xFFF);
+        if ((keys ^ lastKeys) & 0x1000) dsi->SetLidClosed(keys & 0x1000);
+        lastKeys = keys;
         dsi->RunFrame();
         frames++;
         // plat_panic(): leave it time to draw its message
