@@ -27,6 +27,9 @@ typedef struct {
     uint32_t colour; /* RGBA, multiplies the picture */
 } HudItem;
 void bottom_hud(int region, const HudItem *item);
+/* At the end of a level, before its pictures are freed: forgets what was handed over and removes the panels. A region
+ * gets its panel when something first appears in it. */
+void bottom_hud_reset(void);
 /* The course map: fits it into its region. After that, bottom_hud_marker() places things on it; their position is in
  * the map sprite's own coordinates, y up. */
 void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip);

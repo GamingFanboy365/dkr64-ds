@@ -665,6 +665,9 @@ void hud_init_element(void) {
  */
 void hud_free(void) {
     s32 i;
+#ifdef DKR_PORT
+    bottom_hud_reset(); // it refers to the pictures that are freed here
+#endif
     for (i = 0; i < gAssetHudElementIdsCount; i++) {
         if (gAssetHudElements->entry[i] != NULL) {
             if ((gAssetHudElementIds[i] & ASSET_MASK_TEXTURE) == ASSET_MASK_TEXTURE) {
@@ -738,7 +741,8 @@ static void port_hud_place(s32 place, f32 scale) {
 
 /* What remains of the race HUD on the upper screen is not shrunk with the rest of the picture. */
 static s32 port_hud_exact(Object_Racer *racer) {
-    return gHUDNumPlayers == ONE_PLAYER && !racer->raceFinished && gHudLevelHeader->race_type != RACETYPE_HUBWORLD &&
+    return gHUDNumPlayers == ONE_PLAYER && !racer->raceFinished &&
+           (gHudLevelHeader->race_type != RACETYPE_HUBWORLD || is_taj_challenge()) &&
            !(gHudLevelHeader->race_type & RACETYPE_CHALLENGE);
 }
 #endif
@@ -3434,6 +3438,27 @@ s8 hud_setting(void) {
 }
 
 #ifdef DKR_PORT
+/* Bosses and Taj have the number of some character, but are not drivers. There is no picture of them. */
+static const char *port_hud_opponent(Object_Racer *racer) {
+    switch (racer->vehicleID) {
+        case VEHICLE_TRICKY:
+            return "TRICKY";
+        case VEHICLE_BLUEY:
+            return "BLUEY";
+        case VEHICLE_BUBBLER:
+            return "BUBBLER";
+        case VEHICLE_SMOKEY:
+        case VEHICLE_PTERODACTYL:
+            return "SMOKEY";
+        case VEHICLE_WIZPIG:
+        case VEHICLE_ROCKET:
+            return racer->playerIndex == PLAYER_COMPUTER ? "WIZPIG" : NULL;
+        case VEHICLE_CARPET:
+            return "TAJ";
+    }
+    return NULL;
+}
+
 static s32 port_hud_place_of(Object_Racer *racer) {
     if (get_race_countdown()) { // as hud_race_position() does
         return get_settings()->racers[racer->racerIndex].starting_position + 1;
@@ -3456,7 +3481,7 @@ static void port_hud_standings(s32 updateRate) {
     HudItem name;
 
     if (gHUDNumPlayers != ONE_PLAYER || is_in_time_trial() || (level_type() & RACETYPE_CHALLENGE) ||
-        level_type() == RACETYPE_HUBWORLD) {
+        (level_type() == RACETYPE_HUBWORLD && !is_taj_challenge())) {
         return;
     }
     racers = get_racer_objects(&count);
@@ -3497,11 +3522,13 @@ static void port_hud_standings(s32 updateRate) {
     }
     for (pass = 0; pass < count * 3; pass++) {
         Object_Racer *racer;
+        const char *opponent;
         i = pass % count;
         if (layer[i] != pass / count) {
             continue;
         }
         racer = racers[i]->racer;
+        opponent = port_hud_opponent(racer);
         if ((rowY[i] - 56) % 16 != 0) { // hides the rows it passes
             bzero(&name, sizeof(name));
             name.plate = 16;
@@ -3516,11 +3543,13 @@ static void port_hud_standings(s32 updateRate) {
         element.scale = 0.4f;
         element.spriteID = racer->characterId + HUD_SPRITE_PORTRAIT;
         element.spriteOffset = 0;
-        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+        if (opponent == NULL) {
+            hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+        }
 
         bzero(&name, sizeof(name));
-        name.text = names[racer->characterId];
-        name.x = 44;
+        name.text = opponent != NULL ? opponent : names[racer->characterId];
+        name.x = opponent != NULL ? 28 : 44;
         name.y = rowY[i] + 11;
         name.colour = racer->playerIndex != PLAYER_COMPUTER ? COLOUR_RGBA32(255, 255, 64, 255) : 0xFFFFFFFF;
         bottom_hud(HUD_REGION_STANDINGS, &name);
@@ -3531,6 +3560,9 @@ static void port_hud_standings(s32 updateRate) {
         element.spriteID = HUD_SPRITE_MAP_DOT;
         PORT_HUD_COLOUR(gHudMinimapColours[racer->characterId].red, gHudMinimapColours[racer->characterId].green,
                         gHudMinimapColours[racer->characterId].blue, 255);
+        if (racer->vehicleID == VEHICLE_CARPET) { // as on the map
+            PORT_HUD_COLOUR(255, 0, 255, 255);
+        }
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
         PORT_HUD_COLOUR(255, 255, 255, 255);
     }

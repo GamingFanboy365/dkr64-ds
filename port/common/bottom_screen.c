@@ -220,6 +220,7 @@ static GX_FAR_BSS HudList sHud[HUD_REGIONS], sHudShown[HUD_REGIONS];
 static GX_FAR_BSS uint8_t sBase[BOTTOM_W * BOTTOM_H] __attribute__((aligned(4))); /* the picture without the items */
 static Rect sBounds[HUD_REGIONS][HUD_ITEMS];
 static int sHudUsed, sHudMissing, sMapUsed;
+static int sPanels; /* bit mask of the regions that have been used in this level */
 static struct {
     const Sprite *sprite;
     uint32_t colour;
@@ -256,6 +257,7 @@ static void hud_background(void) {
     }
     for (int i = 0; i < HUD_REGIONS; i++) {
         const Rect *p = &kRegions[i];
+        if (!(sPanels >> i & 1)) continue;
         for (int pass = 0; pass < 2; pass++) { /* first a shadow, 2 pixels down and right */
             for (int y = p->y - FRAME; y < p->y + p->h + FRAME; y++) {
                 int fill = colour_index(mix555(panel_top, panel_low, (y - p->y + FRAME) * 4 / (p->h + 2 * FRAME), 3));
@@ -639,10 +641,23 @@ static void markers_update(HudList *now, HudList *shown) {
     memcpy(shown->items, now->items, now->count * sizeof(HudItem));
 }
 
+void bottom_hud_reset(void) {
+    for (int i = 0; i < HUD_REGIONS; i++) sHud[i].count = 0;
+    sMap.sprite = NULL;
+    sPanels = sHudUsed = sMapUsed = 0;
+}
+
 static void hud_update(void) {
     static int odd;
+    int panels = sPanels;
     odd = !odd;
-    int fresh = sShown != SHOWS_HUD || memcmp(&sMap, &sMapShown, sizeof(sMap)) != 0;
+    for (int i = 0; i < HUD_REGIONS; i++) {
+        if (sHud[i].count != 0) panels |= 1 << i;
+    }
+    if (sMap.sprite != NULL) panels |= 1 << HUD_REGION_MAP;
+    if (panels >> HUD_REGION_TIME & 1) panels |= 1 << HUD_REGION_ITEM; /* in a race it waits for the first item */
+    int fresh = sShown != SHOWS_HUD || panels != sPanels || memcmp(&sMap, &sMapShown, sizeof(sMap)) != 0;
+    sPanels = panels;
     if (fresh) {
         hud_background();
         if (sMap.sprite != NULL) {
