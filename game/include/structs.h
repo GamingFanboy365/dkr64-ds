@@ -392,7 +392,7 @@ typedef struct {
         };
         u32 word;
     };
-} ColourRGBA;
+} BIG_ENDIAN_WORDS ColourRGBA; // `word` is red in the top byte on every target
 
 /* Unknown size */
 typedef struct LevelHeader_70 {
@@ -595,7 +595,13 @@ typedef struct TexCoords {
 #define BACKFACE_DRAW 0x40
 #define TRI_FLAG_80 0x80
 
+#ifdef DKR_PORT // little endian
+#define DKR_TRIANGLE(flags, ind0, ind1, ind2) (((flags) << 0) | ((ind0) << 8) | ((ind1) << 16) | ((ind2) << 24))
+#define DKR_TEXCOORDS(word) (((u32) (word) >> 16) | ((u32) (word) << 16))
+#else
 #define DKR_TRIANGLE(flags, ind0, ind1, ind2) (((flags) << 24) | ((ind0) << 16) | ((ind1) << 8) | ((ind2) << 0))
+#define DKR_TEXCOORDS(word) (word) // u in the upper half
+#endif
 
 /* Size: 0x10 bytes */
 typedef struct Triangle {

@@ -582,7 +582,7 @@ int vsprintf(char *s, const char *fmt, va_list args) {
                     nextarg(spD0, f64);
                 }
 
-                if (*((s8 *) &spD0) < 0) {
+                if (__builtin_signbit(spD0)) {
                     showDash = TRUE;
                     spD0 = -spD0;
                 }

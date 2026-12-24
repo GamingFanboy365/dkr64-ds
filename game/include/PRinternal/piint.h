@@ -124,12 +124,16 @@ s32 __osEPiRawReadIo(OSPiHandle *, u32 , u32 *);
 s32 __osEPiRawStartDma(OSPiHandle *, s32 , u32 , void *, u32 );
 OSMesgQueue *osPiGetCmdQueue(void);
 
+#ifdef DKR_PORT
+#define WAIT_ON_IOBUSY(stat) (void) 0
+#else
 #define WAIT_ON_IOBUSY(stat)                                                                \
     {                                                                                       \
         stat = IO_READ(PI_STATUS_REG);                                                      \
         while (stat & (PI_STATUS_IO_BUSY | PI_STATUS_DMA_BUSY))                             \
             stat = IO_READ(PI_STATUS_REG);                                                  \
     } (void)0
+#endif
 
 #define UPDATE_REG(pihandle, reg, var) \
     if (cHandle->var != pihandle->var) \

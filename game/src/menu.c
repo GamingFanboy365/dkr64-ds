@@ -3521,7 +3521,7 @@ s32 menu_title_screen_loop(s32 updateRate) {
         } else if (gTitleAudioCounter < 5.0f) {
             music_volume_set((s32) ((f32) sMenuMusicVolume * (gTitleAudioCounter - 4.0f)));
         } else {
-            music_volume_set(*((s8 *) &sMenuMusicVolume + 3));
+            music_volume_set((s8) sMenuMusicVolume);
         }
     }
     if (gTitleRevealTimer == 0) {

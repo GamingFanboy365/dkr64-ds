@@ -62,11 +62,23 @@
 #endif
 
 
+// For types that are accessed both as bytes and as a word whose top byte is the first one.
+#ifdef DKR_PORT
+#define BIG_ENDIAN_WORDS __attribute__((scalar_storage_order("big-endian")))
+#else
+#define BIG_ENDIAN_WORDS
+#endif
+
 // convert a virtual address to physical.
+#ifdef DKR_PORT // see PR/os_convert.h
+#define VIRTUAL_TO_PHYSICAL(addr) ((uintptr_t) (addr))
+#define PHYSICAL_TO_VIRTUAL(addr) ((uintptr_t) (addr))
+#else
 #define VIRTUAL_TO_PHYSICAL(addr)   ((uintptr_t)(addr) & 0x1FFFFFFF)
 
 // convert a physical address to virtual.
 #define PHYSICAL_TO_VIRTUAL(addr)   ((uintptr_t)(addr) | 0x80000000)
+#endif
 
 // another way of converting virtual to physical
 #define VIRTUAL_TO_PHYSICAL2(addr)  ((u8 *)(addr) - 0x80000000U)

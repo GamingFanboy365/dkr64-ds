@@ -33,3 +33,18 @@ for game code on ARM, and unsigned plain `char` on both.
 ## Interfaces
 
 `port/include/port.h` is the contract.
+
+## Operating system layer
+
+`port/common/os.c` implements the libultra calls the game makes. Threads are coroutines switched by
+`coro_switch` (one implementation per target); a display list runs synchronously when it is submitted, and the work
+libultra's scheduler did at each vertical blank is caught up on whenever a thread looks at a message queue. Nothing
+runs in interrupt context, so interrupt masking is a no-op.
+
+## Byte order conventions
+
+- Assets are converted when the game is built, so ordinary multi-byte fields are native.
+- `ColourRGBA` keeps its bytes in N64 order; `BIG_ENDIAN_WORDS` makes `.word` read them as on the N64.
+- Code that packs vertex indices or texture coordinates into a word uses `DKR_TRIANGLE` and `DKR_TEXCOORDS`.
+- The EEPROM image has the N64's byte order.
+- Addresses in display lists are native pointers, never segmented (DS main RAM looks like N64 segment 2).

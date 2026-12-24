@@ -25,6 +25,12 @@ s32 gFreeQueueTimer;
  * Official Name: mmInit
  */
 void mempool_init_main(void) {
+#ifdef DKR_PORT
+    static u8 sHeap[PORT_HEAP_SIZE] __attribute__((aligned(32)));
+
+    gNumberOfMemoryPools = -1;
+    mempool_init((MemoryPoolSlot *) sHeap, sizeof(sHeap), MAIN_POOL_SLOT_COUNT);
+#else
     s32 ramEnd;
 
     gNumberOfMemoryPools = -1;
@@ -34,6 +40,7 @@ void mempool_init_main(void) {
         ramEnd = RAM_END;
     }
     mempool_init(&gMainMemoryPool, ramEnd - (s32) (&gMainMemoryPool), MAIN_POOL_SLOT_COUNT);
+#endif
     mempool_free_timer(2);
     gFreeQueueCount = 0;
 }

@@ -1089,6 +1089,9 @@ s32 read_eeprom_settings(u64 *eepromSettings) {
     }
 
     osEepromRead(si_mesg(), BLOCK_SIZE(CONFIG_START), (u8 *) eepromSettings);
+#ifdef DKR_PORT // stored big endian, so that save files from the N64 game work
+    *eepromSettings = __builtin_bswap64(*eepromSettings);
+#endif
     expected = calculate_eeprom_settings_checksum(*eepromSettings);
     checksum = *eepromSettings >> 56;
     if (expected != checksum) {
@@ -1122,7 +1125,12 @@ s32 write_eeprom_settings(u64 *eepromSettings) {
     *eepromSettings >>= 8;
     *eepromSettings |= (u64) (calculate_eeprom_settings_checksum(*eepromSettings)) << 56;
     if (is_reset_pressed() == FALSE) {
+#ifdef DKR_PORT
+        u64 stored = __builtin_bswap64(*eepromSettings);
+        osEepromWrite(si_mesg(), BLOCK_SIZE(CONFIG_START), (u8 *) &stored);
+#else
         osEepromWrite(si_mesg(), BLOCK_SIZE(CONFIG_START), (u8 *) eepromSettings);
+#endif
     }
     return 1;
 }
