@@ -33,4 +33,13 @@ ARM9_LDFLAGS = -Wl,--defsym=__ASSETS_LUT_START=0 -Wl,--defsym=__ASSETS_LUT_END=$
 ITCM_LIST ?= port/nds/itcm.txt
 ITCM_LIBGCC ?= _arm_addsubsf3.o _arm_muldivsf3.o _arm_cmpsf2.o _arm_fixsfsi.o _arm_addsubdf3.o _arm_muldivdf3.o
 
+# For tests: make -f port/nds/Makefile DEBUG_SCRIPT='4000:bot:1' builds build/port/nds-debug/dkr64ds.nds with
+# port/host/debug_hook.c, which describes the script. Remove debug_hook.o to change the script.
+ifdef DEBUG_SCRIPT
+NDS_OUT := build/port/nds-debug
+ARM9_SRC += port/host/debug_hook.c
+ARM9_CFLAGS += -DDKR_DEBUG_SCRIPT='"$(DEBUG_SCRIPT)"'
+ARM9_LDFLAGS += -Wl,--wrap=plat_pad
+endif
+
 include port/nds/build.mk

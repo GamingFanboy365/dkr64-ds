@@ -1,4 +1,5 @@
-/* Debug aid for test runs; does nothing unless DKR_DEBUG is set. "frame:command[:arg...],..." with decimal numbers:
+/* Debug aid for test runs; does nothing unless DKR_DEBUG is set. The DSi program contains it only when built with
+ * DEBUG_SCRIPT='...' (see port/nds/Makefile). The script: "frame:command[:arg...],..." with decimal numbers:
  *   bot:1        from now on the game's own computer player holds controller 1 whenever a race runs (0: off)
  *   level:N[:V]  fades out, then loads level N (AssetLevelHeadersEnum) with vehicle V, as the game's own teleport does
  *   balloons:N   every world has N golden balloons;  flags:N:F sets the course flags of level N (1 seen, 2 won, 4 silver)
@@ -15,7 +16,12 @@
 #include "math_util.h"
 #include <PR/os_cont.h>
 #include "port.h"
+#ifdef DKR_DEBUG_SCRIPT
+#define SCRIPT DKR_DEBUG_SCRIPT
+#else
 char *getenv(const char *);
+#define SCRIPT getenv("DKR_DEBUG")
+#endif
 char *strchr(const char *, int);
 int sscanf(const char *, const char *, ...);
 
@@ -110,7 +116,7 @@ static void command(const char *s, unsigned frame) {
 
 void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
     static unsigned done;
-    const char *s = getenv("DKR_DEBUG");
+    const char *s = SCRIPT;
     unsigned at;
     if (s == NULL) {
         return;
@@ -148,3 +154,15 @@ void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stic
     *stick_y = gCurrentStickY > 0 ? gCurrentStickY + 8 : gCurrentStickY < 0 ? gCurrentStickY - 8 : 0;
     gCurrentRacerInput = keep[0], gCurrentStickX = keep[1], gCurrentStickY = keep[2], gCurrentButtonsPressed = keep[3];
 }
+
+#ifdef DKR_DEBUG_SCRIPT
+/* Linked with --wrap=plat_pad */
+int __real_plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y);
+int __wrap_plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
+    int there = __real_plat_pad(port, buttons, stick_x, stick_y);
+    if (port == 0) {
+        debug_hook(plat_vblank_count(), buttons, stick_x, stick_y);
+    }
+    return there;
+}
+#endif
