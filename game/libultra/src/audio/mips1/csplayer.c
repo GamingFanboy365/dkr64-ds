@@ -338,6 +338,11 @@ static ALMicroTime __CSPVoiceHandler(void *node)
 	    break;
         }
         seqp->nextDelta = alEvtqNextEvent(&seqp->evtq, &seqp->nextEvent); 
+#ifdef DKR_PORT
+        /* Empty: the event that keeps the player going was lost when the queue was full. Without it this would never end. */
+        if (seqp->nextEvent.type == -1)
+            seqp->nextEvent.type = AL_SEQP_API_EVT;
+#endif
         
     } while (seqp->nextDelta == 0);
 

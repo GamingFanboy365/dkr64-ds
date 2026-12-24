@@ -994,6 +994,11 @@ ALCSPlayer *sound_seqplayer_init(s32 maxVoices, s32 maxEvents) {
     ALCSPlayer *cseqp;
     ALSeqpConfig config;
 
+#ifdef DKR_PORT
+    // music_play() posts about 50 events. The N64 took so long to load a level that the audio thread had handled them
+    // before the next call; here several calls can fall into one audio frame.
+    maxEvents += 130;
+#endif
     config.maxVoices = maxVoices;
     config.maxEvents = maxEvents;
     config.voiceLimit = maxVoices; // this member doesn't exist in other versions of ALSeqpConfig
