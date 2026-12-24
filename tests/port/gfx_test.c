@@ -20,6 +20,10 @@ void *memset(void *, int, size_t);
 #include "port.h"
 #include "../../port/common/gfx_dkr.h"
 
+void bottom_texture_invalidate(const void *start, unsigned size) { /* no bottom screen here */
+    (void) start, (void) size;
+}
+
 extern void material_init(TextureHeader *tex, Gfx *dList);
 extern s32 gForceFlags, gUsingTexture;
 

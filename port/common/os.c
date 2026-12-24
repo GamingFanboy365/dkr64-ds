@@ -78,11 +78,25 @@ static void thread_preempt(void) {
     }
 }
 
+static int sLead; /* retraces the game has had before they happened */
+static void sched_retrace_video(void);
+
 static void thread_block(OSMesgQueue *mq) {
     PortThread *best;
     sCurrent->waiting = mq;
     sCurrent->runnable = FALSE;
     while ((best = thread_best()) == NULL) {
+        os_poll();
+        if (thread_best() != NULL) {
+            continue;
+        }
+        /* The game waits for the retrace that ends a frame. It can go on with the next frame at once, as gfx_run() waits
+         * until the last one is on the screen. The time gained makes up for a frame that takes longer. */
+        if (sLead < PLAT_VBLANK_LEAD && sSched != NULL) {
+            sLead++;
+            sched_retrace_video();
+            continue;
+        }
         plat_wait_vblank();
         os_poll();
     }
@@ -266,11 +280,19 @@ OSMesgQueue *osScGetInterruptQ(OSSched *sc) {
     return &sc->interruptQ;
 }
 
-static void sched_retrace(void) {
+static void sched_send(u8 id) {
     OSScClient *c;
+    for (c = sSched->clientList; c != NULL; c = c->next) {
+        if (c->id == id) {
+            mesg_put(c->msgQ, sSched);
+        }
+    }
+}
+
+/* What a retrace means to the game's thread. It may come up to PLAT_VBLANK_LEAD vertical blanks early, see thread_block(). */
+static void sched_retrace_video(void) {
     DKR_OSTask *task;
 
-    sRetraceCount++;
     sSched->frameCount++;
     task = (DKR_OSTask *) sSched->unkTask;
     if (task != NULL && sSched->frameCount >= 2) {
@@ -280,10 +302,18 @@ static void sched_retrace(void) {
         sSched->frameCount = 0;
         sSched->unkTask = NULL;
     }
-    for (c = sSched->clientList; c != NULL; c = c->next) {
-        if (c->id == OS_SC_ID_VIDEO || (c->id == OS_SC_ID_AUDIO && (sRetraceCount & 1) == 0)) {
-            mesg_put(c->msgQ, sSched);
-        }
+    sched_send(OS_SC_ID_VIDEO);
+}
+
+static void sched_retrace(void) {
+    sRetraceCount++;
+    if (sLead > 0) {
+        sLead--; /* the game has already had this one */
+    } else {
+        sched_retrace_video();
+    }
+    if ((sRetraceCount & 1) == 0) {
+        sched_send(OS_SC_ID_AUDIO);
     }
 }
 

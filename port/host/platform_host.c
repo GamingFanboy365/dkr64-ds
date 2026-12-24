@@ -83,11 +83,11 @@ uint64_t plat_time_us(void) {
 }
 
 void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette, int x, int y, int w, int h) {
-    (void) x, (void) y, (void) w, (void) h;
-    static uint8_t rgb[BOTTOM_W * BOTTOM_H * 3];
+    static uint8_t rgb[BOTTOM_W * BOTTOM_H * 3], vram[BOTTOM_W * BOTTOM_H];
+    for (; h > 0; h--, y++) memcpy(vram + y * BOTTOM_W + x, pixels + y * BOTTOM_W + x, w); /* only this part, as on the DSi */
     for (int i = 0; i < BOTTOM_W * BOTTOM_H; i++) {
         for (int k = 0; k < 3; k++) {
-            rgb[i * 3 + k] = (palette[pixels[i]] >> (5 * k) & 31) * 255 / 31;
+            rgb[i * 3 + k] = (palette[vram[i]] >> (5 * k) & 31) * 255 / 31;
         }
     }
     gx_soft_set_bottom(rgb);

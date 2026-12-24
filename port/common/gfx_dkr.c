@@ -193,8 +193,9 @@ static void update_view(void) {
     G.by = ((5 * (G.sc_y0 + G.sc_y1) << 16) - ((int32_t)G.vtrans[1] << 17)) / (5 * h);
     /* depth levels per 1 / w, for w scaled by 256 */
     const int64_t k = (int64_t)(Z_SCALE / 4) * 20 * 256 * 2;
-    G.decal_x = k / w;
-    G.decal_y = k / h;
+    static int last_w, last_h; /* these divisions are slow, and the size is nearly always the same */
+    if (w != last_w) G.decal_x = k / (last_w = w);
+    if (h != last_h) G.decal_y = k / (last_h = h);
 }
 
 static inline int32_t mul16(int32_t a, int32_t b) {
@@ -677,6 +678,19 @@ static void capture_fog(void) {
     if (frame.fog || mul <= 0) return;
     frame.fog = 1;
     frame.fog_color = (G.fog_color >> 27) | (G.fog_color >> 19 & 31) << 5 | (G.fog_color >> 11 & 31) << 10;
+    static struct {
+        int32_t mul, ofs;
+        uint8_t fog, shift, table[32];
+        uint16_t offset;
+    } last; /* 34 divisions, and the fog seldom changes */
+    if (mul == last.mul && ofs == last.ofs) {
+        frame.fog = last.fog;
+        frame.fog_shift = last.shift;
+        frame.fog_offset = last.offset;
+        memcpy(frame.fog_table, last.table, sizeof last.table);
+        return;
+    }
+    last.mul = mul, last.ofs = ofs, last.fog = 0;
     /* depth where the fog starts and is full: z/w = -ofs/mul and (256 - ofs)/mul. In steps of the depth buffer, 8 more
      * fraction bits. */
     int64_t scale = (int64_t)Z_SCALE << 6;
@@ -697,6 +711,10 @@ static void capture_fog(void) {
         int64_t d = (int64_t)(frame.fog_offset << 8) + (int64_t)step * (i + 1) - start;
         frame.fog_table[i] = d <= 0 ? 0 : d >= end - start ? 127 : d * 127 / (end - start);
     }
+    last.fog = 1;
+    last.shift = frame.fog_shift;
+    last.offset = frame.fog_offset;
+    memcpy(last.table, frame.fog_table, sizeof last.table);
 }
 
 static inline int32_t dot(int v, const int32_t *r0, const int32_t *r1, const int32_t *r2, const int32_t *r3) {

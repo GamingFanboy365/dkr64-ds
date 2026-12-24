@@ -50,7 +50,12 @@
 #if defined(__GNUC__) && !defined(CC_CHECK)
 #define abs(x)      __builtin_abs(x)
 #define fabsf(x)    __builtin_fabsf(x)
+#if defined(DKR_PORT) && defined(__arm__) // same results, with the DS's square root unit
+float port_sqrtf(float a);
+#define sqrtf(f)    port_sqrtf(f)
+#else
 #define sqrtf(f)    __builtin_sqrtf(f)
+#endif
 #undef ABS
 #undef ABSF
 #define ABS(x)      __builtin_abs(x)

@@ -217,6 +217,18 @@ PORT_INLINE float port_mul_q16_f32(int32_t q, float b) {
 /* Not inline: it is large where there is no square root unit. Negative numbers give 0 instead of NaN. */
 float port_sqrtf(float a);
 
+/* a < b and a == b, not for NaN */
+PORT_INLINE int port_f32_less(float a, float b) {
+    int32_t x = (int32_t) port_f32_bits(a), y = (int32_t) port_f32_bits(b);
+    x ^= (int32_t) ((uint32_t) (x >> 31) >> 1); /* the order of the numbers, but for -0 */
+    y ^= (int32_t) ((uint32_t) (y >> 31) >> 1);
+    return x + (x < 0) < y + (y < 0);
+}
+PORT_INLINE int port_f32_same(float a, float b) {
+    uint32_t x = port_f32_bits(a), y = port_f32_bits(b);
+    return x == y || ((x | y) << 1) == 0;
+}
+
 /* ---- block floating point ---- */
 /* Mantissa of a number with exponent field at most e: value = result * 2^(e - 150 - 6), |result| < 2^30, rounded down.
  * The numbers that share an e keep 30 bits relative to the largest one. */

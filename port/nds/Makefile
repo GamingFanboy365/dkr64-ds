@@ -10,7 +10,9 @@ GAME_DEFS := -DNON_MATCHING=1 -DAVOID_UB=1 -DDKR_PORT -DDKR_FAST_MATH -D_FINALRO
 	-D_MIPS_SZLONG=32 -D_LANGUAGE_C
 GAME_INC := -Igame/include -Igame/include/PR -Igame/include/PRinternal -Igame/include/libc -Igame/src -Igame \
 	-Igame/libultra/src/audio -I. -Iport/include
-ARM9_CFLAGS = $(GAME_DEFS) $(GAME_INC) $(if $(filter game/%,$<),-w -ffreestanding,-Wall -Wno-unknown-pragmas) \
+# Thumb for the game's code, which is too large for the instruction cache; the renderer and the maths are ARM code
+GAME_MODE ?= -mthumb
+ARM9_CFLAGS = $(GAME_DEFS) $(GAME_INC) $(if $(filter game/%,$<),$(GAME_MODE) -w -ffreestanding,-Wall -Wno-unknown-pragmas) \
 	-Wno-error=implicit-function-declaration
 
 # Keep this list the same as in port/Makefile, which explains it
@@ -27,5 +29,8 @@ ARM7_SRC := $(wildcard port/nds/arm7/*.c port/nds/arm7/*.s)
 ASSETS_LUT_SIZE = $(shell $(PYTHON) tools/port/lut_size.py $(NDS_ASSETS))
 ARM9_LDFLAGS = -Wl,--defsym=__ASSETS_LUT_START=0 -Wl,--defsym=__ASSETS_LUT_END=$(ASSETS_LUT_SIZE) \
 	-Wl,--defsym=__ROM_END=0x1000
+
+ITCM_LIST ?= port/nds/itcm.txt
+ITCM_LIBGCC ?= _arm_addsubsf3.o _arm_muldivsf3.o _arm_cmpsf2.o _arm_fixsfsi.o _arm_addsubdf3.o _arm_muldivdf3.o
 
 include port/nds/build.mk

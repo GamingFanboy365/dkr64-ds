@@ -1,3 +1,6 @@
+#ifdef DKR_PORT
+#include "port.h"
+#endif
 #include "video.h"
 #include "memory.h"
 #include "PRinternal/viint.h"
@@ -306,9 +309,11 @@ s32 fb_update(s32 mesg) {
         }
     } else {
         gVideoDeltaCounter = 0;
+#if !defined(DKR_PORT) || PLAT_VBLANK_LEAD == 0 // On the DSi one slow frame does not slow the next 20 down.
         if ((gVideoDeltaTime < tempUpdateRate) && (D_801262E4 >= tempUpdateRate)) {
             gVideoDeltaTime = tempUpdateRate;
         }
+#endif
     }
     while (tempUpdateRate < gVideoDeltaTime) {
         osRecvMesg(gVideoMesgQueue, NULL, OS_MESG_BLOCK);

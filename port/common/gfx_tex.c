@@ -1,6 +1,7 @@
 /* Texture cache: converts N64 textures to DS formats and manages texture memory. */
 #include "gfx_dkr.h"
 #include "gx.h"
+#include "bottom_screen.h"
 
 /* the game's own headers of these names leave some out */
 #include <stdlib.h>
@@ -538,6 +539,7 @@ int tex_index(const TexEntry *e) {
 }
 
 void gfx_texture_invalidate(void *start, uint32_t size) {
+    bottom_texture_invalidate(start, size);
     uintptr_t s = (uintptr_t)start;
     for (int i = 0; i < NUM_TEX; i++) {
         TexEntry *e = &entries[i];

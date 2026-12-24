@@ -12,6 +12,12 @@ void plat_asset_read(uint32_t offset, void *dst, uint32_t size);
 uint32_t plat_vblank_count(void);
 uint64_t plat_time_us(void);
 /* Called when every thread is blocked: sleeps until something may have changed. */
+/* How many vertical blanks the game may be ahead of the screen. None on the host, where work takes no time. */
+#ifdef __arm__
+#define PLAT_VBLANK_LEAD 1
+#else
+#define PLAT_VBLANK_LEAD 0
+#endif
 void plat_wait_vblank(void);
 /* N64 button mask (CONT_*) and stick (-80..80) for controller 0-3; returns 0 if not connected. */
 int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y);

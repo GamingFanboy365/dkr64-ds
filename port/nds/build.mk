@@ -47,6 +47,12 @@ ARM7_BASE := -mcpu=arm7tdmi -mthumb -std=gnu11 $(ARM7_OPT) -g -ffunction-section
 	-D__NDS__ -D__BLOCKSDS__ -DARM7 -DTARGET_NDS \
 	-isystem $(BLOCKSDS)/libs/libnds/include -Iport/include -specs=$(BLOCKSDS)/sys/crts/ds_arm7.specs
 
+# Functions of the game that run from ITCM as well, by name, and members of libgcc (floating point, division)
+ITCM_LIST ?=
+ITCM_RENAME := $(foreach f,$(if $(ITCM_LIST),$(shell cat $(ITCM_LIST))),--rename-section .text.$(f)=.itcm.$(f))
+ITCM_LIBGCC ?=
+ITCM_LIBGCC_OBJ := $(addprefix $(NDS_OUT)/libgcc/,$(ITCM_LIBGCC))
+
 ARM9_OBJ := $(addprefix $(NDS_OUT)/obj9/,$(addsuffix .o,$(ARM9_SRC)))
 ARM7_OBJ := $(addprefix $(NDS_OUT)/obj7/,$(addsuffix .o,$(ARM7_SRC)))
 NDS_ROM := $(NDS_OUT)/$(NDS_NAME).nds
@@ -62,7 +68,14 @@ $(NDS_ROM): $(NDS_ELF9) $(NDS_ELF7) $(NDS_ASSETS) $(NDS_ICON)
 	@ln -f $(NDS_ASSETS) $(NDS_FS)/assets.bin 2>/dev/null || cp $(NDS_ASSETS) $(NDS_FS)/assets.bin
 	$(NDSTOOL) -c $@ -9 $(NDS_ELF9) -7 $(NDS_ELF7) -d $(NDS_FS) -b $(NDS_ICON) "$(NDS_TITLE)" $(NDS_HEADER)
 
-$(NDS_ELF9): $(ARM9_OBJ)
+$(ARM9_OBJ): $(ITCM_LIST)
+
+$(NDS_OUT)/libgcc/%.o:
+	@mkdir -p $(@D)
+	@cd $(@D) && $(ARM_PREFIX)ar x $$($(NDS_CC) -mcpu=arm946e-s+nofp $(ARM9_MODE) -print-libgcc-file-name) $(@F)
+	@$(ARM_PREFIX)objcopy --rename-section .text=.itcm.libgcc $@
+
+$(NDS_ELF9): $(ARM9_OBJ) $(ITCM_LIBGCC_OBJ)
 	$(NDS_CC) -mcpu=arm946e-s+nofp $(ARM9_MODE) -specs=$(BLOCKSDS)/sys/crts/dsi_arm9.specs -o $@ $^ $(ARM9_EXTRA) \
 		-L$(BLOCKSDS)/libs/libnds/lib -Wl,--start-group -lnds9 -lc -lm -Wl,--end-group \
 		-Wl,-Map,$(NDS_OUT)/$(NDS_NAME).map -Wl,--no-enum-size-warning \
@@ -79,6 +92,7 @@ $(NDS_ELF7): $(ARM7_OBJ)
 $(NDS_OUT)/obj9/%.o: %
 	@mkdir -p $(@D)
 	$(NDS_CC) $(if $(filter %.s %.S,$<),-x assembler-with-cpp) $(ARM9_BASE) $(call arm9_flags,$<) -MMD -MP -c -o $@ $<
+	$(if $(ITCM_RENAME),@$(ARM_PREFIX)objcopy $(ITCM_RENAME) $@)
 
 $(NDS_OUT)/obj7/%.o: %
 	@mkdir -p $(@D)

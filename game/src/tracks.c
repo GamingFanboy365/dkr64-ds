@@ -1,4 +1,7 @@
 #include "fastmath.h"
+#ifdef DKR_PORT
+#include "fastmath.h"
+#endif
 #include "tracks.h"
 
 #include "asset_loading.h"
@@ -4057,6 +4060,11 @@ s32 func_8002FD74(f32 x0, f32 z0, f32 x1, f32 x2, s32 count, Vec4f *arg5) {
 // arg1 always has size 8 (that's why spE0 is also of size 8)
 // arg2 is always 4
 // arg3 always has size 4
+#ifdef DKR_PORT
+#define SAME_F32(a, b) port_f32_same(a, b)
+#else
+#define SAME_F32(a, b) ((a) == (b))
+#endif
 s32 func_8002FF6C(s32 arg0, unk8011C8B8 *arg1, s32 arg2, Vec2f *arg3) {
     unk8011C8B8 spE0[8];
     f32 temp_f12;
@@ -4111,15 +4119,15 @@ s32 func_8002FF6C(s32 arg0, unk8011C8B8 *arg1, s32 arg2, Vec2f *arg3) {
                 var_a1 = -1;
                 var_v1_3 = var_v0 << 5;
                 while (var_a0 > 0 && var_a1 < 0) {
-                    if ((D_8011B330[var_v1_3].unk10 == var_s3[var_t1].x) &&
-                        (D_8011B330[var_v1_3].unk14 == var_s3[var_t1].z) &&
-                        (D_8011B330[var_v1_3].unk18 == var_s3[var_v1].x) &&
-                        (D_8011B330[var_v1_3].unk1C == var_s3[var_v1].z)) {
+                    if (SAME_F32(D_8011B330[var_v1_3].unk10, var_s3[var_t1].x) &&
+                        SAME_F32(D_8011B330[var_v1_3].unk14, var_s3[var_t1].z) &&
+                        SAME_F32(D_8011B330[var_v1_3].unk18, var_s3[var_v1].x) &&
+                        SAME_F32(D_8011B330[var_v1_3].unk1C, var_s3[var_v1].z)) {
                         var_a1 = var_v1_3;
-                    } else if ((D_8011B330[var_v1_3].unk10 == var_s3[var_v1].x) &&
-                               (D_8011B330[var_v1_3].unk14 == var_s3[var_v1].z) &&
-                               (D_8011B330[var_v1_3].unk18 == var_s3[var_t1].x) &&
-                               (D_8011B330[var_v1_3].unk1C == var_s3[var_t1].z)) {
+                    } else if (SAME_F32(D_8011B330[var_v1_3].unk10, var_s3[var_v1].x) &&
+                               SAME_F32(D_8011B330[var_v1_3].unk14, var_s3[var_v1].z) &&
+                               SAME_F32(D_8011B330[var_v1_3].unk18, var_s3[var_t1].x) &&
+                               SAME_F32(D_8011B330[var_v1_3].unk1C, var_s3[var_t1].z)) {
                         var_a1 = var_v1_3;
                     }
                     var_a0 -= 1;

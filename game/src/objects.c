@@ -2,6 +2,9 @@
 #include "ds_model.h"
 #include "asset_enums.h"
 #endif
+#ifdef DKR_PORT
+#include "fastmath.h"
+#endif
 #include "objects.h"
 #include "memory.h"
 
@@ -4554,6 +4557,20 @@ void sort_objects_by_dist(s32 startIndex, s32 lastIndex) {
         }
     }
 
+#ifdef DKR_PORT
+    // Same order as below, without going through the whole list for every place an object moves.
+    for (i = startIndex + 1; i <= lastIndex; i++) {
+        s32 j = i;
+        obj = gObjPtrList[i];
+        while (j > startIndex && port_f32_less(gObjPtrList[j - 1]->distanceToCamera, obj->distanceToCamera)) {
+            gObjPtrList[j] = gObjPtrList[j - 1];
+            j--;
+        }
+        gObjPtrList[j] = obj;
+    }
+    return;
+#endif
+
     // Keep swapping until all objects are sorted by the distance to the camera.
     do {
         didNotSwap = TRUE;
@@ -4567,6 +4584,29 @@ void sort_objects_by_dist(s32 startIndex, s32 lastIndex) {
         }
     } while (!didNotSwap);
 }
+
+#ifdef DKR_PORT
+// What process_object_interactions() needs to know of an object to see that it is too far away.
+typedef struct {
+    s32 x;
+    s32 z;
+    s32 reach; // Farthest whole distance along an axis, with a margin for the rounding. -1 for none
+} PairInfo;
+#define PAIR_ALWAYS 0x40000000
+
+static inline void pair_info_set(PairInfo *info, Object *obj) {
+    ObjectInteraction *interact = obj->interactObj;
+    info->x = port_f32_to_fix(obj->trans.x_position, 0);
+    info->z = port_f32_to_fix(obj->trans.z_position, 0);
+    if (interact->unk11 == 3) {
+        info->reach = PAIR_ALWAYS;
+    } else if (interact->unk11 == 2) {
+        info->reach = -1;
+    } else {
+        info->reach = interact->flags & INTERACT_FLAGS_UNK_0020 ? 2048 + 4 : 512 + 4;
+    }
+}
+#endif
 
 /**
  * Go through each object and detect potential interactions between each.
@@ -4584,6 +4624,12 @@ void process_object_interactions(void) {
     s32 i;
     s32 objsWithInteractives;
     Object *objList[257]; // 257 seems random, but it works for now.
+#ifdef DKR_PORT
+    PairInfo pairs[257]; // on the stack, which is in fast memory
+    PairInfo *pair;
+    s32 x;
+    s32 z;
+#endif
 
     objsWithInteractives = 0;
     for (i = gObjectListStart; i < gObjectCount; i++) {
@@ -4603,6 +4649,11 @@ void process_object_interactions(void) {
     }
 
     gCollisionObjectCount = 0;
+#ifdef DKR_PORT
+    for (i = 0; i < objsWithInteractives; i++) {
+        pair_info_set(&pairs[i], objList[i]);
+    }
+#endif
 
     for (i = 0; i < objsWithInteractives; i++) {
         obj = objList[i];
@@ -4614,6 +4665,15 @@ void process_object_interactions(void) {
         if (objInteract->flags & INTERACT_FLAGS_UNK_0004) {
             for (j = 0; j < objsWithInteractives; j++) {
                 if (i != j) {
+#ifdef DKR_PORT
+                    // Nearly all pairs are far apart: sorts those out without looking at the objects.
+                    pair = &pairs[j];
+                    x = pairs[i].x - pair->x;
+                    z = pairs[i].z - pair->z;
+                    if (x > pair->reach || x < -pair->reach || z > pair->reach || z < -pair->reach) {
+                        continue;
+                    }
+#endif
                     obj2 = objList[j];
                     objInteract2 = obj2->interactObj;
                     if (objInteract2->flags & (INTERACT_FLAGS_SOLID | INTERACT_FLAGS_TANGIBLE)) {
@@ -4631,12 +4691,22 @@ void process_object_interactions(void) {
                                 func_800159C8(obj, obj2);
                             }
                         }
+#ifdef DKR_PORT
+                        // These may have been moved.
+                        pair_info_set(&pairs[i], obj);
+                        pair_info_set(pair, obj2);
+#endif
                     }
                 }
             }
         }
         if (objInteract->flags & INTERACT_FLAGS_UNK_0100) {
             for (j = 0; j < objsWithInteractives; j++) {
+#ifdef DKR_PORT
+                if (pairs[j].reach != PAIR_ALWAYS) {
+                    continue;
+                }
+#endif
                 if (i != j) {
                     obj2 = objList[j];
                     objInteract2 = obj2->interactObj;

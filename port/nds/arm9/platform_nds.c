@@ -167,7 +167,11 @@ void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette, int x, int
         bgInitSub(3, BgType_Bmp8, BgSize_B8_256x256, 0, 0);
         ready = true;
     }
-    memcpy(BG_PALETTE_SUB, palette, 512);
+    static uint16_t shown[256];
+    if (memcmp(shown, palette, sizeof(shown)) != 0) {
+        memcpy(shown, palette, sizeof(shown));
+        memcpy(BG_PALETTE_SUB, palette, sizeof(shown));
+    }
     for (; h > 0; h--, y++) {
         int at = y * BOTTOM_W + x;
         memcpy((uint8_t *) BG_GFX_SUB + at, pixels + at, w); /* aligned, so by words: VRAM has no byte writes */

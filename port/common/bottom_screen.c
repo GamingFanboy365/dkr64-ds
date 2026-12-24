@@ -238,9 +238,11 @@ static unsigned mix555(unsigned a, unsigned b, int t, int of) {
 
 /* The background: a chequered flag along the edges, warm diagonal stripes, and a dark blue panel for each region. Few
  * colours, as the items need most of the palette. */
+static void forget_drawn(void);
 static void hud_background(void) {
     enum { FLAG = 4, STEPS = 6, FRAME = 3 };
     static const uint16_t warm_top = 0x0E7F, warm_low = 0x10B7, panel_top = 0x3065, panel_low = 0x1C42;
+    forget_drawn(); /* they use the old palette */
     memset(sColourIndex, 0, sizeof(sColourIndex));
     sNumColours = 0;
     int black = colour_index(0), white = colour_index(0x7FFF), gold = colour_index(0x1F7F), shade = colour_index(0x0C49);
@@ -317,8 +319,39 @@ static void texel(const TextureHeader *tex, int x, int y, uint8_t *out) {
     out[3] = a;
 }
 
+/* Pictures as tile_slow() draws them, since the same digits, faces and dots come again and again. Valid as long as the
+ * palette and the textures are. */
+#define DRAWN_PIXELS 2304
+#define DRAWN_SLOTS 128
+#define DRAWN_POOL (192 * 1024) /* bytes */
+typedef struct {
+    const TextureHeader *tex;
+    int16_t left, top;
+    int32_t scale, angle, flip;
+    uint32_t tint;
+    int16_t x, y;    /* from the item's position */
+    uint8_t w, h;    /* w = 0: too large */
+    uint8_t *alpha;
+    uint8_t *index;   /* where opaque */
+    uint16_t *colour; /* BGR555 */
+} Drawn;
+static Drawn sDrawnTiles[DRAWN_SLOTS];
+static GX_FAR_BSS uint16_t sDrawnPixels[DRAWN_POOL / 2]; /* handed out in order, and all taken back when it is full */
+static int sDrawnUsed;
+
+static void forget_drawn(void) {
+    for (int i = 0; i < DRAWN_SLOTS; i++) sDrawnTiles[i].tex = NULL;
+    sDrawnUsed = 0;
+}
+
+void bottom_texture_invalidate(const void *start, uint32_t size) {
+    for (int i = 0; i < DRAWN_SLOTS; i++) {
+        if ((uintptr_t) sDrawnTiles[i].tex - (uintptr_t) start < size) sDrawnTiles[i].tex = NULL;
+    }
+}
+
 /* Draws a texture whose upper left corner is at (left, top) from the item's position, before scale and rotation. */
-static void tile(const TextureHeader *tex, int left, int top, const HudItem *item, const Rect *clip) {
+static void tile_slow(const TextureHeader *tex, int left, int top, const HudItem *item, const Rect *clip, Drawn *keep) {
     int w = tex->width, h = tex->height, scale = item->scale, smooth = scale != 256 || (item->angle & 0xFFFF) != 0;
     if (scale < 16) return;
     int32_t c = 65536, s = 0; /* 16.16 */
@@ -341,6 +374,22 @@ static void tile(const TextureHeader *tex, int left, int top, const HudItem *ite
     if (y0 < clip->y) y0 = clip->y;
     if (x1 > clip->x + clip->w) x1 = clip->x + clip->w;
     if (y1 > clip->y + clip->h) y1 = clip->y + clip->h;
+    if (keep != NULL) {
+        int w = x1 > x0 ? x1 - x0 : 0, h = y1 > y0 ? y1 - y0 : 0;
+        if (w > 255 || h > 255 || w * h > DRAWN_PIXELS) return;
+        if (sDrawnUsed + w * h * 4 > DRAWN_POOL) {
+            const TextureHeader *this = keep->tex;
+            forget_drawn();
+            keep->tex = this;
+        }
+        keep->colour = sDrawnPixels + sDrawnUsed / 2;
+        keep->alpha = (uint8_t *) (keep->colour + w * h);
+        keep->index = keep->alpha + w * h;
+        sDrawnUsed += w * h * 4;
+        keep->x = x0 - item->x, keep->y = y0 - item->y;
+        keep->w = w, keep->h = h;
+        memset(keep->alpha, 0, w * h);
+    }
     int32_t inverse = 65536 / scale; /* 8.8 */
     int32_t cu = (int32_t) ((int64_t) c * inverse >> 8), su = (int32_t) ((int64_t) s * inverse >> 8);
     static const TextColour plain = { 0, 0, 0, 0, 255 };
@@ -372,7 +421,60 @@ static void tile(const TextureHeader *tex, int left, int top, const HudItem *ite
             }
             if (item->colour != 0xFFFFFFFF)
                 for (int k = 0; k < 4; k++) out[k] = out[k] * (item->colour >> (24 - 8 * k) & 255) / 255;
-            put(x, y, out, &plain);
+            if (keep == NULL) {
+                put(x, y, out, &plain);
+            } else if (out[3] >= 8) {
+                int at = (y - y0) * (x1 - x0) + x - x0;
+                keep->alpha[at] = out[3];
+                keep->colour[at] = out[0] >> 3 | out[1] >> 3 << 5 | out[2] >> 3 << 10;
+                if (out[3] >= 250) keep->index[at] = colour_index(out[0] >> 4 << 1 | out[1] >> 4 << 6 | out[2] >> 4 << 11);
+            }
+        }
+    }
+}
+
+static void tile(const TextureHeader *tex, int left, int top, const HudItem *item, const Rect *clip) {
+    static const Rect everywhere = { -16384, -16384, 32767, 32767 };
+    int angle = (item->angle + 512) & 0xFC00; /* 64 directions */
+    uint32_t hash = (uint32_t) (uintptr_t) tex >> 4 ^ (uint32_t) item->scale * 37 ^ (uint32_t) angle >> 6 ^ item->colour >> 16 ^
+                    item->colour >> 9 ^ (uint32_t) left * 5 ^ (uint32_t) top * 11;
+    hash = (hash * 0x9E3779B1u >> 25) & ~3u; /* sets of 4 */
+    Drawn *d = NULL;
+    static unsigned victim;
+    for (int i = 0; i < 4 && d == NULL; i++) {
+        Drawn *t = &sDrawnTiles[hash + i];
+        if (t->tex == tex && t->left == left && t->top == top && t->scale == item->scale && t->angle == angle &&
+            t->flip == item->flip && t->tint == item->colour) {
+            d = t;
+        }
+    }
+    if (d == NULL) {
+        d = &sDrawnTiles[hash + (victim++ & 3)];
+        HudItem turned = *item;
+        turned.angle = angle;
+        d->tex = tex, d->left = left, d->top = top, d->scale = item->scale, d->angle = angle, d->flip = item->flip;
+        d->tint = item->colour, d->w = d->h = 0;
+        tile_slow(tex, left, top, &turned, &everywhere, d);
+    }
+    if (d->w == 0) {
+        tile_slow(tex, left, top, item, clip, NULL);
+        return;
+    }
+    int at_x = item->x + d->x, at_y = item->y + d->y;
+    int from = clip->x > at_x ? clip->x - at_x : 0, to = clip->x + clip->w - at_x < d->w ? clip->x + clip->w - at_x : d->w;
+    for (int j = clip->y > at_y ? clip->y - at_y : 0; j < d->h && at_y + j < clip->y + clip->h; j++) {
+        const uint8_t *alpha = d->alpha + j * d->w, *index = d->index + j * d->w;
+        uint8_t *line = sPixels + (at_y + j) * BOTTOM_W + at_x;
+        for (int i = from; i < to; i++) {
+            int a = alpha[i];
+            if (a >= 250) {
+                line[i] = index[i];
+            } else if (a != 0) {
+                static const TextColour plain = { 0, 0, 0, 0, 255 };
+                unsigned c = d->colour[j * d->w + i];
+                uint8_t rgba[4] = { (c & 31) * 255 / 31, (c >> 5 & 31) * 255 / 31, (c >> 10 & 31) * 255 / 31, a };
+                put(at_x + i, at_y + j, rgba, &plain);
+            }
         }
     }
 }
@@ -512,6 +614,31 @@ void bottom_hud_marker(HudItem *item, float x, float y) {
     bottom_hud(HUD_REGION_MAP, item);
 }
 
+/* The markers are small and far apart, so each has its own rectangle on the screen. */
+static void markers_update(HudList *now, HudList *shown) {
+    const Rect *region = &kRegions[HUD_REGION_MAP];
+    Rect *bounds = sBounds[HUD_REGION_MAP], before[HUD_ITEMS];
+    int old = shown->count;
+    for (int k = 0; k < old; k++) {
+        const Rect *r = &bounds[k];
+        before[k] = *r;
+        for (int y = r->y; y < r->y + r->h; y++) memcpy(sPixels + y * BOTTOM_W + r->x, sBase + y * BOTTOM_W + r->x, r->w);
+    }
+    for (int k = 0; k < now->count; k++) {
+        bounds[k] = item_bounds(&now->items[k], region);
+        draw_item(&now->items[k], region);
+    }
+    for (int k = 0; k < old || k < now->count; k++) {
+        Rect r = { 0, 0, 0, 0 };
+        if (k < old) unite(&r, &before[k]);
+        if (k < now->count) unite(&r, &bounds[k]);
+        int x = r.x & ~3;
+        if (r.w != 0) plat_bottom_show(sPixels, sPalette, x, r.y, (r.x + r.w - x + 3) & ~3, r.h);
+    }
+    shown->count = now->count;
+    memcpy(shown->items, now->items, now->count * sizeof(HudItem));
+}
+
 static void hud_update(void) {
     static int odd;
     odd = !odd;
@@ -548,6 +675,11 @@ static void hud_update(void) {
                 }
             }
         }
+        if (i == HUD_REGION_MAP && !fresh) {
+            if (dirty.w != 0) markers_update(now, shown);
+            now->count = 0;
+            continue;
+        }
         if (dirty.w != 0) {
             for (int y = dirty.y; y < dirty.y + dirty.h; y++) {
                 memcpy(sPixels + y * BOTTOM_W + dirty.x, sBase + y * BOTTOM_W + dirty.x, dirty.w);
@@ -573,7 +705,14 @@ static void hud_update(void) {
     }
 }
 
+#ifdef DKR_FPS_LOG
+void fps_log(void);
+#endif
+
 void bottom_update(void) {
+#ifdef DKR_FPS_LOG
+    fps_log();
+#endif
     if (sHudUsed) {
         sHudUsed = sHudMissing = 0;
         if (!sMapUsed) sMap.sprite = NULL; /* there is none here */

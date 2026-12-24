@@ -27,7 +27,7 @@ static volatile uint32_t head, tail, queued_bytes;
 static volatile uint8_t state;
 enum {
     BUILDING, /* or idle */
-    HELD,     /* finished, but uploads are missing */
+    HELD,     /* finished, but uploads are missing or the last picture has not been shown for long enough */
     SWAPPING  /* SWAP_BUFFERS was sent */
 };
 static GxFrame next;
@@ -91,7 +91,16 @@ static bool busy(void) {
     return (GFX_STATUS & 1u << 27) != 0;
 }
 
+/* A picture stays for two vertical blanks at least. The game may be done with the next one earlier: see thread_block(). */
+#define MIN_VBLANKS 2
+static uint32_t vblanks, last_swap;
+
+static bool may_swap(void) {
+    return queued_bytes <= BYTES_PER_VBLANK && vblanks + 1 - last_swap >= MIN_VBLANKS;
+}
+
 static void on_vblank(void) {
+    vblanks++;
     if (state == SWAPPING) {
         /* The swap takes 392 cycles from the start of the vertical blank. The engine stays busy for longer if it still
          * had commands to work off: then the swap comes a frame later. */
@@ -100,11 +109,12 @@ static void on_vblank(void) {
             set_frame_registers();
             copy_uploads(true);
             state = BUILDING;
+            last_swap = vblanks;
             return;
         }
     }
     copy_uploads(false);
-    if (state == HELD && queued_bytes <= BYTES_PER_VBLANK) send_swap();
+    if (state == HELD && may_swap()) send_swap();
 }
 
 void gx_init(void) {
@@ -138,7 +148,7 @@ void gx_frame_begin(void) {
 void gx_frame_end(const GxFrame *frame) {
     int irq = enterCriticalSection();
     next = *frame;
-    if (queued_bytes <= BYTES_PER_VBLANK) send_swap();
+    if (may_swap()) send_swap();
     else state = HELD;
     leaveCriticalSection(irq);
 }

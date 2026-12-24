@@ -1,0 +1,16 @@
+process_object_interactions
+sort_objects_by_dist
+mtxf_from_transform
+mtxf_from_inverse_transform
+func_8002FF6C
+func_8002E904
+generate_collision_candidates
+convert_planes
+port_sqrtf
+arctan2_f
+sins_f
+coss_f
+mtxf_mul
+mtxf_transform_point
+obj_shade_fast
+material_set

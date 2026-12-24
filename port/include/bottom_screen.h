@@ -32,6 +32,9 @@ void bottom_hud(int region, const HudItem *item);
 void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip);
 void bottom_hud_marker(HudItem *item, float x, float y);
 
+/* When memory that held textures gets new contents. */
+void bottom_texture_invalidate(const void *start, uint32_t size);
+
 /* Once per frame, after the menus. Shows the placeholder picture when nothing else was drawn. */
 void bottom_update(void);
 
