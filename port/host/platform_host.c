@@ -82,7 +82,8 @@ uint64_t plat_time_us(void) {
     return (uint64_t) sVblank * 1000000 / 60;
 }
 
-void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette) {
+void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette, int x, int y, int w, int h) {
+    (void) x, (void) y, (void) w, (void) h;
     static uint8_t rgb[BOTTOM_W * BOTTOM_H * 3];
     for (int i = 0; i < BOTTOM_W * BOTTOM_H; i++) {
         for (int k = 0; k < 3; k++) {

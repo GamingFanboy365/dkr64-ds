@@ -1045,9 +1045,10 @@ static void texture_rectangle(uint32_t w0, uint32_t w1, uint32_t start, uint32_t
     quad(r[0], r[1], r[2], r[3], color, tex, st);
 }
 
-/* A letter, one texel per pixel. */
-static void text_rectangle(uint32_t w0, uint32_t w1, uint32_t start) {
+/* A letter or a part of the HUD, at its own size instead of 4/5. */
+static void text_rectangle(uint32_t w0, uint32_t w1, uint32_t start, uint32_t delta) {
     int x = (int)(w1 >> 14 & 0x3FF), y = (int)(w1 >> 2 & 0x3FF), w = (int)(w0 >> 14 & 0x3FF) - x, h = (int)(w0 >> 2 & 0x3FF) - y;
+    if ((G.mode_h & MH_CYCLE) == MH_COPY) w++, h++; /* the last pixel is part of the rectangle */
     int x0 = G.text_to + (((x - G.text_from) * G.text_scale + 128) >> 8);
     int y0 = (G.text_yc * 4 + 2) / 5 + y - G.text_yc;
     int r[4] = { x0, y0, x0 + w, y0 + h };
@@ -1065,7 +1066,10 @@ static void text_rectangle(uint32_t w0, uint32_t w1, uint32_t start) {
     if (!tex) return;
     int s = ((int16_t)(start >> 16) >> 1) - (tex->d.uls << 2), t = ((int16_t)start >> 1) - (tex->d.ult << 2);
     /* 12.4, a quarter texel in so that rounding cannot reach the neighbour */
-    int st[4] = { s + (r[0] - x0) * 16 + 4, t + (r[1] - y0) * 16 + 4, s + (r[2] - x0) * 16 + 4, t + (r[3] - y0) * 16 + 4 };
+    int dsdx = (int16_t)(delta >> 16), dtdy = (int16_t)delta; /* 1024 = a texel per pixel */
+    if ((G.mode_h & MH_CYCLE) == MH_COPY) dsdx >>= 2;
+    int st[4] = { s + ((r[0] - x0) * dsdx >> 6) + 4, t + ((r[1] - y0) * dtdy >> 6) + 4,
+                  s + ((r[2] - x0) * dsdx >> 6) + 4, t + ((r[3] - y0) * dtdy >> 6) + 4 };
     if (color < 0) color = constant_color(m);
     begin(GX_POLY_FRONT | GX_POLY_BACK | GX_POLY_1DOT | GX_POLY_FAR_CLIP | GX_POLY_XLU_DEPTH | GX_POLY_ALPHA(alpha) |
               GX_POLY_ID(next_poly_id()),
@@ -1244,7 +1248,7 @@ static __attribute__((noinline)) void ITCM_CODE run_list(const Cmd *c) {
                 break;
             case 0xB1:
             case 0xB2:
-                if (G.text_scale) text_rectangle(G.rect_w0, G.rect_w1, G.half1);
+                if (G.text_scale) text_rectangle(G.rect_w0, G.rect_w1, G.half1, w1);
                 else texture_rectangle(G.rect_w0, G.rect_w1, G.half1, w1);
                 break;
             default:

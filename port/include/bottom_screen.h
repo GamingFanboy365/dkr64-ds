@@ -9,10 +9,34 @@
 /* Name entry: call every frame while it is open. `position` is the letter in the middle of the row, with a fraction while
  * it scrolls; `selected` is the chosen one of the 31 (letters, then SP, DEL, OK). */
 void bottom_name_entry(const char *title, const char *name, const char *letters, float position, int selected);
+/* The race HUD. The game's HUD code hands over what it would have drawn; whatever changed is drawn at the next
+ * bottom_update(). Each part of the screen is one region. */
+enum { HUD_REGION_BANANAS, HUD_REGION_TIME, HUD_REGION_ITEM, HUD_REGION_STANDINGS, HUD_REGION_MAP, HUD_REGIONS };
+struct TextureHeader;
+struct Sprite;
+typedef struct {
+    const struct TextureHeader *texture; /* either this, with its upper left corner at x, y, */
+    const struct Sprite *sprite;         /* or this, with its anchor there, */
+    const char *text;                    /* or this in the small font, left end and middle of the line there */
+    int32_t plate;                       /* or a plain bar this high, from there to the region's right edge */
+    int32_t frame;
+    int32_t x, y;
+    int32_t scale;   /* 256 = one texel per pixel */
+    int32_t angle;   /* 65536 = a full turn, counterclockwise */
+    int32_t flip;    /* left to right */
+    uint32_t colour; /* RGBA, multiplies the picture */
+} HudItem;
+void bottom_hud(int region, const HudItem *item);
+/* The course map: fits it into its region. After that, bottom_hud_marker() places things on it; their position is in
+ * the map sprite's own coordinates, y up. */
+void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip);
+void bottom_hud_marker(HudItem *item, float x, float y);
+
 /* Once per frame, after the menus. Shows the placeholder picture when nothing else was drawn. */
 void bottom_update(void);
 
-/* Platform: copies a picture of BOTTOM_W x BOTTOM_H palette indices (BGR555 palette of 256) to the screen. */
-void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette);
+/* Platform: copies part of a picture of BOTTOM_W x BOTTOM_H palette indices (BGR555 palette of 256) to the screen. x and w
+ * are multiples of 4. */
+void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette, int x, int y, int w, int h);
 
 #endif

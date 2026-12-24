@@ -36,11 +36,12 @@ static const struct {
     { KEY_A, N64_A, 0, 0 },            /* accelerate, confirm */
     { KEY_B, N64_B, 0, 0 },            /* brake, back */
     { KEY_L, N64_Z, 0, 0 },            /* use item */
+    { KEY_X, N64_Z, 0, 0 },            /* the same */
     { KEY_R, N64_R, 0, 0 },            /* hop, drift */
     { KEY_START, N64_START, 0, 0 },    /* pause */
-    { KEY_X, N64_C_UP, 0, 0 },         /* camera distance, at the start of a race */
-    { KEY_Y, N64_C_DOWN, 0, 0 },       /* course arrows, multiplayer position display */
-    { KEY_SELECT, N64_C_RIGHT, 0, 0 }, /* change the HUD */
+    { KEY_Y, N64_C_RIGHT, 0, 0 },      /* map, in multiplayer */
+    /* camera distance before the start; afterwards the course arrows, or the position display in multiplayer */
+    { KEY_SELECT, N64_C_UP | N64_C_DOWN, 0, 0 },
 };
 
 /* The game subtracts a dead zone of 8 and limits the rest to 70. */
@@ -157,7 +158,7 @@ void plat_panic(const char *fmt, ...) {
 /* ---- bottom screen ---- */
 
 /* The picture fills VRAM H and I. A panic takes H back for its text. */
-void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette) {
+void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette, int x, int y, int w, int h) {
     static bool ready;
     if (!ready) {
         videoSetModeSub(MODE_5_2D);
@@ -167,7 +168,10 @@ void plat_bottom_show(const uint8_t *pixels, const uint16_t *palette) {
         ready = true;
     }
     memcpy(BG_PALETTE_SUB, palette, 512);
-    memcpy(BG_GFX_SUB, pixels, BOTTOM_W * BOTTOM_H); /* aligned, so by words: VRAM has no byte writes */
+    for (; h > 0; h--, y++) {
+        int at = y * BOTTOM_W + x;
+        memcpy((uint8_t *) BG_GFX_SUB + at, pixels + at, w); /* aligned, so by words: VRAM has no byte writes */
+    }
 }
 
 /* ---- time ---- */

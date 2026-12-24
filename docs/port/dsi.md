@@ -16,7 +16,7 @@ contain an enum.
 
 ## Buttons
 
-There are no touch controls. The table in `platform_nds.c` is the only place to change this.
+There are no touch controls. The buttons are those of Mario Kart DS where both games have the function. The table in `platform_nds.c` is the only place to change this.
 
 | DSi | N64 | Use |
 |---|---|---|
@@ -24,10 +24,9 @@ There are no touch controls. The table in `platform_nds.c` is the only place to 
 | A | A | Accelerate, confirm |
 | B | B | Brake, back |
 | R | R | Hop, drift |
-| L | Z | Use item |
-| X | C up | Camera distance |
-| Y | C down | Course arrows; in multiplayer the position display |
-| SELECT | C right | Change the HUD |
+| L, X | Z | Use item |
+| Y | C right | Map on or off in multiplayer; nothing with one player, where the map is always shown |
+| SELECT | C up, C down | Before the start: camera distance. After it: course arrows; in multiplayer the position display |
 | START | START | Pause |
 
 The N64's L, C left and D-pad do nothing in the finished game. Steering is all or nothing; if that proves

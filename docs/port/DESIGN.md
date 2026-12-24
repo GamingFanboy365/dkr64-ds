@@ -20,7 +20,11 @@ for game code on ARM, and unsigned plain `char` on both.
 ## Decisions
 
 * `osTvType` = NTSC: 320x240 at 60 Hz, scaled to the 256x192 top screen. The DS refreshes at 59.83 Hz.
-* No touch controls. The bottom screen is free for a HUD, to be designed later.
+* No touch controls. In races with one player the bottom screen holds the HUD: bananas, item, time, standings and the
+  course map (`port/common/bottom_screen.c`, fed by `port_hud_bottom()` in `game/src/game_ui.c`). Only changed parts are
+  redrawn. The top screen keeps the place and the laps, with pictures from `tools/port/make_hud_art.py`, and everything
+  that flies through the picture. With more players the HUD is the N64's.
+  In the standings each racer has a row that slides when places change. The game's speedometer is left out.
 * Assets are converted at build time from the user's own ROM: every multi-byte field becomes little-endian, so game code
   reads its structs directly. The bank table keeps its layout. Compressed entries stay rzip (size, `09`, raw deflate).
   Texture *pixels* stay in N64 byte order; only the 0x20-byte headers are swapped. `game` never sees big-endian data.

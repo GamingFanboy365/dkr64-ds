@@ -314,6 +314,20 @@ UNUSED s32 D_80127198[4];
 
 /******************************/
 
+#ifdef DKR_PORT
+#include "bottom_screen.h"
+#include "hud_art.h"
+/* See port_hud_bottom(). */
+static u32 sPortHudColour = 0xFFFFFFFF; // for sprites, whose colour is otherwise only in the display list
+static s8 sPortRegion = -1; // if set, the elements go there, their positions being shifted by:
+static f32 sPortShiftX;
+static f32 sPortShiftY;
+static s32 port_hud_exact(Object_Racer *racer);
+static void port_hud_laps(s32 lap, s32 laps);
+static void port_hud_place(s32 place, f32 scale);
+#define PORT_HUD_COLOUR(r, g, b, a) sPortHudColour = COLOUR_RGBA32((r), (g), (b), (a))
+#endif
+
 /**
  * Load basic hud assets and allocate HUD data for each player.
  * Set up the global hud elements and reset global vars.
@@ -625,6 +639,14 @@ void hud_init_element(void) {
                 gCurrentHud->entry[k].pos.y += 10.0f;
             }
         }
+#ifdef DKR_PORT
+        if (gHUDNumPlayers == ONE_PLAYER) { // room for port_hud_laps() in the upper right corner
+            gCurrentHud->entry[HUD_LAP_COUNT_FLAG].pos.x = 78.0f;
+            gCurrentHud->entry[HUD_TIME_TRIAL_LAP_TEXT].pos.x -= 40.0f;
+            gCurrentHud->entry[HUD_TIME_TRIAL_LAP_NUMBER].pos.x -= 40.0f;
+            gCurrentHud->entry[HUD_LAP_TIME_TEXT].pos.x -= 40.0f;
+        }
+#endif
         gCurrentHud->entry[HUD_BALLOON_COUNT_ICON].scale = 1.0f;
         gCurrentHud->entry[HUD_BALLOON_COUNT_X].spriteID = HUD_ASSET_18;
         gCurrentHud->entry[HUD_BALLOON_COUNT_NUMBER_1].spriteID = 9;
@@ -671,6 +693,56 @@ u8 race_starting(void) {
     return gHudRaceStart;
 }
 
+#ifdef DKR_PORT
+/* A picture from hud_art.c. The corner is in DS pixels; scale works from the middle. The HUD slides in from the right
+ * and leaves through the top, like hud_element_render() does it. */
+static void port_hud_art(const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale) {
+    s32 w = width * scale;
+    s32 h = height * scale;
+    s32 step = 1024 / scale;
+    s32 t = 0;
+
+    x += (width - w) / 2 + (s32) (gHudOffsetX + gHudBounceX);
+    y += (height - h) / 2 - (gMinimapXlu & 1 ? gMinimapOpacity : 0);
+    if (y < 0) {
+        t = -y * step >> 5;
+        h += y;
+        y = 0;
+    }
+    if (x < 0 || x >= 256 || h <= 0) {
+        return;
+    }
+    gSPDisplayList(gHudDL++, dTextureRectangleModes);
+    gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
+    gDPLoadTextureBlock(gHudDL++, OS_K0_TO_PHYSICAL(image), G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_CLAMP,
+                        G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+    gSPTextureRectangle(gHudDL++, x << 2, y << 2, (x + w) << 2, (y + h) << 2, G_TX_RENDERTILE, 0, t, step, step);
+    gDPPipeSync(gHudDL++);
+}
+
+static void port_hud_laps(s32 lap, s32 laps) {
+    port_hud_art(gHudArtLap[0], 32, 16, 213, 6, 1.0f);
+    if (lap >= 1 && lap <= 9 && laps >= 1 && laps <= 9) {
+        port_hud_art(gHudArtLapDigit[lap - 1], 16, 24, 206, 20, 1.0f);
+        port_hud_art(gHudArtLapDigit[9], 16, 24, 219, 20, 1.0f);
+        port_hud_art(gHudArtLapDigit[laps - 1], 16, 24, 232, 20, 1.0f);
+    }
+}
+
+static void port_hud_place(s32 place, f32 scale) {
+    if (place >= 1 && place <= 8) {
+        port_hud_art(gHudArtPlace[place - 1], 32, 40, 8, 5, scale);
+        port_hud_art(gHudArtSuffix[place < 4 ? place - 1 : 3], 32, 16, 38, 8, 1.0f);
+    }
+}
+
+/* What remains of the race HUD on the upper screen is not shrunk with the rest of the picture. */
+static s32 port_hud_exact(Object_Racer *racer) {
+    return gHUDNumPlayers == ONE_PLAYER && !racer->raceFinished && gHudLevelHeader->race_type != RACETYPE_HUBWORLD &&
+           !(gHudLevelHeader->race_type & RACETYPE_CHALLENGE);
+}
+#endif
+
 /**
  * Root function for the HUD updating and rendering for individual players.
  * The player can toggle specific overrides and settings for displays based on their current game modes.
@@ -715,6 +787,11 @@ void hud_render_player(Gfx **dList, Mtx **mtx, Vertex **vertexList, Object *obj,
                 }
                 gCurrentHud = gPlayerHud[gHudCurrentViewport];
                 if (cutscene_id() != 10) {
+#ifdef DKR_PORT
+                    if (race_starting()) {
+                        // SELECT changes the camera until the race starts
+                    } else
+#endif
                     if (gHUDNumPlayers == ONE_PLAYER) {
                         if (input_pressed(gHudController) & D_CBUTTONS && racer->raceFinished == FALSE &&
                             ((gHudLevelHeader->race_type == RACETYPE_DEFAULT) ||
@@ -737,6 +814,9 @@ void hud_render_player(Gfx **dList, Mtx **mtx, Vertex **vertexList, Object *obj,
                         }
                         sound_play((SOUND_TING_HIGHEST - (D_800E2794[gHUDNumPlayers][racer->playerIndex] == 0)), NULL);
                     }
+#ifdef DKR_PORT
+                    if (gHUDNumPlayers != ONE_PLAYER)
+#endif
                     if (input_pressed(gHudController) & R_CBUTTONS && racer->raceFinished == FALSE && gHudRaceStart &&
                         gMinimapOpacity == 0) {
                         gHudToggleSettings[gHUDNumPlayers] = 1 - gHudToggleSettings[gHUDNumPlayers];
@@ -802,6 +882,11 @@ void hud_render_player(Gfx **dList, Mtx **mtx, Vertex **vertexList, Object *obj,
                 hud_magnet_reticle(obj);
                 mtx_ortho(&gHudDL, &gHudMtx);
                 gDPSetEnvColor(gHudDL++, 255, 255, 255, 0);
+#ifdef DKR_PORT
+                if (port_hud_exact(racer)) {
+                    gDkrPortText(gHudDL++, 256, 0, 0, 0); // a texel per pixel, a unit per pixel
+                }
+#endif
                 countdown = get_race_countdown() >> 1;
                 if (is_in_time_trial()) {
                     hud_main_time_trial(countdown, obj, updateRate);
@@ -863,6 +948,9 @@ void hud_render_player(Gfx **dList, Mtx **mtx, Vertex **vertexList, Object *obj,
                     gHudSprites[D_80127180].texture = NULL;
                     texrect_draw(&gHudDL, gHudSprites, 0, 0, 255, 255, 255, 255);
                 }
+#ifdef DKR_PORT
+                gDkrPortText(gHudDL++, 0, 0, 0, 0);
+#endif
                 *dList = gHudDL;
                 *mtx = gHudMtx;
                 *vertexList = gHudVtx;
@@ -1823,6 +1911,9 @@ void hud_speedometre(Object *obj, UNUSED s32 updateRate) {
     Object_Racer *racer;
     s32 opacity;
 
+#ifdef DKR_PORT
+    return; // the port has none; the map is always there instead
+#endif
     if (gNumActivePlayers == 1) {
         if (!check_if_showing_cutscene_camera()) {
             racer = obj->racer;
@@ -2211,6 +2302,9 @@ void hud_race_position(Object_Racer *racer, s32 updateRate) {
         } else {
             gCurrentHud->entry[HUD_RACE_POSITION_END].spriteOffset = 3;
         }
+#ifdef DKR_PORT
+        if (!port_hud_exact(racer))
+#endif
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_RACE_POSITION_END]);
     }
     scale = (gCurrentHud->entry[HUD_RACE_POSITION].racePosition.scaleCounter + 129);
@@ -2221,6 +2315,11 @@ void hud_race_position(Object_Racer *racer, s32 updateRate) {
         (gCurrentHud->entry[HUD_RACE_POSITION].racePosition.baseScale / 127.0f) + (1.0 + (0.5 * scale));
     prevPos = gCurrentHud->entry[HUD_RACE_POSITION].pos.x;
     gCurrentHud->entry[HUD_RACE_POSITION].pos.x -= (24.0f * gCurrentHud->entry[HUD_RACE_POSITION].scale);
+#ifdef DKR_PORT
+    if (port_hud_exact(racer)) {
+        port_hud_place(place, gCurrentHud->entry[HUD_RACE_POSITION].scale);
+    } else
+#endif
     hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_RACE_POSITION]);
     gCurrentHud->entry[HUD_RACE_POSITION].pos.x = prevPos;
     if (gCurrentHud->entry[HUD_RACE_POSITION].racePosition.active) {
@@ -2267,6 +2366,9 @@ void hud_lap_count(Object_Racer *racer, s32 updateRate) {
             }
             hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_COUNT_FLAG]);
         }
+#ifdef DKR_PORT
+        if (!port_hud_exact(racer))
+#endif
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_COUNT_LABEL]);
         if (racer->countLap >= gHudLevelHeader->laps - 1) {
             gCurrentHud->entry[HUD_LAP_COUNT_CURRENT].spriteOffset = gHudLevelHeader->laps;
@@ -2274,9 +2376,17 @@ void hud_lap_count(Object_Racer *racer, s32 updateRate) {
             gCurrentHud->entry[HUD_LAP_COUNT_CURRENT].spriteOffset = racer->countLap + 1;
         }
         gCurrentHud->entry[HUD_LAP_COUNT_TOTAL].spriteOffset = gHudLevelHeader->laps;
+#ifdef DKR_PORT
+        if (port_hud_exact(racer)) {
+            port_hud_laps(gCurrentHud->entry[HUD_LAP_COUNT_CURRENT].spriteOffset, gHudLevelHeader->laps);
+        } else {
+#endif
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_COUNT_CURRENT]);
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_COUNT_SEPERATOR]);
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_COUNT_TOTAL]);
+#ifdef DKR_PORT
+        }
+#endif
     }
     if (gHUDNumPlayers == TWO_PLAYERS) {
         sprite_opaque(TRUE);
@@ -3233,6 +3343,13 @@ void hud_timer_render(s32 x, s32 y, s32 minutes, s32 seconds, s32 hundredths, s3
     s32 numbers;
     s32 seperator;
 
+#ifdef DKR_PORT
+    if (!smallFont) { // the race time; those of laps stay at the top
+        sPortRegion = HUD_REGION_TIME;
+        sPortShiftX = 152 - x;
+        sPortShiftY = 28 - y;
+    }
+#endif
     entry.x = x;
     entry.y = y;
     entry.z_rotation = 0;
@@ -3287,6 +3404,9 @@ void hud_timer_render(s32 x, s32 y, s32 minutes, s32 seconds, s32 hundredths, s3
     entry.x += offset1;
     entry.spriteOffset = hundredths % 10;
     hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, (HudElement *) &entry);
+#ifdef DKR_PORT
+    sPortRegion = -1;
+#endif
 }
 
 /**
@@ -3312,6 +3432,111 @@ void minimap_init(LevelModel *model) {
 s8 hud_setting(void) {
     return gHudToggleSettings[gHUDNumPlayers];
 }
+
+#ifdef DKR_PORT
+static s32 port_hud_place_of(Object_Racer *racer) {
+    if (get_race_countdown()) { // as hud_race_position() does
+        return get_settings()->racers[racer->racerIndex].starting_position + 1;
+    }
+    return racer->racePosition;
+}
+
+/* Everyone in the order of the race: place, face, name, and the dot that stands for them on the map. */
+static void port_hud_standings(s32 updateRate) {
+    static const char *names[NUMBER_OF_CHARACTERS] = {
+        "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
+    };
+    static s16 rowY[8]; // of each racer; slides when the place changes
+    s32 count;
+    s32 i;
+    s32 pass;
+    s32 layer[ARRAY_COUNT(rowY)]; // 0: at rest, 1: moving, 2: the player, on top of the others
+    Object **racers;
+    HudElement element;
+    HudItem name;
+
+    if (gHUDNumPlayers != ONE_PLAYER || is_in_time_trial() || (level_type() & RACETYPE_CHALLENGE) ||
+        level_type() == RACETYPE_HUBWORLD) {
+        return;
+    }
+    racers = get_racer_objects(&count);
+    if (count < 2 || count > ARRAY_COUNT(rowY)) {
+        return;
+    }
+    sPortRegion = HUD_REGION_STANDINGS;
+    sPortShiftX = 0;
+    sPortShiftY = 0;
+    for (i = 0; i < count; i++) {
+        bzero(&element, sizeof(element));
+        element.scale = 1.0f;
+        element.pos.x = 10;
+        element.pos.y = 58 + i * 16;
+        element.spriteID = HUD_ASSET_NUMBERS_SMALL;
+        element.spriteOffset = i + 1;
+        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+    }
+    for (i = 0; i < count; i++) {
+        Object_Racer *racer = racers[i]->racer;
+        s32 place = 1;
+        s32 other;
+        // Everyone gets a line of their own, for places can be shared for a moment.
+        for (other = 0; other < count; other++) {
+            s32 ahead = port_hud_place_of(racers[other]->racer) - port_hud_place_of(racer);
+            if (ahead < 0 || (ahead == 0 && other < i)) {
+                place++;
+            }
+        }
+        other = 56 + (place - 1) * 16 - rowY[i];
+        if (get_race_countdown() || rowY[i] < 56 || rowY[i] > 56 + 7 * 16) {
+            rowY[i] += other;
+        } else if (other != 0) {
+            s32 step = updateRate * (1 + (other < 0 ? -other : other) / 16);
+            rowY[i] += other > step ? step : other < -step ? -step : other;
+        }
+        layer[i] = racer->playerIndex != PLAYER_COMPUTER ? 2 : other != 0;
+    }
+    for (pass = 0; pass < count * 3; pass++) {
+        Object_Racer *racer;
+        i = pass % count;
+        if (layer[i] != pass / count) {
+            continue;
+        }
+        racer = racers[i]->racer;
+        if ((rowY[i] - 56) % 16 != 0) { // hides the rows it passes
+            bzero(&name, sizeof(name));
+            name.plate = 16;
+            name.x = 26;
+            name.y = rowY[i];
+            name.colour = layer[i] == 2 ? COLOUR_RGBA32(80, 64, 160, 255) : COLOUR_RGBA32(56, 48, 128, 255);
+            bottom_hud(HUD_REGION_STANDINGS, &name);
+        }
+        bzero(&element, sizeof(element));
+        element.pos.x = 26;
+        element.pos.y = rowY[i];
+        element.scale = 0.4f;
+        element.spriteID = racer->characterId + HUD_SPRITE_PORTRAIT;
+        element.spriteOffset = 0;
+        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+
+        bzero(&name, sizeof(name));
+        name.text = names[racer->characterId];
+        name.x = 44;
+        name.y = rowY[i] + 11;
+        name.colour = racer->playerIndex != PLAYER_COMPUTER ? COLOUR_RGBA32(255, 255, 64, 255) : 0xFFFFFFFF;
+        bottom_hud(HUD_REGION_STANDINGS, &name);
+
+        element.pos.x = 109;
+        element.pos.y = rowY[i] + 8;
+        element.scale = racer->playerIndex != PLAYER_COMPUTER ? 1.5f : 1.0f;
+        element.spriteID = HUD_SPRITE_MAP_DOT;
+        PORT_HUD_COLOUR(gHudMinimapColours[racer->characterId].red, gHudMinimapColours[racer->characterId].green,
+                        gHudMinimapColours[racer->characterId].blue, 255);
+        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+        PORT_HUD_COLOUR(255, 255, 255, 255);
+    }
+    sPortRegion = -1;
+}
+#endif
 
 /**
  * Renders HUD elements concerning all players.
@@ -3593,6 +3818,11 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
             sp113 = FALSE;
         }
     }
+#ifdef DKR_PORT
+    if (!check_if_showing_cutscene_camera() && !sp113) {
+        port_hud_standings(updateRate);
+    }
+#endif
     if ((gHUDNumPlayers == THREE_PLAYERS && is_postrace_viewport_active()) || check_if_showing_cutscene_camera() ||
         sp113) {
         goto test;
@@ -3663,6 +3893,12 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
     } else {
         gDPSetPrimColor(gHudDL++, 0, 0, gMinimapRed, gMinimapGreen, gMinimapBlue, mapOpacity);
     }
+#ifdef DKR_PORT
+    if (gHUDNumPlayers == ONE_PLAYER) {
+        bottom_hud_map(minimap, COLOUR_RGBA32(gMinimapRed, gMinimapGreen, gMinimapBlue, 224),
+                       hudElem.rotation.y_rotation != 0);
+    } else
+#endif
     render_ortho_triangle_image(&gHudDL, &gHudMtx, &gHudVtx, (ObjectSegment *) &hudElem, minimap, 0);
     sp11C = (lvlMdl->upperXBounds - lvlMdl->lowerXBounds) / (f32) (lvlMdl->upperZBounds - lvlMdl->lowerZBounds);
     sp118 = coss_f((lvlMdl->minimapRotation * 0xFFFF) / 360);
@@ -3676,6 +3912,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
             gCurrentHud->entry[HUD_MINIMAP_MARKER].scale = 1.0f;
             tempVar1 = (opacity * (f32) temp_v0_8->opacity) * (1.0 / 128.0);
             gDPSetPrimColor(gHudDL++, 0, 0, 60, 60, 60, tempVar1);
+#ifdef DKR_PORT
+            PORT_HUD_COLOUR(60, 60, 60, tempVar1);
+#endif
             hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_MINIMAP_MARKER]);
         }
     }
@@ -3686,6 +3925,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
         tempVar1 = (opacity * (f32) temp_v0_8->opacity) * (1.0 / 128.0);
         gDPSetPrimColor(gHudDL++, 0, 0, gHudMinimapColours[8].red, gHudMinimapColours[8].green,
                         gHudMinimapColours[8].blue, tempVar1);
+#ifdef DKR_PORT
+        PORT_HUD_COLOUR(gHudMinimapColours[8].red, gHudMinimapColours[8].green, gHudMinimapColours[8].blue, tempVar1);
+#endif
         gCurrentHud->entry[HUD_MINIMAP_MARKER].scale = 1.0f;
         gCurrentHud->entry[HUD_MINIMAP_MARKER].spriteID = HUD_SPRITE_MAP_DOT;
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_MINIMAP_MARKER]);
@@ -3698,6 +3940,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
             minimap_marker_pos(temp_v0_8->trans.x_position, temp_v0_8->trans.z_position, sp114, sp118, sp11C);
             gCurrentHud->entry[HUD_MINIMAP_MARKER].rotation.z_rotation = 0;
             gDPSetPrimColor(gHudDL++, 0, 0, 255, 0, 255, opacity);
+#ifdef DKR_PORT
+            PORT_HUD_COLOUR(255, 0, 255, opacity);
+#endif
             gCurrentHud->entry[HUD_MINIMAP_MARKER].scale = 1.0f;
             hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_MINIMAP_MARKER]);
         }
@@ -3726,10 +3971,16 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
             }
             if (is_taj_challenge() && someRacer->vehicleID == VEHICLE_CARPET) {
                 gDPSetPrimColor(gHudDL++, 0, 0, 255, 0, 255, opacity);
+#ifdef DKR_PORT
+                PORT_HUD_COLOUR(255, 0, 255, opacity);
+#endif
             } else {
                 gDPSetPrimColor(gHudDL++, 0, 0, gHudMinimapColours[someRacer->characterId].red,
                                 gHudMinimapColours[someRacer->characterId].green,
                                 gHudMinimapColours[someRacer->characterId].blue, opacity);
+#ifdef DKR_PORT
+                PORT_HUD_COLOUR(gHudMinimapColours[someRacer->characterId].red, gHudMinimapColours[someRacer->characterId].green, gHudMinimapColours[someRacer->characterId].blue, opacity);
+#endif
             }
             if (!(level_type() & RACETYPE_CHALLENGE) || (!someRacer->raceFinished)) {
                 if (osTvType == OS_TV_TYPE_PAL) {
@@ -3756,6 +4007,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
             sprite_opaque(FALSE);
         }
     }
+#ifdef DKR_PORT
+    PORT_HUD_COLOUR(255, 255, 255, 255);
+#endif
     gDPPipeSync(gHudDL++);
     cam_set_sprite_anim_mode(SPRITE_ANIM_NORMALIZED);
     sprite_opaque(TRUE);
@@ -3806,6 +4060,110 @@ void minimap_marker_pos(f32 x, f32 z, f32 angleSin, f32 angleCos, f32 modelAspec
  * Since hud elements can be all sorts of things, the function checks what asset type it is, before
  * deciding to draw a texture rectangle, ortho tris, or a 3D model entirely.
  */
+#ifdef DKR_PORT
+/* With one player, most of the HUD goes to the touch screen. The race position and the laps stay at the top. Positions
+ * down there are fixed; elements that the game moves about are placed relative to where it starts them. */
+static const struct PortHudPlace {
+    s8 element;
+    s8 region;
+    s16 x, y; // corner of a texture, anchor of a sprite
+} sPortHudPlaces[] = {
+    { HUD_BANANA_COUNT_ICON_SPIN, HUD_REGION_BANANAS, 24, 46 },
+    { HUD_BANANA_COUNT_ICON_STATIC, HUD_REGION_BANANAS, 24, 46 },
+    { HUD_BANANA_COUNT_SPARKLE, HUD_REGION_BANANAS, 19, 21 },
+    { HUD_BANANA_COUNT_X, HUD_REGION_BANANAS, 35, 20 },
+    { HUD_BANANA_COUNT_NUMBER_1, HUD_REGION_BANANAS, 47, 20 },
+    { HUD_BANANA_COUNT_NUMBER_2, HUD_REGION_BANANAS, 58, 20 },
+    { HUD_BALLOON_COUNT_ICON, HUD_REGION_BANANAS, 24, 28 },
+    { HUD_BALLOON_COUNT_X, HUD_REGION_BANANAS, 35, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_1, HUD_REGION_BANANAS, 47, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_2, HUD_REGION_BANANAS, 58, 20 },
+    { HUD_RACE_TIME_LABEL, HUD_REGION_TIME, 180, 13 },
+    { HUD_WEAPON_DISPLAY, HUD_REGION_ITEM, 105, 25 },
+    { HUD_WEAPON_QUANTITY, HUD_REGION_ITEM, 122, 38 },
+    { HUD_SILVER_COIN_TALLY, HUD_REGION_MAP, 132, 174 },
+};
+
+static s32 port_hud_bottom(HudElement *hud) {
+    s32 i;
+    s32 region;
+    s32 element = hud - gCurrentHud->entry;
+    s32 asset = gAssetHudElementIds[hud->spriteID];
+    s32 isTexture = (asset & ASSET_MASK_TEXTURE) == ASSET_MASK_TEXTURE;
+    f32 x;
+    f32 y;
+    HudItem item;
+
+    if (gHUDNumPlayers != ONE_PLAYER || (!isTexture && !(asset & ASSET_MASK_SPRITE))) {
+        return FALSE;
+    }
+    if (sPortRegion >= 0) {
+        region = sPortRegion;
+        x = hud->pos.x + sPortShiftX;
+        y = hud->pos.y + sPortShiftY;
+    } else if (element == HUD_MINIMAP_MARKER) {
+        region = HUD_REGION_MAP;
+        x = hud->pos.x - gMinimapScreenX;
+        y = hud->pos.y - gMinimapScreenY;
+        if (get_filtered_cheats() & CHEAT_MIRRORED_TRACKS) {
+            x += gMinimapDotOffsetX;
+        }
+    } else {
+        for (i = 0; sPortHudPlaces[i].element != element; i++) {
+            if (i == ARRAY_COUNT(sPortHudPlaces) - 1) {
+                return FALSE;
+            }
+        }
+        region = sPortHudPlaces[i].region;
+        x = sPortHudPlaces[i].x;
+        y = sPortHudPlaces[i].y;
+        if (region == HUD_REGION_BANANAS) { // in the middle, with one digit or two
+            i = element >= HUD_BALLOON_COUNT_ICON && element <= HUD_BALLOON_COUNT_NUMBER_2
+                    ? get_settings()->balloonsPtr[0]
+                    : get_racer_object_by_port(PLAYER_ONE)->racer->bananas;
+            x += i < 10 ? 6 : 1;
+        }
+        if (element == HUD_SILVER_COIN_TALLY) { // the game stacks them, each a little above the last
+            x += (gHudElementBase[element].pos.y - hud->pos.y) / hud->silverCoinTally.offsetY * 12;
+        }
+    }
+
+    bzero(&item, sizeof(item));
+    if (isTexture) {
+        TextureHeader *texture = gAssetHudElements->entry[hud->spriteID];
+        item.texture = (TextureHeader *) ((u8 *) texture + hud->spriteOffset * texture->textureSize);
+        item.colour = gHudColour | 1;
+    } else {
+        item.sprite = gAssetHudElements->entry[hud->spriteID];
+        item.frame = hud->spriteOffset;
+        if (element == HUD_BANANA_COUNT_ICON_SPIN) { // the one with SPRITE_ANIM_NORMALIZED
+            item.frame = (((u8) item.frame) * item.sprite->numberOfFrames) >> 8;
+        }
+        item.angle = (u16) hud->rotation.z_rotation;
+        item.flip = hud->rotation.y_rotation == -0x8000;
+        item.colour = sPortHudColour;
+    }
+    item.scale = hud->scale * 256.0f;
+    if (element == HUD_WEAPON_DISPLAY) {
+        item.scale = item.scale * 13 / 16; // the region is a little smaller than the icon
+    }
+    if (hud->spriteID == HUD_SPRITE_MAP_ARROW) { // a white rim, for players are hard to find otherwise
+        HudItem rim = item;
+        rim.scale = item.scale * 7 / 4;
+        rim.colour = 0xFFFFFFFF;
+        bottom_hud_marker(&rim, x, y);
+    }
+    if (element == HUD_MINIMAP_MARKER && sPortRegion < 0) {
+        bottom_hud_marker(&item, x, y);
+    } else {
+        item.x = x;
+        item.y = y;
+        bottom_hud(region, &item);
+    }
+    return TRUE;
+}
+#endif
+
 void hud_element_render(Gfx **dList, Mtx **mtx, Vertex **vtxList, HudElement *hud) {
     ModelInstance *model;
     TextureHeader *textureHeader2;
@@ -3860,6 +4218,11 @@ void hud_element_render(Gfx **dList, Mtx **mtx, Vertex **vtxList, HudElement *hu
 
     gAssetHudElementStaleCounter[spriteID] = 0;
 
+#ifdef DKR_PORT
+    if (port_hud_bottom(hud)) {
+        return;
+    }
+#endif
     gHudDL = *dList;
     gHudMtx = *mtx;
     gHudVtx = *vtxList;

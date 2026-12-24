@@ -21,7 +21,7 @@ It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or i
 | Graphics on the DS 3D hardware | Working in the emulator; being made faster |
 | Audio on the DS sound channels | Working in the emulator; no reverb |
 | DSi startup code | Works in the emulator |
-| Bottom screen | Shows the name entry, otherwise a placeholder. There will be no touch controls |
+| Bottom screen | Shows the race HUD (bananas, item, time, standings, course map) and the name entry, otherwise a placeholder. There will be no touch controls |
 
 ## You need your own ROM
 

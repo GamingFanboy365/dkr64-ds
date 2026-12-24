@@ -5,12 +5,13 @@
 #include "ds_model.h"
 #include "structs.h"
 #include "textures_sprites.h"
-void *memset(void *, int, size_t); /* the game's headers lack these */
+void *memset(void *, int, size_t);
+void *memcpy(void *, const void *, size_t); /* the game's headers lack these */
 float floorf(float);
 
-#define MAX_VERTICES 400
-#define MAX_TRIANGLES 260
-#define MAX_BATCHES 48
+#define MAX_VERTICES 800
+#define MAX_TRIANGLES 480
+#define MAX_BATCHES 64
 #define BATCH_VERTICES 24 /* what the display list commands can load and draw at a time */
 #define BATCH_TRIANGLES 16
 
@@ -28,8 +29,9 @@ static struct {
     int num_vertices, num_triangles, num_batches;
 } B;
 
-static const uint8_t kShell[3] = { 226, 228, 234 }, kInner[3] = { 208, 211, 220 }, kDark[3] = { 38, 40, 48 },
-                     kKey[3] = { 246, 246, 250 }, kGroove[3] = { 120, 124, 136 };
+/* silver, and the greys of the parts that are not */
+static const uint8_t kShell[3] = { 202, 206, 214 }, kPanel[3] = { 178, 182, 192 }, kDark[3] = { 34, 35, 42 },
+                     kKey[3] = { 126, 129, 138 }, kGroove[3] = { 96, 99, 110 }, kUnder[3] = { 52, 53, 60 };
 
 int ds_model_size(void) {
     return sizeof(ObjectModel) + MAX_VERTICES * sizeof(Vertex) + MAX_TRIANGLES * sizeof(Triangle) +
@@ -62,6 +64,7 @@ static void vertex(const Half *h, float u, float v, float w, const uint8_t *colo
     out->x = (s16) floorf(u * h->ux + 0.5f);
     out->y = (s16) floorf(h->y + v * h->vy + w * h->wy + 0.5f);
     out->z = (s16) floorf(h->z + v * h->vz + w * h->wz + 0.5f);
+    if (light > 1.18f) light = 1.18f; /* the shell does not exceed 255 */
     out->r = colour[0] * light;
     out->g = colour[1] * light;
     out->b = colour[2] * light;
@@ -80,7 +83,7 @@ static void triangle(int a, int b, int c) {
 static float light(const Half *h, float u, float v, float w) {
     float y = v * h->vy + w * h->wy, z = v * h->vz + w * h->wz;
     float d = -0.35f * u * h->ux + 0.65f * y + 0.67f * z;
-    return 0.84f + 0.16f * d;
+    return 0.80f + 0.24f * d;
 }
 
 /* A convex polygon parallel to the inner face. Points are counterclockwise as seen from +w; `up` tells which side shows. */
@@ -116,35 +119,41 @@ static void disc(const Half *h, float u, float v, float radius, float w, const u
     flat(h, p, 8, w, 1, colour);
 }
 
-/* A plate with cut corners from w = 0 down to w = -thickness. */
-static void slab(const Half *h, float half_width, float v0, float v1, float cut, float thickness) {
-    const float x = half_width, c = cut;
-    const float p[8][2] = { { -x + c, v0 }, { x - c, v0 }, { x, v0 + c }, { x, v1 - c },
-                            { x - c, v1 },  { -x + c, v1 }, { -x, v1 - c }, { -x, v0 + c } };
-    flat(h, p, 8, 0, 1, kInner);
-    flat(h, p, 8, -thickness, 0, kShell);
-    for (int i = 0; i < 8; i++) {
-        const float *a = p[i], *b = p[(i + 1) % 8];
-        float du = b[0] - a[0], dv = b[1] - a[1], n = 1.0f / sqrtf(du * du + dv * dv);
-        float l = light(h, dv * n, -du * n, 0);
-        int first = room_for(4, 2);
-        vertex(h, a[0], a[1], -thickness, kShell, l);
-        vertex(h, b[0], b[1], -thickness, kShell, l);
-        vertex(h, b[0], b[1], 0, kShell, l);
-        vertex(h, a[0], a[1], 0, kShell, l);
-        triangle(first, first + 1, first + 2);
-        triangle(first, first + 2, first + 3);
+/* A plate with cut corners and a sloping rim, from w = 0 down to w = -thickness. */
+static void slab(const Half *h, float half_width, float v0, float v1, float cut, float thickness, const uint8_t *back) {
+    enum { RINGS = 3 };
+    const float inset[RINGS] = { 14, 0, 6 }, depth[RINGS] = { 0, -16, -thickness };
+    float p[RINGS][8][2];
+    for (int k = 0; k < RINGS; k++) {
+        const float x = half_width - inset[k], a = v0 + inset[k], b = v1 - inset[k], c = cut;
+        const float q[8][2] = { { -x + c, a }, { x - c, a }, { x, a + c }, { x, b - c },
+                                { x - c, b },  { -x + c, b }, { -x, b - c }, { -x, a + c } };
+        memcpy(p[k], q, sizeof(q));
+    }
+    flat(h, p[0], 8, 0, 1, kShell);
+    flat(h, p[2], 8, -thickness, 0, back);
+    for (int k = 0; k < RINGS - 1; k++) {
+        for (int i = 0; i < 8; i++) {
+            const float *a = p[k + 1][i], *b = p[k + 1][(i + 1) % 8], *c = p[k][(i + 1) % 8], *d = p[k][i];
+            float du = b[0] - a[0], dv = b[1] - a[1], n = 1.0f / sqrtf(du * du + dv * dv), slope = k == 0 ? 0.7f : 0;
+            float l = light(h, dv * n * (1 - slope * 0.3f), -du * n * (1 - slope * 0.3f), slope) + (k == 0 ? 0.06f : -0.06f);
+            const uint8_t *colour = k == 0 ? kShell : back;
+            int first = room_for(4, 2);
+            vertex(h, a[0], a[1], depth[k + 1], k == 0 ? kShell : colour, l);
+            vertex(h, b[0], b[1], depth[k + 1], k == 0 ? kShell : colour, l);
+            vertex(h, c[0], c[1], depth[k], kShell, l);
+            vertex(h, d[0], d[1], depth[k], kShell, l);
+            triangle(first, first + 1, first + 2);
+            triangle(first, first + 2, first + 3);
+        }
     }
 }
 
 void ds_model_build(ObjectModel *model) {
-    static const uint8_t sand[3] = { 236, 196, 92 }, dune[3] = { 206, 152, 58 }, sky[3] = { 58, 128, 236 },
-                         haze[3] = { 190, 226, 255 }, sun[3] = { 255, 236, 120 }, deep[3] = { 18, 14, 96 },
-                         blue[3] = { 66, 74, 214 }, white[3] = { 255, 255, 255 }, black[3] = { 16, 16, 20 };
+    static const uint8_t glass_low[3] = { 44, 45, 50 }, glass_high[3] = { 84, 86, 94 };
     /* cos and sin of the angles by which the halves lean out of the vertical: 8 degrees back, 52 forward */
-    static const Half top = { 1, 26, -12, 0.990f, -0.139f, 0.139f, 0.990f };
-    static const Half bottom = { -1, -14, -8, -0.616f, 0.788f, 0.788f, 0.616f };
-    static const Half hinge = { 1, 0, 0, 1, 0, 0, 1 };
+    static const Half top = { 1, -27.7f, 4.2f, 0.990f, -0.139f, 0.139f, 0.990f };
+    static const Half bottom = { -1, 27.4f, -24.9f, -0.616f, 0.788f, 0.788f, 0.616f };
 
     memset(model, 0, ds_model_size());
     B.vertices = (Vertex *) (model + 1);
@@ -152,47 +161,45 @@ void ds_model_build(ObjectModel *model) {
     B.batches = (TriangleBatchInfo *) (B.triangles + MAX_TRIANGLES);
     B.num_vertices = B.num_triangles = B.num_batches = 0;
 
-    /* upper half: the screen shows a beach */
-    slab(&top, 372, 24, 400, 44, 52);
-    rect(&top, -212, 52, 212, 372, 5, kDark, kDark);
-    rect(&top, -184, 74, 184, 170, 10, sand, dune);
-    rect(&top, -184, 170, 184, 350, 10, haze, sky);
-    disc(&top, 112, 296, 26, 15, sun);
-    for (int side = -1; side <= 1; side += 2) { /* speakers */
-        for (int i = 0; i < 3; i++) {
-            rect(&top, side * 292 - 34, 176 + i * 34, side * 292 + 34, 188 + i * 34, 5, kGroove, kGroove);
+    /* upper half */
+    slab(&top, 380, 30, 404, 40, 48, kShell);
+    rect(&top, -206, 48, 206, 370, 14, kDark, kDark);
+    rect(&top, -172, 78, 172, 340, 28, glass_low, glass_high);
+    for (int side = -1; side <= 1; side += 2) {
+        for (int i = 0; i < 12; i++) { /* speakers */
+            float u = side * 290 - 48 + i % 4 * 32, v = 116 + i / 4 * 34;
+            rect(&top, u - 7, v - 7, u + 7, v + 7, 14, kGroove, kGroove);
         }
-    }
-
-    /* hinge */
-    for (int i = 0; i < 8; i++) {
-        static const float ring[9][2] = { { 1, 0 },  { .707f, .707f },   { 0, 1 },  { -.707f, .707f }, { -1, 0 },
-                                          { -.707f, -.707f }, { 0, -1 }, { .707f, -.707f }, { 1, 0 } };
-        const float r = 38, *a = ring[i], *b = ring[i + 1]; /* (z, y) */
-        int first = room_for(4, 2);
-        vertex(&hinge, -300, a[1] * r + 4, a[0] * r - 30, kShell, light(&hinge, 0, a[1], a[0]));
-        vertex(&hinge, 300, a[1] * r + 4, a[0] * r - 30, kShell, light(&hinge, 0, a[1], a[0]));
-        vertex(&hinge, 300, b[1] * r + 4, b[0] * r - 30, kShell, light(&hinge, 0, b[1], b[0]));
-        vertex(&hinge, -300, b[1] * r + 4, b[0] * r - 30, kShell, light(&hinge, 0, b[1], b[0]));
-        triangle(first, first + 1, first + 2);
-        triangle(first, first + 2, first + 3);
+        rect(&top, side * 262 - 10, 352, side * 262 + 10, 372, 16, kPanel, kPanel); /* rubber feet */
+        rect(&top, side * 262 - 10, 62, side * 262 + 10, 82, 16, kPanel, kPanel);
     }
 
     /* lower half; positive u is left */
-    slab(&bottom, 372, 24, 400, 44, 60);
-    rect(&bottom, -212, 48, 212, 368, 5, kDark, kDark);
-    rect(&bottom, -184, 70, 184, 346, 10, deep, blue);
-    for (int i = 0; i < 8; i++) { /* chequered band, like the placeholder on the real one */
-        rect(&bottom, -184 + i * 46, 300 + (i & 1) * 23, -138 + i * 46, 323 + (i & 1) * 23, 15, white, white);
+    slab(&bottom, 392, 24, 416, 44, 74, kUnder);
+    rect(&bottom, -186, 56, 186, 338, 14, kDark, kDark);
+    rect(&bottom, -172, 68, 172, 326, 28, glass_high, glass_low);
+    for (int side = -1; side <= 1; side += 2) { /* sunken panels */
+        rect(&bottom, side * 290 - 78, 62, side * 290 + 78, 372, 14, kGroove, kGroove);
+        rect(&bottom, side * 290 - 72, 68, side * 290 + 72, 372, 24, kPanel, kShell);
     }
-    rect(&bottom, 262, 152, 318, 264, 14, kDark, kDark); /* directional pad */
-    rect(&bottom, 234, 180, 346, 236, 16, kDark, kDark);
-    disc(&bottom, -292, 160, 22, 14, kKey);
-    disc(&bottom, -292, 256, 22, 14, kKey);
-    disc(&bottom, -244, 208, 22, 14, kKey);
-    disc(&bottom, -340, 208, 22, 14, kKey);
-    rect(&bottom, -312, 306, -272, 318, 12, black, black); /* start, select */
-    rect(&bottom, -312, 336, -272, 348, 12, black, black);
+    rect(&bottom, 262, 84, 318, 106, 30, kDark, kDark); /* power */
+    rect(&bottom, 272, 150, 308, 262, 32, kDark, kDark); /* directional pad */
+    rect(&bottom, 234, 188, 346, 224, 44, kDark, kDark);
+    rect(&bottom, -284, 88, -238, 108, 30, kDark, kDark); /* select, start */
+    rect(&bottom, -342, 88, -296, 108, 30, kDark, kDark);
+    disc(&bottom, -290, 166, 23, 32, kDark); /* X, Y, A, B */
+    disc(&bottom, -244, 212, 23, 32, kDark);
+    disc(&bottom, -336, 212, 23, 32, kKey);
+    disc(&bottom, -290, 258, 23, 32, kKey);
+
+    /* the halves meet along the fold; this closes the gap behind it */
+    int first = room_for(4, 2);
+    vertex(&bottom, -342, 30, -74, kUnder, 1);
+    vertex(&bottom, 342, 30, -74, kUnder, 1);
+    vertex(&top, -342, 36, -48, kShell, 0.8f);
+    vertex(&top, 342, 36, -48, kShell, 0.8f);
+    triangle(first, first + 1, first + 2);
+    triangle(first, first + 2, first + 3);
 
     model->numberOfBatches = B.num_batches;
     new_batch(); /* marks the end */
@@ -206,6 +213,6 @@ void ds_model_build(ObjectModel *model) {
     model->batches = B.batches;
     model->textures = (TextureInfo *) B.batches; /* none */
     model->references = 1;
-    model->unk3C = 82 * DS_MODEL_FINENESS; /* radius */
+    model->unk3C = 82 * 8; /* radius */
     model->fileSize = ds_model_size();
 }
