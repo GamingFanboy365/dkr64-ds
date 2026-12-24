@@ -9,19 +9,19 @@ It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or i
 
 ## Status
 
-**Not playable yet.** The intro, the menus and driving around Timber's Island work in a Linux test build that models
-the DS 3D hardware in software. There is no complete DSi ROM to build at this point.
+**Early, but it runs in a DSi emulator:** the intro, the menus, the start of the adventure and a race. Races run at about
+15 to 21 frames per second there; the goal is the N64's 30. Nothing has run on a real DSi yet.
 
 | Part | State |
 |---|---|
 | Game code | Compiles for Linux (32-bit) and for the ARM9 |
 | Threads, messages, controllers, saves | Written; the game runs on them in the Linux build. Saving is untested |
 | Asset conversion from your ROM | Done |
-| C versions of the handwritten assembly | Working; being tested and made faster |
-| Graphics on the DS 3D hardware | Working in the software model; the DSi driver is in progress |
-| Audio on the DS sound channels | Produces sound; being tested |
-| DSi startup code | Works in an emulator. Nothing has run on a real DSi |
-| Bottom screen | To be designed, perhaps as a HUD. There will be no touch controls |
+| C versions of the handwritten assembly | Done; tested against the original code |
+| Graphics on the DS 3D hardware | Working in the emulator; being made faster |
+| Audio on the DS sound channels | Working in the emulator; no reverb |
+| DSi startup code | Works in the emulator |
+| Bottom screen | Shows the name entry, otherwise a placeholder. There will be no touch controls |
 
 ## You need your own ROM
 
@@ -38,8 +38,12 @@ the 60 Hz timing of the American release.
 
 ## Building
 
-Build instructions for the DSi will be added once there is something to run. The toolchain is
-[BlocksDS](https://blocksds.skylyrac.net/). `port/Makefile` is the Linux build used for debugging.
+With [BlocksDS](https://blocksds.skylyrac.net/) installed and a ROM in `baseroms/`:
+
+    python3 tools/port/convert_assets.py
+    make -f port/nds/Makefile
+
+The result is `build/port/nds/dkr64ds.nds`. It contains your ROM's data, so do not share it. `port/Makefile` is the Linux build used for debugging.
 
 ## Layout
 

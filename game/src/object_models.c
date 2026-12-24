@@ -1,3 +1,7 @@
+#ifdef DKR_PORT
+#include "ds_model.h"
+#include "asset_enums.h"
+#endif
 #include "object_models.h"
 #include "asset_enums.h"
 #include "asset_loading.h"
@@ -124,6 +128,16 @@ ModelInstance *object_model_init(s32 modelID, s32 flags) {
         gModelCacheCount++;
     }
 
+    sp3F = 0;
+#ifdef DKR_PORT
+    if (modelID == ASSET_OBJECTMODEL_N64LOGO) {
+        objMdl = (ObjectModel *) mempool_alloc(ds_model_size(), COLOUR_TAG_RED);
+        if (objMdl != NULL) {
+            ds_model_build(objMdl);
+            goto model_ready;
+        }
+    }
+#endif
     temp_s0 = gObjectModelTable[modelID];
     sp48 = gObjectModelTable[modelID + 1] - temp_s0;
     modelSize = gzip_size_uncompressed(ASSET_OBJECT_MODELS, temp_s0) + sizeof(ObjectModel);
@@ -157,13 +171,15 @@ ModelInstance *object_model_init(s32 modelID, s32 flags) {
     objMdl->normals = NULL;
     objMdl->numberOfAnimations = 0;
     objMdl->animations = NULL;
-    sp3F = 0;
     for (i = 0; i < objMdl->numberOfTextures; i++) {
         objMdl->textures[i].texture = load_texture(((s32) objMdl->textures[i].texture) | 0x8000);
         if (objMdl->textures[i].texture == NULL) {
             sp3F = 1;
         }
     }
+#ifdef DKR_PORT
+model_ready:
+#endif
     if (!sp3F) {
         for (i = 0; i < objMdl->numberOfBatches; i++) {
             if (objMdl->batches[i].textureIndex != 0xFF &&

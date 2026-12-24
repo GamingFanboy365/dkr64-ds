@@ -1,3 +1,7 @@
+#ifdef DKR_PORT
+#include "ds_model.h"
+#include "asset_enums.h"
+#endif
 #include "objects.h"
 #include "memory.h"
 
@@ -902,6 +906,11 @@ ObjectHeader *load_object_header(s32 index) {
     address = mempool_alloc_pool((MemoryPoolSlot *) gObjectMemoryPool, size);
     if (address != NULL) {
         asset_load(ASSET_OBJECTS, (u32) address, assetOffset, size);
+#ifdef DKR_PORT
+        if (index == ASSET_OBJECT_N64LOGO) {
+            address->scale /= DS_MODEL_FINENESS;
+        }
+#endif
         address->unk24 = (ObjectHeader24 *) ((uintptr_t) address + (uintptr_t) address->unk24);
         address->objectParticles =
             (ObjHeaderParticleEntry *) ((uintptr_t) address + (uintptr_t) address->objectParticles);

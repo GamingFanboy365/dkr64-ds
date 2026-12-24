@@ -1,7 +1,9 @@
 /* Draws the touch screen in software, 256 colours, with the game's fonts. The picture for when there is nothing to show
  * is a placeholder. */
 #include <string.h>
-void *memset(void *, int, size_t); /* the game's string.h lacks it */
+int strcmp(const char *, const char *);
+char *strncpy(char *, const char *, size_t);
+void *memset(void *, int, size_t); /* the game's string.h lacks these */
 #include "bottom_screen.h"
 #include "font.h"
 #include "asset_enums.h"
@@ -87,9 +89,8 @@ static void put(int x, int y, const uint8_t *rgba, const TextColour *t) {
         int u = (under >> (5 * k) & 31) * 255 / 31;
         c |= (unsigned) ((u + (v - u) * a / 255) >> 3) << (5 * k);
     }
-    if (a < 250) {
-        c &= 0x7BDE; /* blends come in many shades; leave room in the palette for the letters' own colours */
-    }
+    /* 3 bits per channel for blends and tinted letters, 4 for the others: that keeps most colours within the palette */
+    c &= a < 250 || t->tint != 0 ? 0x739C : 0x7BDE;
     *at = colour_index(c);
 }
 
@@ -149,7 +150,21 @@ static void shadowed(int font, const char *s, int x, int y, TextColour colour) {
 
 void bottom_name_entry(const char *title, const char *name, const char *letters, float position, int selected) {
     static const TextColour plain = { 255, 255, 255, 0, 255 }, dim = { 0, 0, 0, 128, 255 };
+    static struct {
+        int first, offset, selected;
+        char name[8];
+    } shown;
     int first = (int) position, offset = (int) ((position - first) * LETTER_SPACING);
+
+    sDrawn = 1;
+    if (sShown == SHOWS_NAME_ENTRY && first == shown.first && offset == shown.offset && selected == shown.selected &&
+        strcmp(name, shown.name) == 0) {
+        return;
+    }
+    shown.first = first;
+    shown.offset = offset;
+    shown.selected = selected;
+    strncpy(shown.name, name, sizeof(shown.name) - 1);
 
     begin_picture();
     /* The large letters come first: they have the most colours, and what is drawn first gets them exactly. */
@@ -167,7 +182,6 @@ void bottom_name_entry(const char *title, const char *name, const char *letters,
     shadowed(ASSET_FONTS_FUNFONT, title, BOTTOM_W / 2, 40, (TextColour) { 255, 128, 255, 96, 255 });
     plat_bottom_show(sPixels, sPalette);
     sShown = SHOWS_NAME_ENTRY;
-    sDrawn = 1;
 }
 
 void bottom_update(void) {
