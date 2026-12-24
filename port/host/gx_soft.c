@@ -97,7 +97,7 @@ void gx_teximage(uint32_t v) {
     teximage = v;
 }
 void gx_palbase(uint32_t v) {
-    palbase = v;
+    palbase = v & 0x1FFF; /* the register has 13 bits */
 }
 void gx_viewport(uint32_t v) {
     viewport = v;

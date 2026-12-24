@@ -110,14 +110,17 @@ static DTCM_BSS struct {
     uint32_t view_serial;
 
     /* vertices */
-    int num_base;
+    int num_base, num_vtx;
     uint8_t colors_dirty;
+    uint8_t mixed; /* not all of them have the same matrix */
+    uint32_t hw_color;
 
     /* viewport and scissor, scissor in DS pixels */
     int16_t vscale[2], vtrans[2];
     int16_t sc_x0, sc_y0, sc_x1, sc_y1;
     int32_t ax, bx, ay, by; /* Q16 */
     uint32_t viewport;
+    int64_t decal_x, decal_y; /* see decal_offset() */
     uint8_t scissor_full, overlay;
 
     /* layers */
@@ -138,8 +141,12 @@ static DTCM_BSS struct {
     uint8_t desc_dirty;
 } G;
 
-static DTCM_BSS uint32_t vtx_xy[32], vtx_z[32], vtx_rgba[32], vtx_color[32];
-static DTCM_BSS uint8_t vtx_inst[32];
+/* The microcode's vertex buffer. 16 bytes, so that an entry is found with one shift. */
+typedef struct {
+    uint32_t color, xy, z, inst; /* BGR555 for the current mode, position, matrix */
+} Vertex;
+static DTCM_BSS Vertex vtx[32];
+static DTCM_BSS uint32_t vtx_rgba[32];
 static Inst inst[NUM_INST];
 static GX_FAR_BSS Mode modes[NUM_MODE];
 static GX_FAR_BSS TexList lists[NUM_LIST];
@@ -184,16 +191,28 @@ static void update_view(void) {
     G.bx = (((int32_t)G.vtrans[0] << 17) - (5 * (G.sc_x0 + G.sc_x1) << 16)) / (5 * w);
     G.ay = ((int32_t)G.vscale[1] << 17) / (5 * h);
     G.by = ((5 * (G.sc_y0 + G.sc_y1) << 16) - ((int32_t)G.vtrans[1] << 17)) / (5 * h);
+    /* depth levels per 1 / w, for w scaled by 256 */
+    const int64_t k = (int64_t)(Z_SCALE / 4) * 20 * 256 * 2;
+    G.decal_x = k / w;
+    G.decal_y = k / h;
 }
 
 static inline int32_t mul16(int32_t a, int32_t b) {
     return (int64_t)a * b >> 16;
 }
 
-static __attribute__((noinline)) void ITCM_CODE load_matrix(const uint32_t *src, int slot) {
+/* The next matrix entry that nothing refers to. The world's matrix stays in its slot for the whole frame while the
+ * objects load theirs, so simply taking turns would overwrite it. */
+static inline int new_inst(void) {
     int n = G.next_inst;
-    Inst *t = &inst[n];
+    while (n == G.slot[0] || n == G.slot[1] || n == G.slot[2] || n == (int)vtx[0].inst) n = (n + 1) & (NUM_INST - 1);
     G.next_inst = (n + 1) & (NUM_INST - 1);
+    return n;
+}
+
+static __attribute__((noinline)) void ITCM_CODE load_matrix(const uint32_t *src, int slot) {
+    int n = new_inst();
+    Inst *t = &inst[n];
     for (int r = 0; r < 4; r++, src += 2) {
         uint32_t i0 = src[0], i1 = src[1], f0 = src[8], f1 = src[9];
         int32_t a = (i0 & 0xFFFF0000) | f0 >> 16, b = i0 << 16 | (f0 & 0xFFFF);
@@ -212,11 +231,10 @@ static __attribute__((noinline)) void ITCM_CODE load_matrix(const uint32_t *src,
 
 /* The matrix for billboard corners: that of the slot, moved by the clip coordinates of vertex 0. */
 static int ITCM_CODE billboard_inst(void) {
-    int n = G.next_inst;
+    int n = new_inst();
     Inst *t = &inst[n];
-    const Inst *a = &inst[vtx_inst[0]], *s = &inst[G.slot[G.cur_slot]];
-    int x = (int16_t)vtx_xy[0], y = (int16_t)(vtx_xy[0] >> 16), z = (int16_t)vtx_z[0];
-    G.next_inst = (n + 1) & (NUM_INST - 1);
+    const Inst *a = &inst[vtx[0].inst], *s = &inst[G.slot[G.cur_slot]];
+    int x = (int16_t)vtx[0].xy, y = (int16_t)(vtx[0].xy >> 16), z = (int16_t)vtx[0].z;
     memcpy(t->m, s->m, sizeof t->m);
     for (int c = 0; c < 4; c++)
         t->m[3][c] += (int32_t)(((int64_t)x * a->m[0][c] + (int64_t)y * a->m[1][c] + (int64_t)z * a->m[2][c]) >> 12) +
@@ -404,7 +422,8 @@ static void derive_mode(Mode *m) {
     if (cycle == MH_FILL) m->texture = 0;
 
     m->no_depth = !(gm & GM_ZBUFFER) || !(ml & (ML_Z_CMP | ML_Z_UPD));
-    m->decal = (ml & ML_ZMODE_DEC) == ML_ZMODE_DEC;
+    /* Shadows lie a hair above the ground in the ordinary translucent mode, and drown in it at this resolution. */
+    m->decal = (ml & ML_ZMODE_DEC) == ML_ZMODE_DEC || (xlu && !(ml & ML_Z_UPD));
     /* fog: first cycle mixes the fog colour in with the shade's alpha, which the microcode sets from the depth */
     m->fog = two && (gm & GM_FOG) && ml >> 30 == 3 && (ml >> 26 & 3) == 2;
     m->attr = GX_POLY_FAR_CLIP | GX_POLY_1DOT;
@@ -447,11 +466,11 @@ static uint32_t constant_color(const Mode *m) {
 static __attribute__((noinline)) void ITCM_CODE update_colors(const Mode *m, int count) {
     if (m->vertex == 0) {
         uint32_t c = constant_color(m);
-        for (int i = 0; i < count; i++) vtx_color[i] = c;
+        for (int i = 0; i < count; i++) vtx[i].color = c;
     } else if (m->vertex == 1) {
         for (int i = 0; i < count; i++) {
             uint32_t v = vtx_rgba[i];
-            vtx_color[i] = (v >> 3 & 0x1F) | (v >> 6 & 0x3E0) | (v >> 9 & 0x7C00);
+            vtx[i].color = (v >> 3 & 0x1F) | (v >> 6 & 0x3E0) | (v >> 9 & 0x7C00);
         }
     } else {
         for (int i = 0; i < count; i++) {
@@ -464,7 +483,7 @@ static __attribute__((noinline)) void ITCM_CODE update_colors(const Mode *m, int
                 int o = m->base[k] + (m->ds[k] * s >> 8) + (a * (m->da[k] + (m->dsa[k] * s >> 8)) >> 8);
                 c |= clamp255(o) >> 3 << (5 * k);
             }
-            vtx_color[i] = c;
+            vtx[i].color = c;
         }
     }
 }
@@ -681,24 +700,30 @@ static void capture_fog(void) {
 }
 
 static inline int32_t dot(int v, const int32_t *r0, const int32_t *r1, const int32_t *r2, const int32_t *r3) {
-    return (int32_t)(((int64_t)(int16_t)vtx_xy[v] * *r0 + (int64_t)(int16_t)(vtx_xy[v] >> 16) * *r1 +
-                      (int64_t)(int16_t)vtx_z[v] * *r2) >> 12) + *r3;
+    return (int32_t)(((int64_t)(int16_t)vtx[v].xy * *r0 + (int64_t)(int16_t)(vtx[v].xy >> 16) * *r1 +
+                      (int64_t)(int16_t)vtx[v].z * *r2) >> 12) + *r3;
 }
 
 /* How many depth levels a batch must come forward to be in front of the surface it lies on. The plane through the eye
  * space corners gives 1/w as a linear function of the position on the screen, and z/w = constant - 20 / w. */
-static int decal_offset(const uint8_t *tri, int n) {
+static __attribute__((noinline)) int ITCM_CODE decal_offset(const uint8_t *tri, int n) {
+    int32_t clip[32][3]; /* each vertex is transformed once */
+    uint32_t done = 0;
     int most = 0;
     for (; n > 0; n--, tri += 16) {
         int32_t p[3][3], all = 0;
         for (int k = 0; k < 3; k++) {
             int v = tri[1 + k] & 31;
-            Inst *t = &inst[vtx_inst[v]];
-            fit_view(t);
-            p[k][0] = dot(v, &t->sx[0], &t->sx[1], &t->sx[2], &t->sx[3]);
-            p[k][1] = dot(v, &t->sy[0], &t->sy[1], &t->sy[2], &t->sy[3]);
-            p[k][2] = dot(v, &t->m[0][3], &t->m[1][3], &t->m[2][3], &t->m[3][3]);
-            for (int i = 0; i < 3; i++) all |= p[k][i] ^ p[k][i] >> 31;
+            int32_t *c = clip[v];
+            if (!(done >> v & 1)) {
+                Inst *t = &inst[vtx[v].inst];
+                done |= 1u << v;
+                fit_view(t);
+                c[0] = dot(v, &t->sx[0], &t->sx[1], &t->sx[2], &t->sx[3]);
+                c[1] = dot(v, &t->sy[0], &t->sy[1], &t->sy[2], &t->sy[3]);
+                c[2] = dot(v, &t->m[0][3], &t->m[1][3], &t->m[2][3], &t->m[3][3]);
+            }
+            for (int i = 0; i < 3; i++) p[k][i] = c[i], all |= c[i] ^ c[i] >> 31;
         }
         int shift = 0;
         while (all >> shift >= 0x4000) shift++;
@@ -711,15 +736,52 @@ static int decal_offset(const uint8_t *tri, int n) {
         if (nx < 0) nx = -nx;
         if (ny < 0) ny = -ny;
         if (d < 0) d = -d;
-        /* depth levels per 1 / w, for w scaled by 256 */
-        const int64_t k = (int64_t)(Z_SCALE / 4) * 20 * 256 * 2;
-        int64_t num = nx * (k / (G.sc_x1 - G.sc_x0)) + ny * (k / (G.sc_y1 - G.sc_y0));
+        int64_t num = nx * G.decal_x + ny * G.decal_y;
         d <<= shift;
+        /* only a larger quotient than the largest so far matters, and few are possible */
+        if (num < d * (most + 1)) continue;
         if (num >= d * LEVEL_DECAL_MAX) return LEVEL_DECAL_MAX;
-        int offset = (int)(num / d);
-        if (offset > most) most = offset;
+        int offset = 0;
+        for (int bit = 64; bit; bit >>= 1)
+            if (num >= d * (offset + bit)) offset += bit;
+        most = offset;
     }
     return most + LEVEL_DECAL;
+}
+
+/* The usual case, more than nine tenths of all triangles: one alpha, one matrix. */
+static __attribute__((noinline)) void ITCM_CODE draw_plain(const uint8_t *tri, int n, uint32_t attr, uint32_t back, int textured,
+                                                           int uofs, int vofs, int fixed) {
+    const uint32_t *p = (const uint32_t *)tri, *end = p + 4 * n;
+    int inst0 = vtx[tri[1] & 31].inst;
+    if (inst0 != G.hw_inst) send_matrix(inst0);
+    uint32_t color = G.hw_color, current = G.hw_attr;
+    if (G.hw_prim != GX_TRIANGLES) current = ~attr & ~back; /* neither of the two */
+    if (fixed >= 0) {
+        gx_color(fixed);
+        color = fixed;
+    }
+    while (p < end) {
+        uint32_t v = *p++, a = v & 0x40 ? attr | back : attr;
+        if (a != current) {
+            gx_polyattr(a);
+            gx_begin(GX_TRIANGLES);
+            current = a;
+        }
+        for (int k = 0; k < 3; k++) {
+            v >>= 8;
+            const Vertex *t = &vtx[v & 31];
+            uint32_t uv = *p++;
+            if (textured)
+                gx_texcoord((uint32_t)((uofs + ((int32_t)(uv << 16) >> 17)) & 0xFFFF) |
+                            (uint32_t)(vofs + ((int32_t)uv >> 17)) << 16);
+            if (fixed < 0 && t->color != color) gx_color(color = t->color);
+            gx_vertex(t->xy, t->z);
+        }
+    }
+    G.hw_color = color;
+    G.hw_attr = current;
+    G.hw_prim = GX_TRIANGLES;
 }
 
 /* One batch is `n` triangles of 16 bytes: flags, 3 vertex numbers, 3 pairs of 10.5 texture coordinates. */
@@ -728,7 +790,7 @@ static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tr
     if (G.view_dirty) update_view();
     if (G.sc_x1 <= G.sc_x0 || G.sc_y1 <= G.sc_y0) return;
     const Mode *m = G.mode;
-    const Inst *first = &inst[vtx_inst[tri[1]]];
+    const Inst *first = &inst[vtx[tri[1]].inst];
     int layer = m->no_depth || first->flat;
     gfx_stats.batches++;
     if (!layer && gx_polygon_count() > MAX_POLYGONS - RESERVED_POLYGONS) {
@@ -780,7 +842,7 @@ static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tr
         gx_teximage(G.hw_tex = 0);
     }
     if (G.colors_dirty) {
-        update_colors(m, 32);
+        update_colors(m, G.num_vtx);
         G.colors_dirty = 0;
     }
 
@@ -803,6 +865,10 @@ static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tr
     G.drawn = 1;
     int pass = 0;
 again:
+    if (!vary && !shaded && !scaled && !G.mixed) {
+        draw_plain(tri, n, attr | front | GX_POLY_ALPHA(alpha), back, tex != NULL, uofs >> 1, vofs >> 1, fixed);
+        tri += 16 * n;
+    } else
     for (int i = 0; i < n; i++, tri += 16) {
         uint32_t a = attr | front;
         if (tri[0] & 0x40) a |= back;
@@ -816,7 +882,7 @@ again:
         const int16_t *uv = (const int16_t *)(tri + 4);
         for (int k = 1; k <= 3; k++, uv += 2) {
             int v = tri[k] & 31;
-            if (vtx_inst[v] != G.hw_inst) send_matrix(vtx_inst[v]);
+            if ((int)vtx[v].inst != G.hw_inst) send_matrix(vtx[v].inst);
             if (tex) {
                 int s = uv[0] + uofs, t = uv[1] + vofs;
                 if (scaled) s = s * 4 / 5, t = t * 4 / 5;
@@ -826,8 +892,9 @@ again:
                 int a = m->alpha0 + (m->alpha1 - m->alpha0) * (int)(vtx_rgba[v] >> 24) / 255;
                 gx_texcoord(8 + (a * 31 * 16 + 127) / 255);
             }
-            gx_color(fixed < 0 ? vtx_color[v] : (uint32_t)fixed);
-            gx_vertex(vtx_xy[v], vtx_z[v]);
+            G.hw_color = 0xFFFFFFFF;
+            gx_color(fixed < 0 ? vtx[v].color : (uint32_t)fixed);
+            gx_vertex(vtx[v].xy, vtx[v].z);
         }
     }
     if (m->blend_tiles && tex && !pass++) {
@@ -850,6 +917,7 @@ static __attribute__((noinline)) void ITCM_CODE load_vertices(const uint8_t *src
     int at = append ? G.num_base : 0, slot = G.slot[G.cur_slot];
     if (!append) {
         G.num_base = n;
+        G.mixed = 0;
         G.bb_inst = -1;
     }
     if (G.billboard) {
@@ -857,12 +925,14 @@ static __attribute__((noinline)) void ITCM_CODE load_vertices(const uint8_t *src
         slot = G.bb_inst;
     }
     if (at + n > 32) n = 32 - at;
+    if (at && slot != (int)vtx[0].inst) G.mixed = 1;
+    G.num_vtx = at + n;
     for (; n > 0; n--, at++, src += 10) {
         const uint16_t *p = (const uint16_t *)src; /* always even */
-        vtx_xy[at] = p[0] | (uint32_t)p[1] << 16;
-        vtx_z[at] = p[2];
+        vtx[at].xy = p[0] | (uint32_t)p[1] << 16;
+        vtx[at].z = p[2];
         vtx_rgba[at] = p[3] | (uint32_t)p[4] << 16;
-        vtx_inst[at] = slot;
+        vtx[at].inst = slot;
     }
     G.colors_dirty = 1;
 }
@@ -880,7 +950,7 @@ static void send_rect_matrix(void) {
 static void quad(int x0, int y0, int x1, int y1, uint32_t color, const TexEntry *tex, const int *st) {
     uint32_t z = (uint16_t)(next_level(1) * 2);
     if (G.hw_inst != -2 || G.hw_viewport != 0xBFFF0000) send_rect_matrix();
-    gx_color(color);
+    gx_color(G.hw_color = color);
     if (tex) gx_texcoord((st[0] & 0xFFFF) | (uint32_t)st[1] << 16);
     gx_vertex(x0 | y0 << 16, z);
     if (tex) gx_texcoord((st[0] & 0xFFFF) | (uint32_t)st[3] << 16);
@@ -1223,6 +1293,7 @@ void gfx_run(void *dl) {
     G.hw_viewport = 0;
     G.hw_attr = G.hw_tex = G.hw_pal = 0xFFFFFFFF;
     G.hw_prim = -1;
+    G.hw_color = 0xFFFFFFFF;
     set_scissor(0, 1280 << 12 | 960);
     run_list(dl);
     gx_frame_end(&frame);

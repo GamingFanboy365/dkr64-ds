@@ -108,7 +108,11 @@ s32 D_8011B118;
 s32 D_8011B11C;
 unk8011B120 D_8011B120[32]; // Struct sizeof(0x10) / sizeof(16)
 s32 D_8011B320[4];
+#ifdef DKR_PORT
+unk8011B330 D_8011B330[128]; // 4 sides of 32
+#else
 unk8011B330 D_8011B330[120]; // Struct sizeof(0x20) / sizeof(32)
+#endif
 s32 D_8011C230;
 s32 D_8011C234;
 unk8011C238 D_8011C238[32]; // Struct sizeof(0xC) / sizeof(12)

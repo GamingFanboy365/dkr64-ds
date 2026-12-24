@@ -189,7 +189,11 @@ unk80126878 D_80126878[8];
 f32 D_801268D8;
 UNUSED s32 D_801268DC; // Set to 0 during the title screen, never read.
 s32 gOpeningNameID;
+#ifdef DKR_PORT
+s16 gTrackSelectIDs[5][6]; // the loop that fills it has five rows
+#else
 s16 gTrackSelectIDs[4][6]; // Track Select values?
+#endif
 s16 gFFLUnlocked;
 UNUSED s32 D_80128464;
 UNUSED s32 D_80128468;
@@ -403,7 +407,11 @@ f32 D_801268D8;
 UNUSED s32 D_801268DC; // Set to 0 during the title screen, never read.
 s32 gOpeningNameID;
 UNUSED s32 D_801268E4;
+#ifdef DKR_PORT
+s16 gTrackSelectIDs[5][6]; // the loop that fills it has five rows
+#else
 s16 gTrackSelectIDs[4][6]; // Track Select values?
+#endif
 s16 gFFLUnlocked;
 UNUSED s32 D_8012691C;
 UNUSED s32 D_80126920;

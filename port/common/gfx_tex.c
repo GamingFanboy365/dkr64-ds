@@ -422,13 +422,15 @@ int tex_touch(TexEntry *e) {
         e->vram = allocate(tex_owner, TEX_UNITS, 0, n, &tex_rover, id);
         if (e->vram < 0) return 0;
         if (e->pal_size) {
-            e->pal = allocate(pal_owner, PAL_UNITS, RAMP_UNITS, units(e->pal_size, PAL_UNIT), &pal_rover, id);
+            /* the palette base register reaches only the first 64 KB with 4-colour textures */
+            int four = (e->teximage >> 26 & 7) == GX_FMT_PAL4;
+            e->pal = allocate(pal_owner, four ? 0x10000 / PAL_UNIT : PAL_UNITS, RAMP_UNITS,
+                              units(e->pal_size, PAL_UNIT), &pal_rover, id);
             if (e->pal < 0) {
                 evict(e);
                 return 0;
             }
             gx_upload_pal(e->pal * PAL_UNIT, e->data + e->tex_size, e->pal_size);
-            int four = (e->teximage >> 26 & 7) == GX_FMT_PAL4;
             e->palbase = e->pal * PAL_UNIT >> (four ? 3 : 4);
         }
         gx_upload_tex(e->vram * TEX_UNIT, e->data, e->tex_size);

@@ -70,7 +70,12 @@ int gx_uploads_pending(void);
 #define gx_begin(t) (GX_REG(0x500) = (t))
 #define gx_color(c) (GX_REG(0x480) = (c))
 #define gx_texcoord(st) (GX_REG(0x488) = (st)) /* 12.4 s | t << 16 */
-#define gx_vertex(xy, z) (GX_REG(0x48C) = (xy), GX_REG(0x48C) = (z))
+/* Command and parameters in one burst to the FIFO: a single access to an I/O register costs 16 cycles, a further word of a
+ * burst 4. According to GBATEK a burst must not hold more than one command. */
+static inline __attribute__((always_inline)) void gx_vertex(uint32_t xy, uint32_t z) {
+    register uint32_t command asm("r1") = 0x23, a asm("r2") = xy, b asm("r3") = z;
+    asm volatile("stmia %0, {%1, %2, %3}" : : "r"(0x04000400), "r"(command), "r"(a), "r"(b) : "memory");
+}
 /* x1 | y1 << 8 | x2 << 16 | y2 << 24, inclusive, y counted from the bottom */
 #define gx_viewport(v) (GX_REG(0x580) = (v))
 /* Polygons stored so far. Lags behind by what is still in the FIFO. */
