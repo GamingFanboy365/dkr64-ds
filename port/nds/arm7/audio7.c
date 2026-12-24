@@ -75,6 +75,11 @@ static void audio7_start(void *address, void *userdata) {
 /* To be called once, after irqInit() and fifoInit(). */
 void audio7_init(void) {
     enableSound();
+    /* a loader may leave its music playing, from memory that has other contents now */
+    REG_SNDCAP0CNT = REG_SNDCAP1CNT = 0;
+    for (uint32_t c = 0; c < 16; c++) {
+        hw_stop(c);
+    }
     fifoSetAddressHandler(FIFO_AUDIO_PORT, audio7_start, NULL);
 }
 
