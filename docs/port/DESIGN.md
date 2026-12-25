@@ -20,11 +20,15 @@ for game code on ARM, and unsigned plain `char` on both.
 ## Decisions
 
 * `osTvType` = NTSC: 320x240 at 60 Hz, scaled to the 256x192 top screen. The DS refreshes at 59.83 Hz.
-* No touch controls. In races with one player the bottom screen holds the HUD: bananas, item, time, standings and the
+* No touch controls. In races with one player the bottom screen holds the HUD: bananas, time, standings and the
   course map (`port/common/bottom_screen.c`, fed by `port_hud_bottom()` in `game/src/game_ui.c`). Only changed parts are
-  redrawn. The top screen keeps the place and the laps, with pictures from `tools/port/make_hud_art.py`, and everything
-  that flies through the picture. With more players the HUD is the N64's.
+  redrawn. The top screen keeps the place and the laps, with pictures from `tools/port/make_hud_art.py`, the item in
+  the lower left corner, and everything that flies through the picture. The words in the middle (GET READY, FINISH...) have
+  one texel per pixel. WRONG WAY also comes up after two seconds in reverse; the N64 only looks at where the vehicle points. With more players the HUD is the N64's.
   In the standings each racer has a row that slides when places change. The game's speedometer is left out.
+  Time trials show the times of the laps in place of the standings.
+* The bottom screen has a palette of 256 colours, filled as a page is drawn. A colour that is close enough to one already there
+  shares its entry; what counts as close widens as the palette fills up (`picture_colour()`).
 * Before a race the bottom screen holds the best times, the vehicles, T.T. and the balloons, on a background of its own
   (`port_select_*()` in `game/src/menu.c`). The track's name is in the middle of the top screen and moves up for the menus that
   remain there.

@@ -9614,7 +9614,7 @@ static void port_select_records(s32 mapID) {
 
     for (row = 0, y = 29; row < 2; row++, y += 20) {
         port_select_text(HUD_REGION_RECORDS, gMenuText[row == 0 ? ASSET_MENU_TEXT_BESTTIME : ASSET_MENU_TEXT_BESTLAP],
-                         ASSET_FONTS_FUNFONT, FALSE, 25, y, COLOUR_RGBA32(255, 64, 64, 255), 96);
+                         ASSET_FONTS_FUNFONT, FALSE, 25, y, 0xFFFFFFFF, 0);
         frames = row == 0 ? settings->courseTimesPtr[vehicle][mapID] : settings->flapTimesPtr[vehicle][mapID];
         get_timestamp_from_frames(frames, &minutes, &seconds, &hundredths);
         port_select_time(HUD_REGION_RECORDS, 108, y, minutes, seconds, hundredths,
@@ -9623,7 +9623,7 @@ static void port_select_records(s32 mapID) {
         filename_decompress(row == 0 ? settings->courseInitialsPtr[vehicle][mapID] : settings->flapInitialsPtr[vehicle][mapID],
                             text, MAX_INITIALS_LENGTH);
         port_select_text(HUD_REGION_RECORDS, port_select_string(row, text), ASSET_FONTS_FUNFONT, TRUE, 216, y,
-                         COLOUR_RGBA32(255, 128, 255, 255), 96);
+                         0xFFFFFFFF, 0);
     }
 }
 
@@ -11393,7 +11393,7 @@ static void port_results_time(s32 region, s32 x, s32 y, char *label, s32 labelX,
     s32 minutes, seconds, hundredths;
     s32 blink = gOptionBlinkTimer & 0x10;
 
-    port_select_text(region, label, ASSET_FONTS_FUNFONT, FALSE, labelX, y, COLOUR_RGBA32(255, 64, 64, 255), 96);
+    port_select_text(region, label, ASSET_FONTS_FUNFONT, FALSE, labelX, y, 0xFFFFFFFF, 0);
     get_timestamp_from_frames(frames, &minutes, &seconds, &hundredths);
     port_select_time(region, x, y, minutes, seconds, hundredths, best && blink ? 0xFFFFFFFF : colour);
 }
@@ -11432,7 +11432,7 @@ static void port_results_times(Settings *settings) {
                                    : settings->flapInitialsPtr[vehicle][settings->courseId],
                             text, MAX_INITIALS_LENGTH);
         port_select_text(HUD_REGION_RESULT_RECORDS, port_select_string(i, text), ASSET_FONTS_FUNFONT, TRUE, 222,
-                         147 + i * 21, COLOUR_RGBA32(255, 128, 255, 255), 96);
+                         147 + i * 21, 0xFFFFFFFF, 0);
     }
 }
 

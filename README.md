@@ -25,7 +25,7 @@ is the N64's 30.
 | Graphics on the DS 3D hardware | Working in the emulator |
 | Audio on the DS sound channels | Working in the emulator; no reverb |
 | DSi startup code | Works in the emulator |
-| Bottom screen | Shows the race HUD (bananas, item, time, standings, course map; the portraits in challenges), the best times and vehicles before a race, the times after it, and the letters for names and codes, otherwise only the title. There will be no touch controls |
+| Bottom screen | Shows the race HUD (bananas, time, standings, course map; the portraits in challenges, the lap times in time trials), the best times and vehicles before a race, the times after it, and the letters for names and codes, otherwise only the title. There will be no touch controls |
 
 ## You need your own ROM
 

@@ -18,6 +18,9 @@
 #include "objects.h"
 #include "racer.h"
 #include "game.h"
+#include "asset_loading.h"
+#include "asset_enums.h"
+#include "object_functions.h"
 #include "math_util.h"
 #include <PR/os_cont.h>
 #include "port.h"
@@ -96,7 +99,7 @@ static void command(const char *s, unsigned frame) {
             if (p != NULL) {
                 p->racer->balloon_type = a;
                 p->racer->balloon_level = b;
-                p->racer->balloon_quantity = 1;
+                p->racer->balloon_quantity = ((s8 *) get_misc_asset(ASSET_MISC_BALLOON_DATA))[a * 10 + b * 2 + 1];
             }
             break;
         case 'd' << 8 | 'r':

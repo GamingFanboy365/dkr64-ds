@@ -33,7 +33,8 @@ Picture
 
 - [ ] No flickering, garbled or missing textures in the menus, in the hub and in a race
 - [ ] No missing polygons or horizontal streaks, above all at the start of a race with all racers in view
-- [ ] The touch screen shows position changes, bananas, item, time and the map correctly
+- [ ] The touch screen shows position changes, bananas, time and the map correctly, and the item is at the bottom left of the top screen
+- [ ] Time Trials: the touch screen shows the time of each lap
 
 Speed and sound
 

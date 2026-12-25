@@ -35,27 +35,45 @@ typedef struct {
     uint8_t opacity;
 } TextColour;
 
-static int colour_index(unsigned c) {
-    if (sColourIndex[c] != 0) {
-        return sColourIndex[c] - 1;
-    }
-    if (sNumColours < 255) {
-        sPalette[sNumColours] = c;
-        sColourIndex[c] = ++sNumColours;
-        return sNumColours - 1;
-    }
-    int best = 0, distance = 1 << 30;
-    for (int i = 0; i < 255; i++) {
+static int nearest_colour(unsigned c, int *distance) {
+    int best = 0;
+    *distance = 1 << 30;
+    for (int i = 0; i < sNumColours; i++) {
         int r = (int) (sPalette[i] & 31) - (int) (c & 31), g = (int) (sPalette[i] >> 5 & 31) - (int) (c >> 5 & 31);
         int b = (int) (sPalette[i] >> 10 & 31) - (int) (c >> 10 & 31), d = r * r * 2 + g * g * 3 + b * b;
-        if (d < distance) {
-            distance = d;
+        if (d < *distance) {
+            *distance = d;
             best = i;
         }
     }
-    sColourIndex[c] = best + 1;
     return best;
 }
+
+/* The palette entry for a BGR555 colour: an existing one if it is at most `tolerance` away, otherwise a new one. */
+static int colour_within(unsigned c, int tolerance) {
+    if (sColourIndex[c] == 0) {
+        int distance, best = sNumColours < 255 && tolerance == 0 ? 0 : nearest_colour(c, &distance);
+        if (sNumColours < 255 && (tolerance == 0 || distance > tolerance)) {
+            best = sNumColours++;
+            sPalette[best] = c;
+        }
+        sColourIndex[c] = best + 1;
+    }
+    return sColourIndex[c] - 1;
+}
+
+static int colour_index(unsigned c) {
+    return colour_within(c, 0);
+}
+
+/* For pictures. They have more colours than fit, so the fuller the palette is, the less a new one may resemble those it
+ * has. Blends, the edges of letters and icons, matter less. */
+static int picture_colour(unsigned c, int blend) {
+    int used = sNumColours;
+    int tolerance = used < 96 ? 3 : used < 144 ? 6 : used < 192 ? 12 : used < 224 ? 24 : 48;
+    return colour_within(c, blend ? tolerance * 3 : tolerance);
+}
+
 
 static void begin_picture(void) {
     static const uint16_t deep = 0x3022, light = 0x6D49; /* top and bottom of the gradient, BGR555 */
@@ -92,7 +110,7 @@ static void put(int x, int y, const uint8_t *rgba, const TextColour *t) {
     }
     uint8_t *at = &sPixels[y * BOTTOM_W + x];
     if (a >= 250 && t->tint == 0) {
-        *at = colour_index(rgba[0] >> 4 << 1 | rgba[1] >> 4 << 6 | rgba[2] >> 4 << 11);
+        *at = picture_colour(rgba[0] >> 3 | rgba[1] >> 3 << 5 | rgba[2] >> 3 << 10, 0);
         return;
     }
     unsigned under = sPalette[*at];
@@ -103,9 +121,7 @@ static void put(int x, int y, const uint8_t *rgba, const TextColour *t) {
         int u = (under >> (5 * k) & 31) * 255 / 31;
         c |= (unsigned) ((u + (v - u) * a / 255) >> 3) << (5 * k);
     }
-    /* 3 bits per channel for blends and tinted letters, 4 for the others: that keeps most colours within the palette */
-    c &= a < 250 || t->tint != 0 ? 0x739C : 0x7BDE;
-    *at = colour_index(c);
+    *at = picture_colour(c, 1);
 }
 
 /* Font textures are RGBA32 or IA8, line by line; the N64 swaps every second line only when it loads them. */
@@ -254,9 +270,8 @@ void bottom_keyboard(const char *entered, int row, int column) {
 #define HUD_PATIENCE 10 /* frames without a HUD before the placeholder comes back */
 
 static const Rect kRegions[HUD_REGIONS] = {
-    [HUD_REGION_BANANAS] = { 11, 11, 66, 34 },
-    [HUD_REGION_ITEM] = { 88, 11, 40, 34 },
-    [HUD_REGION_TIME] = { 139, 11, 106, 34 },
+    [HUD_REGION_BANANAS] = { 11, 11, 104, 34 },
+    [HUD_REGION_TIME] = { 126, 11, 119, 34 },
     [HUD_REGION_STANDINGS] = { 11, 56, 104, 128 },
     [HUD_REGION_MAP] = { 126, 56, 119, 128 },
     [HUD_REGION_RECORDS] = { 20, 16, 216, 42 },
@@ -272,7 +287,7 @@ typedef struct {
 static GX_FAR_BSS HudList sHud[HUD_REGIONS], sHudShown[HUD_REGIONS];
 static GX_FAR_BSS uint8_t sBase[BOTTOM_W * BOTTOM_H] __attribute__((aligned(4))); /* the picture without the items */
 static Rect sBounds[HUD_REGIONS][HUD_ITEMS];
-static int sHudUsed, sHudMissing, sMapUsed;
+static int sHudUsed, sHudMissing, sMapUsed, sKeep;
 static const char *sResultsTitle;
 static int sPanels; /* bit mask of the regions that have been used in this level */
 static struct {
@@ -496,7 +511,7 @@ static void tile_slow(const TextureHeader *tex, int left, int top, const HudItem
                 int at = (y - y0) * (x1 - x0) + x - x0;
                 keep->alpha[at] = out[3];
                 keep->colour[at] = out[0] >> 3 | out[1] >> 3 << 5 | out[2] >> 3 << 10;
-                if (out[3] >= 250) keep->index[at] = colour_index(out[0] >> 4 << 1 | out[1] >> 4 << 6 | out[2] >> 4 << 11);
+                if (out[3] >= 250) keep->index[at] = picture_colour(keep->colour[at], 0);
             }
         }
     }
@@ -656,6 +671,15 @@ void bottom_hud(int region, const HudItem *item) {
     }
 }
 
+int bottom_hud_keep(void) {
+    if (sShown != SHOWS_HUD || !(sPanels >> HUD_REGION_STANDINGS & 1)) {
+        return 0;
+    }
+    sKeep = 1;
+    sHudMissing = 0;
+    return 1;
+}
+
 void bottom_results_title(const char *title) {
     sResultsTitle = title;
 }
@@ -726,7 +750,7 @@ void bottom_hud_reset(void) {
     for (int i = 0; i < HUD_REGIONS; i++) sHud[i].count = 0;
     sMap.sprite = NULL;
     sMap.wide = 0;
-    sPanels = sHudUsed = sMapUsed = 0;
+    sPanels = sHudUsed = sMapUsed = sKeep = 0;
 }
 
 static void hud_update(void) {
@@ -737,7 +761,6 @@ static void hud_update(void) {
         if (sHud[i].count != 0) panels |= 1 << i;
     }
     if (sMap.sprite != NULL) panels |= 1 << HUD_REGION_MAP;
-    if (panels >> HUD_REGION_TIME & 1) panels |= 1 << HUD_REGION_ITEM; /* in a race it waits for the first item */
     int fresh = sShown != SHOWS_HUD || panels != sPanels || memcmp(&sMap, &sMapShown, sizeof(sMap)) != 0;
     sPanels = panels;
     if (fresh) {
@@ -756,6 +779,9 @@ static void hud_update(void) {
         Rect dirty = { 0, 0, 0, 0 }; /* holds everything that changed */
         if (!(panels >> i & 1)) { /* a region of the other layout: its place belongs to someone else */
             shown->count = 0;
+            continue;
+        }
+        if (!fresh && sKeep && now->count == 0) {
             continue;
         }
         if (!fresh && (i == HUD_REGION_MAP) == odd) { /* by turns, which halves the work */
@@ -820,14 +846,14 @@ void bottom_update(void) {
 #endif
     if (sHudUsed) {
         sHudUsed = sHudMissing = 0;
-        if (!sMapUsed) sMap.sprite = NULL; /* there is none here */
+        if (!sMapUsed && !sKeep) sMap.sprite = NULL; /* there is none here */
         sMapUsed = 0;
         hud_update();
-        sDrawn = sNoBands = 0;
+        sDrawn = sNoBands = sKeep = 0;
         return;
     }
     if (sShown == SHOWS_HUD && !sDrawn && ++sHudMissing < HUD_PATIENCE) {
-        sNoBands = 0;
+        sNoBands = sKeep = 0;
         return;
     }
     sMap.sprite = NULL;
@@ -839,5 +865,5 @@ void bottom_update(void) {
         sShown = SHOWS_PLACEHOLDER;
         sShownNoBands = sNoBands;
     }
-    sDrawn = sNoBands = 0;
+    sDrawn = sNoBands = sKeep = 0;
 }

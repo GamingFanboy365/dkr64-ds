@@ -8262,6 +8262,12 @@ void func_80059208(Object *obj, Object_Racer *racer, s32 updateRate) {
         if (racer->wrongWayCounter < 200 && racer->velocity <= -1.0) {
             racer->wrongWayCounter += updateRate;
         }
+#ifdef DKR_PORT
+    } else if (racer->velocity >= 1.0 && racer->raceFinished == FALSE) { // reversing takes one the wrong way, too
+        if (racer->wrongWayCounter < 200) {
+            racer->wrongWayCounter += updateRate;
+        }
+#endif
     } else {
         racer->wrongWayCounter = 0;
     }

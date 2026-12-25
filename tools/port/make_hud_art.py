@@ -122,7 +122,10 @@ def pointer(size, colours, outline=1.5):
 def art():
     places = [(n, GOLD if n == 1 else SILVER if n == 2 else BRONZE if n == 3 else BLUE) for n in range(1, 9)]
     yield 'gHudArtPlace', 32, 40, [draw(str(n), (32, 40), (15, 26), 6.4, 0, c) for n, c in places]
+    yield 'gHudArtBigPlace', 64, 64, [draw(str(n), (64, 64), (25, 43), 10.6, 0, c, rim=2, outline=2) for n, c in places]
     yield 'gHudArtSuffix', 32, 16, [draw(t, (32, 16), (6, 8), 2.8, 2.0, WHITE, rim=0) for t in ('ST', 'ND', 'RD', 'TH')]
+    yield 'gHudArtBigSuffix', 64, 32, [draw(t, (64, 32), (11, 15), 5.2, 3.6, WHITE, rim=0, outline=2)
+                                       for t in ('ST', 'ND', 'RD', 'TH')]
     yield 'gHudArtLap', 32, 16, [draw('LAP', (32, 16), (4.6, 8), 2.6, 1.8, GOLD, rim=0, slant=0.12)]
     yield 'gHudArtLapDigit', 16, 24, [draw(c, (16, 24), (6.2, 13), 3.6, 0, GOLD, rim=0, slant=0.12)
                                       for c in '123456789/0'] + [draw('x', (16, 24), (5, 5), 3, 0, GOLD, rim=0, slant=0)]
@@ -133,7 +136,7 @@ def art():
 def main():
     lines = ['/* Made by tools/port/make_hud_art.py; do not edit. RGBA16 in the N64\'s byte order. */',
              '#include "hud_art.h"', '']
-    sheet, y = Image.new('RGB', (264, 160), (90, 130, 80)), 0
+    sheet, y = Image.new('RGB', (530, 270), (90, 130, 80)), 0
     for name, w, h, images in art():
         lines.append(f'const uint8_t {name}[{len(images)}][{w * h * 2}] __attribute__((aligned(8))) = {{')
         for i, im in enumerate(images):

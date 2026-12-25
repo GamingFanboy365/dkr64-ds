@@ -99,7 +99,11 @@ HudPresets2P gHudPresets2P[] = {
     { HUD_LAP_COUNT_CURRENT, 203, 19 },
     { HUD_LAP_COUNT_SEPERATOR, 211, 19 },
     { HUD_LAP_COUNT_TOTAL, 220, 19 },
+#ifdef DKR_PORT // in the lower left corner
+    { HUD_WEAPON_DISPLAY, -143, -107 },
+#else
     { HUD_WEAPON_DISPLAY, -120, -31 },
+#endif
     { HUD_BANANA_COUNT_ICON_STATIC, 33, 22 },
     { HUD_BANANA_COUNT_NUMBER_1, 211, 19 },
     { HUD_BANANA_COUNT_NUMBER_2, 220, 19 },
@@ -119,7 +123,11 @@ HudPresets2P gHudPresets2P[] = {
     { HUD_LAP_TEXT_FINAL, 0, 10 },
     { HUD_CHALLENGE_FINISH_POS_1, -200, 35 },
     { HUD_CHALLENGE_FINISH_POS_2, -175, 37 },
+#ifdef DKR_PORT
+    { HUD_WEAPON_QUANTITY, -126, -124 },
+#else
     { HUD_WEAPON_QUANTITY, -106, -45 },
+#endif
     { HUD_LAP_COUNT_LABEL, 180, 19 },
     { HUD_CHALLENGE_PORTRAIT, 263, 17 },
     { HUD_TREASURE_METRE, 247, 45 },
@@ -307,6 +315,11 @@ u8 gHudSilverCoinRace;
 u8 gAdventurePlayerFinish;
 u8 gAdvRaceStartedByP2;
 u8 gMinimapOpacityTarget;
+#ifdef DKR_PORT
+#define WORD_OPACITY (gHUDNumPlayers == ONE_PLAYER ? 255 : 160) // translucent, they are hard to read on the small screen
+#else
+#define WORD_OPACITY 160
+#endif
 s32 gStopwatchErrorX;
 s32 gStopwatchErrorY;
 LevelHeader_70 *D_80127194;
@@ -702,6 +715,7 @@ void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y,
     s32 w = width * scale;
     s32 h = height * scale;
     s32 step = 1024 / scale;
+    s32 s = 0;
     s32 t = 0;
 
     x += (width - w) / 2;
@@ -711,14 +725,19 @@ void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y,
         h += y;
         y = 0;
     }
-    if (x < 0 || x >= SCREEN_WIDTH || h <= 0) { // menus use the N64's units
+    if (x < 0) {
+        s = -x * step >> 5;
+        w += x;
+        x = 0;
+    }
+    if (w <= 0 || x >= SCREEN_WIDTH || h <= 0) { // menus use the N64's units
         return;
     }
     gSPDisplayList((*dList)++, dTextureRectangleModes);
     gDPSetPrimColor((*dList)++, 0, 0, colour >> 24, colour >> 16 & 255, colour >> 8 & 255, colour & 255);
     gDPLoadTextureBlock((*dList)++, OS_K0_TO_PHYSICAL(image), G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_CLAMP,
                         G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-    gSPTextureRectangle((*dList)++, x << 2, y << 2, (x + w) << 2, (y + h) << 2, G_TX_RENDERTILE, 0, t, step, step);
+    gSPTextureRectangle((*dList)++, x << 2, y << 2, (x + w) << 2, (y + h) << 2, G_TX_RENDERTILE, s, t, step, step);
     gDPPipeSync((*dList)++);
 }
 
@@ -738,9 +757,29 @@ static void port_hud_laps(s32 lap, s32 laps) {
 }
 
 static void port_hud_place(s32 place, f32 scale) {
+    static const u8 suffixX[] = { 29, 35, 34, 30, 32, 30, 34, 32 }; // one pixel clear of each number
+
     if (place >= 1 && place <= 8) {
         port_hud_art(gHudArtPlace[place - 1], 32, 40, 8, 5, scale);
-        port_hud_art(gHudArtSuffix[place < 4 ? place - 1 : 3], 32, 16, 38, 8, 1.0f);
+        port_hud_art(gHudArtSuffix[place < 4 ? place - 1 : 3], 32, 16, suffixX[place - 1], 8, 1.0f);
+    }
+}
+
+/* The place after the race, in the middle. numberX, suffixX: how far they still are from there, in the N64's units. */
+static void port_hud_big_place(s32 place, s32 numberX, s32 suffixX) {
+    static const u8 middle[] = { 54, 53, 52, 49, 53, 51, 57, 52 }; // of both, from the left of the number's picture
+    static const u8 suffix[] = { 37, 46, 45, 39, 44, 40, 46, 41 }; // from there, too
+    s32 left, alpha;
+
+    if (place >= 1 && place <= 8) {
+        // port_art() scales around the middle of the picture
+        left = (128 - middle[place - 1]) * 5 / 4 + (s32) (gHudOffsetX + gHudBounceX);
+        alpha = gMinimapXlu & 2 ? 255 - (s32) (gMinimapOpacity * 255.0f / gMinimapOpacityTarget) : 255;
+        port_art(&gHudDL, gHudArtBigPlace[place - 1], 64, 64, left + numberX + 8, 45 + 8, 1.25f,
+                 COLOUR_RGBA32(255, 255, 255, alpha));
+        port_art(&gHudDL, gHudArtBigSuffix[place < 4 ? place - 1 : 3], 64, 32,
+                 left + suffix[place - 1] * 5 / 4 + suffixX + 8, 42 + 4, 1.25f, COLOUR_RGBA32(255, 255, 255, alpha));
+        rendermode_reset(&gHudDL);
     }
 }
 
@@ -1693,6 +1732,9 @@ void hud_main_time_trial(s32 arg0, Object *playerRacerObj, s32 updateRate) {
     hud_course_arrows(curRacer, updateRate);
     if (curRacer->raceFinished == FALSE) {
         spB8 = gCurrentHud->entry[HUD_LAP_TIME_TEXT].pos.y;
+#ifdef DKR_PORT
+        i = 0; // on the touch screen, see port_hud_lap_times()
+#else
         for (i = 0; i < curRacer->countLap && i < gHudLevelHeader->laps; i++) {
             get_timestamp_from_frames(curRacer->lap_times[i], &spB4, &spB0, &spAC);
             gHudColour = gHudLapColours[i];
@@ -1708,6 +1750,7 @@ void hud_main_time_trial(s32 arg0, Object *playerRacerObj, s32 updateRate) {
             gCurrentHud->entry[HUD_TIME_TRIAL_LAP_NUMBER].pos.y += 12.0f;
             gCurrentHud->entry[HUD_TIME_TRIAL_LAP_TEXT].pos.y += 12.0f;
         }
+#endif
 
         gCurrentHud->entry[HUD_TIME_TRIAL_LAP_NUMBER].pos.y -= i * 0xC;
         gCurrentHud->entry[HUD_TIME_TRIAL_LAP_TEXT].pos.y -= i * 0xC;
@@ -2039,7 +2082,7 @@ void hud_race_start(s32 countdown, s32 updateRate) {
                 }
             }
         } else if (gCurrentHud->entry[HUD_RACE_START_GO].pos.x > -200.0f) {
-            gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 160);
+            gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, WORD_OPACITY);
             hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, (HudElement *) &gCurrentHud->entry[HUD_RACE_START_GO]);
             gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
             gCurrentHud->entry[HUD_RACE_START_GO].raceStartGo.musicStartTimer[gHudCurrentViewport] += updateRate;
@@ -2290,6 +2333,12 @@ void hud_race_finish_1player(Object_Racer *racer, s32 updateRate) {
             position1->raceFinishPos.status = HUD_RACEFINISH_IDLE;
             break;
     }
+#ifdef DKR_PORT
+    if (drawPosition && gHUDNumPlayers == ONE_PLAYER) {
+        port_hud_big_place(1, position1->pos.x + 23, position2->pos.x - 22);
+        return;
+    }
+#endif
     if (drawPosition) {
         gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 210);
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, position1);
@@ -2529,7 +2578,7 @@ void hud_lap_count(Object_Racer *racer, s32 updateRate) {
                         gCurrentHud->entry[HUD_LAP_TEXT_LAP].lapText.status = LAPTEXT_IDLE;
                     }
                 }
-                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 160);
+                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, WORD_OPACITY);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_TEXT_TWO]);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx,
                                    &gCurrentHud->entry[HUD_LAP_TEXT_LAP]); // lap
@@ -2572,7 +2621,7 @@ void hud_lap_count(Object_Racer *racer, s32 updateRate) {
                     }
                 }
 
-                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 160);
+                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, WORD_OPACITY);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_TEXT_FINAL]);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_LAP_TEXT_LAP]);
                 gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
@@ -2640,7 +2689,7 @@ void hud_wrong_way(Object_Racer *obj, s32 updateRate) {
                 }
             }
             if (!is_game_paused()) {
-                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 160);
+                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, WORD_OPACITY);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_WRONGWAY_1]);
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_WRONGWAY_2]);
                 gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
@@ -2694,6 +2743,13 @@ void hud_finish_position(Object_Racer *racer) {
 #define FINISH_TIME_OFFSET 0
 #endif
 
+#ifdef DKR_PORT
+    if (gHUDNumPlayers == ONE_PLAYER) {
+        s32 x = gCurrentHud->entry[HUD_CHALLENGE_FINISH_POS_1].pos.x - 140;
+        port_hud_big_place(gCurrentHud->entry[HUD_CHALLENGE_FINISH_POS_1].spriteOffset + 1, x, x);
+        return;
+    }
+#endif
     hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_CHALLENGE_FINISH_POS_1]);
     hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_CHALLENGE_FINISH_POS_2]);
     if (!(level_type() & RACETYPE_CHALLENGE_BATTLE) && is_in_two_player_adventure() == FALSE) {
@@ -3214,6 +3270,11 @@ void hud_weapon(Object *obj, s32 updateRate) {
             if (gHUDNumPlayers > ONE_PLAYER) {
                 gCurrentHud->entry[HUD_WEAPON_DISPLAY].scale *= 0.75;
             }
+#ifdef DKR_PORT
+            if (gHUDNumPlayers == ONE_PLAYER) {
+                gCurrentHud->entry[HUD_WEAPON_DISPLAY].scale *= 1.25f; // one pixel of it is one of the screen
+            }
+#endif
             if (gCurrentHud->entry[HUD_WEAPON_DISPLAY].scale != 1.0) {
                 sprite_opaque(TRUE);
             }
@@ -3247,6 +3308,11 @@ void hud_weapon(Object *obj, s32 updateRate) {
                 if (gHUDNumPlayers != ONE_PLAYER) {
                     gCurrentHud->entry[HUD_WEAPON_DISPLAY].scale /= 2;
                 }
+#ifdef DKR_PORT
+                if (gHUDNumPlayers == ONE_PLAYER) {
+                    gCurrentHud->entry[HUD_WEAPON_DISPLAY].scale *= 1.25f;
+                }
+#endif
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_WEAPON_DISPLAY]);
             }
         }
@@ -3375,9 +3441,9 @@ void hud_timer_render(s32 x, s32 y, s32 minutes, s32 seconds, s32 hundredths, s3
     s32 seperator;
 
 #ifdef DKR_PORT
-    if (!smallFont) { // the race time; those of laps stay at the top
+    if (!smallFont && sPortRegion < 0) { // the race time
         sPortRegion = HUD_REGION_TIME;
-        sPortShiftX = 152 - x;
+        sPortShiftX = 142 - x;
         sPortShiftY = 28 - y;
     }
 #endif
@@ -3573,6 +3639,33 @@ static void port_hud_challengers(void) {
     sPortRegion = -1;
 }
 
+/* In a time trial: the times of the laps, in place of the standings. */
+static void port_hud_lap_times(void) {
+    static const char *const labels[] = { "LAP 1", "LAP 2", "LAP 3" };
+    Object_Racer *racer = get_racer_object_by_port(PLAYER_ONE)->racer;
+    s32 minutes, seconds, hundredths;
+    s32 i;
+    HudItem label;
+
+    for (i = 0; i < gHudLevelHeader->laps && i < ARRAY_COUNT(labels); i++) {
+        bzero(&label, sizeof(label));
+        label.text = labels[i];
+        label.font = 1 + ASSET_FONTS_FUNFONT;
+        label.centred = TRUE;
+        label.x = 63;
+        label.y = 71 + i * 42;
+        label.colour = 0xFFFFFFFF;
+        bottom_hud(HUD_REGION_STANDINGS, &label);
+        if (i < racer->countLap || racer->raceFinished) {
+            get_timestamp_from_frames(racer->lap_times[i], &minutes, &seconds, &hundredths);
+            sPortRegion = HUD_REGION_STANDINGS;
+            sPortShiftX = 0;
+            sPortShiftY = 0;
+            hud_timer_render(18, 80 + i * 42, minutes, seconds, hundredths, FALSE);
+        }
+    }
+}
+
 static void port_hud_standings(s32 updateRate) {
     static const char *names[NUMBER_OF_CHARACTERS] = {
         "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
@@ -3588,6 +3681,10 @@ static void port_hud_standings(s32 updateRate) {
 
     if (gHUDNumPlayers == ONE_PLAYER && (level_type() & RACETYPE_CHALLENGE)) {
         port_hud_challengers();
+        return;
+    }
+    if (gHUDNumPlayers == ONE_PLAYER && is_in_time_trial()) {
+        port_hud_lap_times();
         return;
     }
     if (gHUDNumPlayers != ONE_PLAYER || is_in_time_trial() ||
@@ -3963,6 +4060,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
 #ifdef DKR_PORT
     if (!check_if_showing_cutscene_camera() && !sp113) {
         port_hud_standings(updateRate);
+    } else if (sp113 && gHUDNumPlayers == ONE_PLAYER && !check_if_showing_cutscene_camera() && bottom_hud_keep() &&
+               is_in_time_trial()) {
+        port_hud_lap_times(); // now with the last one
     }
 #endif
     if ((gHUDNumPlayers == THREE_PLAYERS && is_postrace_viewport_active()) || check_if_showing_cutscene_camera() ||
@@ -4203,26 +4303,24 @@ void minimap_marker_pos(f32 x, f32 z, f32 angleSin, f32 angleCos, f32 modelAspec
  * deciding to draw a texture rectangle, ortho tris, or a 3D model entirely.
  */
 #ifdef DKR_PORT
-/* With one player, most of the HUD goes to the touch screen. The race position and the laps stay at the top. Positions
+/* With one player, most of the HUD goes to the touch screen. The race position, the laps and the item stay at the top. Positions
  * down there are fixed; elements that the game moves about are placed relative to where it starts them. */
 static const struct PortHudPlace {
     s8 element;
     s8 region;
     s16 x, y; // corner of a texture, anchor of a sprite
 } sPortHudPlaces[] = {
-    { HUD_BANANA_COUNT_ICON_SPIN, HUD_REGION_BANANAS, 24, 46 },
-    { HUD_BANANA_COUNT_ICON_STATIC, HUD_REGION_BANANAS, 24, 46 },
-    { HUD_BANANA_COUNT_SPARKLE, HUD_REGION_BANANAS, 19, 21 },
-    { HUD_BANANA_COUNT_X, HUD_REGION_BANANAS, 35, 20 },
-    { HUD_BANANA_COUNT_NUMBER_1, HUD_REGION_BANANAS, 47, 20 },
-    { HUD_BANANA_COUNT_NUMBER_2, HUD_REGION_BANANAS, 58, 20 },
-    { HUD_BALLOON_COUNT_ICON, HUD_REGION_BANANAS, 22, 28 },
-    { HUD_BALLOON_COUNT_X, HUD_REGION_BANANAS, 39, 20 },
-    { HUD_BALLOON_COUNT_NUMBER_1, HUD_REGION_BANANAS, 51, 20 },
-    { HUD_BALLOON_COUNT_NUMBER_2, HUD_REGION_BANANAS, 62, 20 },
-    { HUD_RACE_TIME_LABEL, HUD_REGION_TIME, 180, 13 },
-    { HUD_WEAPON_DISPLAY, HUD_REGION_ITEM, 105, 25 },
-    { HUD_WEAPON_QUANTITY, HUD_REGION_ITEM, 122, 38 },
+    { HUD_BANANA_COUNT_ICON_SPIN, HUD_REGION_BANANAS, 43, 46 },
+    { HUD_BANANA_COUNT_ICON_STATIC, HUD_REGION_BANANAS, 43, 46 },
+    { HUD_BANANA_COUNT_SPARKLE, HUD_REGION_BANANAS, 38, 21 },
+    { HUD_BANANA_COUNT_X, HUD_REGION_BANANAS, 54, 20 },
+    { HUD_BANANA_COUNT_NUMBER_1, HUD_REGION_BANANAS, 66, 20 },
+    { HUD_BANANA_COUNT_NUMBER_2, HUD_REGION_BANANAS, 77, 20 },
+    { HUD_BALLOON_COUNT_ICON, HUD_REGION_BANANAS, 41, 28 },
+    { HUD_BALLOON_COUNT_X, HUD_REGION_BANANAS, 58, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_1, HUD_REGION_BANANAS, 70, 20 },
+    { HUD_BALLOON_COUNT_NUMBER_2, HUD_REGION_BANANAS, 81, 20 },
+    { HUD_RACE_TIME_LABEL, HUD_REGION_TIME, 173, 13 },
     { HUD_SILVER_COIN_TALLY, HUD_REGION_MAP, 132, 174 },
 };
 
@@ -4283,9 +4381,6 @@ static s32 port_hud_bottom(HudElement *hud) {
         item.colour = sPortHudColour;
     }
     item.scale = hud->scale * 256.0f;
-    if (element == HUD_WEAPON_DISPLAY) {
-        item.scale = item.scale * 13 / 16; // the region is a little smaller than the icon
-    }
     if (hud->spriteID == HUD_SPRITE_MAP_ARROW) { // a white rim, for players are hard to find otherwise
         HudItem rim = item;
         rim.scale = item.scale * 7 / 4;
@@ -4300,6 +4395,24 @@ static s32 port_hud_bottom(HudElement *hud) {
         bottom_hud(region, &item);
     }
     return TRUE;
+}
+#endif
+
+#ifdef DKR_PORT
+/* The words in the middle of the screen. With one player they are drawn with one texel per pixel. */
+static s32 port_hud_word(s32 spriteID) {
+    switch (spriteID) {
+        case HUD_SPRITE_FINISH:
+        case HUD_SPRITE_GO_BIG:
+        case HUD_SPRITE_GET_READY:
+        case HUD_SPRITE_LAP_FINAL:
+        case HUD_SPRITE_LAP_LAP:
+        case HUD_SPRITE_LAP_2:
+        case HUD_SPRITE_WRONG:
+        case HUD_SPRITE_WAY:
+            return gHUDNumPlayers == ONE_PLAYER;
+    }
+    return FALSE;
 }
 #endif
 
@@ -4455,6 +4568,14 @@ void hud_element_render(Gfx **dList, Mtx **mtx, Vertex **vtxList, HudElement *hu
         camera = cam_get_active_camera();
         sprite = gAssetHudElements->entry[hud->spriteID];
         hud->rotation.z -= camera->trans.rotation.z;
+#ifdef DKR_PORT
+        if (port_hud_word(hud->spriteID)) {
+            HudElement word = *hud;
+            word.scale *= 1.25f;
+            word.pos.x *= 1.25f; // some are made of two parts
+            render_ortho_triangle_image(&gHudDL, &gHudMtx, &gHudVtx, (ObjectSegment *) &word, sprite, 0);
+        } else
+#endif
         render_ortho_triangle_image(&gHudDL, &gHudMtx, &gHudVtx, (ObjectSegment *) hud, sprite, 0);
         hud->rotation.z += camera->trans.rotation.z;
     } else if (gAssetHudElementIds[spriteID] & ASSET_MASK_OBJECT) {
