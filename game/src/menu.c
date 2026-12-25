@@ -1036,19 +1036,19 @@ u16 unused_800E03BC[8] = {
     0x004C, 0x0070, 0x00F4, 0x0070, 0x004C, 0x00D0, 0x00F4, 0x00D0,
 };
 
-#ifdef DKR_PORT // letters are not scaled down with the screen, so they need larger boxes
+#ifdef DKR_PORT // letters are not scaled down with the screen: larger boxes, with the names above them
 ButtonElement gFileSelectButtons[3] = {
-    { 10, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) },  // File A
-    { 112, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File B
-    { 214, 74, 96, 84, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File C
+    { 10, 84, 96, 72, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) },  // File A
+    { 112, 84, 96, 72, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File B
+    { 214, 84, 96, 72, 4, 4, GPACK_RGBA5551(64, 16, 0, 0), GPACK_RGBA5551(255, 255, 0, 0) }, // File C
 };
 
 s16 gFileSelectElementPos[10] = {
-    48, 68, // game name
-    25, 31, // Balloon icon
-    48, 30, // New Text
-    67, 31, // Balloon count
-    49, 31  // Balloon count x
+    48, -15, // game name
+    26, 34,  // Balloon icon
+    48, 38,  // New Text
+    68, 34,  // Balloon count
+    50, 34   // Balloon count x
 };
 #else
 ButtonElement gFileSelectButtons[3] = {
@@ -7950,8 +7950,8 @@ void fileselect_render_element(s32 imageID, s32 xOffset, s32 yOffset, s32 red, s
 #ifdef DKR_PORT
 /* The balloon and the number of balloons of a file. One pixel of the pictures is one pixel of the screen. */
 static void port_file_balloons(s32 imageID, s32 file, s32 yPos) {
-    s32 x = gFileSelectButtons[file].x;
-    s32 y = gFileSelectButtons[file].y + 34;
+    s32 x = gFileSelectButtons[file].x + 1;
+    s32 y = gFileSelectButtons[file].y + gFileSelectElementPos[3];
     s32 tens = gSavefileInfo[file].balloonCount / 10;
     s32 ones = gSavefileInfo[file].balloonCount % 10;
 
@@ -8108,6 +8108,13 @@ void fileselect_render(UNUSED s32 updateRate) {
             }
             //!@Bug: Doesn't index the array, so always true.
             if (trimmedFilename) {
+#ifdef DKR_PORT
+                set_text_colour(0, 0, 0, 255, 128); // a shadow, as the names are in front of the sky
+                draw_text(&sMenuCurrDisplayList, gFileSelectButtons[i].x + gFileSelectElementPos[0] + 1,
+                          gFileSelectButtons[i].y + gFileSelectElementPos[1] + yPos + 3, trimmedFilename,
+                          ALIGN_MIDDLE_CENTER);
+                set_text_colour(255, 255, 255, 0, 255);
+#endif
                 draw_text(&sMenuCurrDisplayList, gFileSelectButtons[i].x + gFileSelectElementPos[0],
                           gFileSelectButtons[i].y + gFileSelectElementPos[1] + yPos, trimmedFilename,
                           ALIGN_MIDDLE_CENTER);
