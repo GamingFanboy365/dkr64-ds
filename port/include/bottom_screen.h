@@ -38,8 +38,8 @@ void bottom_hud(int region, const HudItem *item);
  * gets its panel when something first appears in it. */
 void bottom_hud_reset(void);
 /* The course map: fits it into its region. After that, bottom_hud_marker() places things on it; their position is in
- * the map sprite's own coordinates, y up. */
-void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip);
+ * the map sprite's own coordinates, y up. wide: there are no standings, so it takes up their place as well. */
+void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip, int wide);
 void bottom_hud_marker(HudItem *item, float x, float y);
 
 /* When memory that held textures gets new contents. */

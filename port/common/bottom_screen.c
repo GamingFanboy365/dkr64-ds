@@ -229,8 +229,14 @@ static struct {
     const Sprite *sprite;
     uint32_t colour;
     int flip;
+    int wide; /* nothing else is down there: the map gets the place of the standings too */
 } sMap, sMapShown;
+static const Rect kWideMap = { 11, 56, 234, 128 };
 static int sMapX, sMapY, sMapScale; /* where the map's anchor is, and 256 = one texel per pixel */
+
+static const Rect *region_rect(int region) {
+    return region == HUD_REGION_MAP && sMap.wide ? &kWideMap : &kRegions[region];
+}
 
 static unsigned mix555(unsigned a, unsigned b, int t, int of) {
     unsigned c = 0;
@@ -263,7 +269,7 @@ static void hud_background(void) {
         }
     }
     for (int i = 0; i < HUD_REGIONS; i++) {
-        const Rect *p = &kRegions[i];
+        const Rect *p = region_rect(i);
         if (!(sPanels >> i & 1)) continue;
         for (int pass = 0; pass < 2; pass++) { /* first a shadow, 2 pixels down and right */
             for (int y = p->y - FRAME; y < p->y + p->h + FRAME; y++) {
@@ -596,17 +602,19 @@ void bottom_hud(int region, const HudItem *item) {
     }
 }
 
-void bottom_hud_map(const Sprite *map, uint32_t colour, int flip) {
-    const Rect *r = &kRegions[HUD_REGION_MAP];
+void bottom_hud_map(const Sprite *map, uint32_t colour, int flip, int wide) {
+    const Rect *r;
     const Vertex *corners = (const Vertex *) map->textures - 4 * map->numberOfTextures;
     int left = 9999, right = -9999, top = 9999, bottom = -9999, first;
     sHudUsed = sMapUsed = 1;
-    if (sMap.sprite == map && sMap.flip == flip && sMap.colour == colour) {
+    if (sMap.sprite == map && sMap.flip == flip && sMap.colour == colour && sMap.wide == wide) {
         return;
     }
     sMap.sprite = map;
     sMap.colour = colour;
     sMap.flip = flip;
+    sMap.wide = wide;
+    r = region_rect(HUD_REGION_MAP);
     for (int n = frame_tiles(map, 0, &first); n > 0; n--, first++) {
         int x = corners[first * 4].x, y = -(corners[first * 4].y + 1);
         if (x < left) left = x;
@@ -633,7 +641,7 @@ void bottom_hud_marker(HudItem *item, float x, float y) {
 
 /* The markers are small and far apart, so each has its own rectangle on the screen. */
 static void markers_update(HudList *now, HudList *shown) {
-    const Rect *region = &kRegions[HUD_REGION_MAP];
+    const Rect *region = region_rect(HUD_REGION_MAP);
     Rect *bounds = sBounds[HUD_REGION_MAP], before[HUD_ITEMS];
     int old = shown->count;
     for (int k = 0; k < old; k++) {
@@ -659,6 +667,7 @@ static void markers_update(HudList *now, HudList *shown) {
 void bottom_hud_reset(void) {
     for (int i = 0; i < HUD_REGIONS; i++) sHud[i].count = 0;
     sMap.sprite = NULL;
+    sMap.wide = 0;
     sPanels = sHudUsed = sMapUsed = 0;
 }
 
@@ -677,14 +686,14 @@ static void hud_update(void) {
         hud_background();
         if (sMap.sprite != NULL) {
             HudItem map = { .sprite = sMap.sprite, .x = sMapX, .y = sMapY, .scale = sMapScale, .flip = sMap.flip, .colour = sMap.colour };
-            draw_item(&map, &kRegions[HUD_REGION_MAP]);
+            draw_item(&map, region_rect(HUD_REGION_MAP));
         }
         memcpy(sBase, sPixels, sizeof(sBase));
         sMapShown = sMap;
         sShown = SHOWS_HUD;
     }
     for (int i = 0; i < HUD_REGIONS; i++) {
-        const Rect *region = &kRegions[i];
+        const Rect *region = region_rect(i);
         HudList *now = &sHud[i], *shown = &sHudShown[i];
         Rect dirty = { 0, 0, 0, 0 }; /* holds everything that changed */
         if (!(panels >> i & 1)) { /* a region of the other layout: its place belongs to someone else */
@@ -767,8 +776,7 @@ void bottom_update(void) {
     if (!sDrawn && (sShown != SHOWS_PLACEHOLDER || sNoBands != sShownNoBands) && gFonts != NULL &&
         gFonts[ASSET_FONTS_FUNFONT].loadedFonts[0] != 0) {
         begin_picture();
-        shadowed(ASSET_FONTS_FUNFONT, "DIDDY KONG RACING", BOTTOM_W / 2, 80, (TextColour) { 255, 255, 255, 0, 255 });
-        shadowed(ASSET_FONTS_SMALLFONT, "Placeholder", BOTTOM_W / 2, 112, (TextColour) { 255, 255, 255, 0, 255 });
+        shadowed(ASSET_FONTS_FUNFONT, "DIDDY KONG RACING", BOTTOM_W / 2, BOTTOM_H / 2, (TextColour) { 255, 255, 255, 0, 255 });
         plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
         sShown = SHOWS_PLACEHOLDER;
         sShownNoBands = sNoBands;

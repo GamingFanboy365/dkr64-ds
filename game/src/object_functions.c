@@ -3469,6 +3469,10 @@ void obj_loop_goldenballoon(Object *obj, s32 updateRate) {
                         }
                         settings->courseFlagsPtr[settings->courseId] |= flag;
                         if (1) {} // Fakematch
+#ifdef DKR_PORT
+                        // Not only when the player leaves this place: a console with a battery may be off by then.
+                        safe_mark_write_save_file(get_save_file_index());
+#endif
                         sound_play_spatial(SOUND_COLLECT_BALLOON, obj->trans.x_position, obj->trans.y_position,
                                            obj->trans.z_position, NULL);
                         obj->properties.goldenBalloon.timer = 16;

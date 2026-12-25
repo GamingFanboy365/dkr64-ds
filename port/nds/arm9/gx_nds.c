@@ -137,6 +137,10 @@ void gx_init(void) {
     nds_set_vblank_hook(on_vblank);
 }
 
+bool nds_gx_idle(void) {
+    return state == BUILDING && !busy();
+}
+
 int gx_ready(void) {
     return state == BUILDING;
 }

@@ -78,6 +78,9 @@ from the file. Reads of whole blocks go straight to their destination. If the ca
 512 bytes, the N64's 4 Kbit EEPROM, in `<name of the .nds>.sav` next to the `.nds`, or else in `sd:/dkr64ds.sav`. The file is
 one sector, is written only when something changed, and is overwritten in place. Without a writable card the game runs and forgets
 its progress at power-off; the log says so. A failed write is tried again at the next save.
+The file is written once per save, a few pictures after the game changed its data, so that "Saving... Do not turn off the
+power." is on the top screen by then; a level change or closing the lid writes it at once. Golden balloons are saved when
+they are collected (the N64 game waits until the player leaves the place).
 
 ## Starting it on a console
 
@@ -95,17 +98,15 @@ The `.nds` has to learn its own path to find the assets.
 Header: unit code 3 (DSi only), title ID `00030004` (BlocksDS's default since 1.14.2), game code `####` (homebrew), and BlocksDS's
 default access flags, which include the SD card. The clock is set to 134 MHz at start whatever the loader left.
 
-None of this has been tried on a console yet. The table comes from BlocksDS's documentation and from the source of libnds
-and TWiLight Menu++.
+The game has been started on a DSi. The table itself comes from BlocksDS's documentation and from the source of libnds and
+TWiLight Menu++; not every line of it has been tried.
 
 ## Trying it on a console
 
-Not done by anyone yet. It needs a DSi or 3DS family console with a current TWiLight Menu++ and the game on the SD card, not on a
-flashcard. A DS or DS Lite shows a message instead, if its flashcard starts the file at all.
+See the [hardware checklist](hardware_checklist.md) for what to try, what is known and what a report needs.
 
-1. Start `dkr64ds.nds` from the SD card, in DSi mode. "Loading..." may stay for about ten seconds.
-2. Play a whole race. Look for flickering textures, missing polygons, crackling sound and slow parts.
-3. Close the lid for ten seconds in a race, then go on.
-4. Restart and see whether the progress is still there (`dkr64ds.sav`).
+## Lid
 
-A report needs a photo of both screens, the console, the loader and its version.
+libnds's own sleep mode is off (`inputSetLidSleepDuration(0)`): the ARM9 did not wait long enough in it. `plat_pad` sees the lid
+closed for 20 vertical blanks, waits until the picture is done, halts the ARM9 and tells the ARM7 through IPCSYNC, which then
+stops the clock until the lid opens. So the console does not go to sleep while the game loads, only once it reads the controller.

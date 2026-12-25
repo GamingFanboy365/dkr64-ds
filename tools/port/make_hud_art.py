@@ -47,6 +47,7 @@ GOLD = ((255, 250, 150), (255, 176, 0))
 SILVER = ((255, 255, 255), (150, 172, 205))
 BRONZE = ((255, 206, 150), (206, 98, 32))
 BLUE = ((190, 240, 255), (40, 130, 255))
+RED = ((255, 40, 32), (216, 8, 8))
 WHITE = ((255, 255, 255), (214, 224, 240))
 
 
@@ -96,6 +97,26 @@ def draw(text, size, glyph, pen, gap, colours, slant=0.18, rim=1.25, outline=1.2
     return out
 
 
+def pointer(size, colours, outline=1.5):
+    """An arrowhead that points right."""
+    W, H = size[0] * S, size[1] * S
+    o = outline * S
+    x0, x1, y0, y1 = 1.5 * o, W - 1.8 * o, 2 * o, H - 2 * o
+    ink = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(ink).polygon([(x0, y0), (x1, H / 2), (x0, y1)], fill=255)
+    dark = ink
+    for _ in range(round(o / 4)):
+        dark = dark.filter(ImageFilter.MaxFilter(9))
+    out = Image.new('RGB', (W, H), (16, 12, 48))
+    fill = Image.new('RGB', (1, H))
+    for y in range(H):
+        fill.putpixel((0, y), colours[0] if y < H / 2 else colours[1])  # lit from above
+    out.paste(fill.resize((W, H)), mask=ink)
+    out = out.resize(size, Image.BOX)
+    out.putalpha(dark.resize(size, Image.BOX).point(lambda v: 255 if v >= 128 else 0))
+    return out
+
+
 def art():
     places = [(n, GOLD if n == 1 else SILVER if n == 2 else BRONZE if n == 3 else BLUE) for n in range(1, 9)]
     yield 'gHudArtPlace', 32, 40, [draw(str(n), (32, 40), (15, 26), 6.4, 0, c) for n, c in places]
@@ -103,12 +124,14 @@ def art():
     yield 'gHudArtLap', 32, 16, [draw('LAP', (32, 16), (4.6, 8), 2.6, 1.8, GOLD, rim=0, slant=0.12)]
     yield 'gHudArtLapDigit', 16, 24, [draw(c, (16, 24), (6.2, 13), 3.6, 0, GOLD, rim=0, slant=0.12)
                                       for c in '123456789/']
+    yield 'gHudArtPointer', 16, 24, [pointer((16, 24), RED)]
+    yield 'gHudArtPointerSmall', 12, 16, [pointer((12, 16), RED, 1.0)]
 
 
 def main():
     lines = ['/* Made by tools/port/make_hud_art.py; do not edit. RGBA16 in the N64\'s byte order. */',
              '#include "hud_art.h"', '']
-    sheet, y = Image.new('RGB', (264, 100), (90, 130, 80)), 0
+    sheet, y = Image.new('RGB', (264, 160), (90, 130, 80)), 0
     for name, w, h, images in art():
         lines.append(f'const uint8_t {name}[{len(images)}][{w * h * 2}] __attribute__((aligned(8))) = {{')
         for i, im in enumerate(images):

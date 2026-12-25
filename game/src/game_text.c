@@ -19,6 +19,13 @@ s32 gTextboxDelay = 0;
 s32 gDelayedTextID = 0;
 s32 gSubtitleSetting = TRUE;
 
+#ifdef DKR_PORT
+// The current text is the rules of a challenge, on the screen before it starts
+static s32 sTextIsRules = FALSE;
+#define RULES_LINE_HEIGHT 20
+#define RULES_MARGIN 14
+#endif
+
 /*******************************/
 
 /************ .bss ************/
@@ -299,6 +306,12 @@ void set_delayed_text(s32 textID, f32 delay) {
  * Start certain behaviours based on the header,
  * like showing a subtitle, or opening an onscreen text box.
  */
+#ifdef DKR_PORT
+void set_current_text_rules(s32 textID) {
+    set_current_text(textID);
+    sTextIsRules = TRUE;
+}
+#endif
 void set_current_text(s32 textID) {
     char **entries;
     UNUSED s32 pad;
@@ -306,6 +319,11 @@ void set_current_text(s32 textID) {
     s32 language;
     s32 temp;
 
+#ifdef DKR_PORT
+    if (textID < gTextTableEntries) { // else it closes the current one
+        sTextIsRules = FALSE;
+    }
+#endif
     if (gTextTableExists && textID >= 0 && textID < gTextTableEntries) {
         language = get_language();
         switch (language) {
@@ -436,6 +454,31 @@ s32 dialogue_challenge_loop(void) {
     if (D_8012A7A0[index] >= 3 && D_8012A7A0[index] < 13) {
         index = func_800C38B4(index, &textBox);
     }
+
+#ifdef DKR_PORT
+    if (sTextIsRules) {
+        // In the middle of the screen, with the lines further apart: letters keep their size on the smaller screen
+        s32 lines = 1, at = index;
+        while (D_8012A7A0[at] >= 13 || D_8012A7A0[at] < 0) {
+            while (D_8012A7A0[at] > 0) {
+                at++;
+            }
+            while (D_8012A7A0[at] == 0) {
+                at++;
+            }
+            if (D_8012A7A0[at] >= 3) {
+                lines++;
+            }
+        }
+        textBox.lineHeight = RULES_LINE_HEIGHT;
+        textBox.textY = RULES_MARGIN + 1;
+        textBox.left -= 18;
+        textBox.right += 18;
+        textBox.top = SCREEN_HEIGHT_HALF_PAL - (lines * RULES_LINE_HEIGHT + 2 * RULES_MARGIN - 8) / 2;
+        textBox.bottom = 2 * SCREEN_HEIGHT_HALF_PAL - textBox.top;
+        set_current_dialogue_box_coords(1, textBox.left, textBox.top, textBox.right, textBox.bottom);
+    }
+#endif
 
     keepLooping = TRUE;
     do {

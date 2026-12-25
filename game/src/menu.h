@@ -873,4 +873,8 @@ typedef enum MenuTextures {
 
 } MenuTextures;
 
+#ifdef DKR_PORT
+void port_pause_arrow(Gfx **dList);
+#endif
+
 #endif

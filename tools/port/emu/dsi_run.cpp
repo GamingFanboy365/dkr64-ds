@@ -684,6 +684,7 @@ int main(int argc, char** argv)
 
     std::vector<s16> audio;
     u32 keys = 0, lastKeys = 0, frames = 0;
+    bool asleep = false;
     ARMv5& c = dsi->ARM9;
     struct Snap { u64 t, idle, gx, dma, ins, ic, dc, wr, ws, il; };
     auto snap = [&] { return Snap{dsi->ARM9Timestamp, dsi->StatIdle9, dsi->StatGXStall9, dsi->StatDMA9, c.StatInstrs, c.StatICMiss, c.StatDCMiss, c.StatWrites, c.StatWBStall, c.StatInterlock}; };
@@ -700,6 +701,14 @@ int main(int argc, char** argv)
         lastKeys = keys;
         dsi->RunFrame();
         frames++;
+        // Sleep mode stops the clock. On a real console, an ARM9 that is running then crashes.
+        bool sleeps = dsi->CPUStop & CPUStop_Sleep;
+        if (sleeps != asleep)
+        {
+            asleep = sleeps;
+            fprintf(stderr, "dsi-run: %s in frame %u; ARM9 %s at %s\n", sleeps ? "asleep" : "awake", curFrame,
+                c.Halted ? "halted" : "RUNNING", symbolize(c.R[15]).c_str());
+        }
         // plat_panic(): leave it time to draw its message
         if (panicFrame && curFrame >= panicFrame + 3) { crashed = true; fprintf(stderr, "dsi-run: guest panic in frame %u\n", panicFrame); }
 

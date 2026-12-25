@@ -19,4 +19,14 @@ uint32_t nds_stack_unused(int slot);
 /* Panics if a thread has overflowed its stack. Runs at every vertical blank that the game waits for. */
 void coro_check_stacks(void);
 
+/* gx_nds.c: neither a swap nor a command is under way. */
+bool nds_gx_idle(void);
+
+/* What the CPUs tell each other through IPCSYNC when the lid is closed. libnds only uses the register at start and exit. */
+enum {
+    NDS_SYNC_NONE = 7,   /* what libnds leaves there */
+    NDS_SYNC_HALTED = 9, /* ARM9: halted, the clock may stop */
+    NDS_SYNC_AWAKE = 10  /* ARM7: the console is awake again */
+};
+
 #endif

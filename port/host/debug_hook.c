@@ -7,6 +7,9 @@
  *   bananas:N, item:T:L  for player 1's racer: bananas; balloon type T (0 red.. 4 rainbow) at level L
  *   clock:N      the current lap has taken N sixtieths of a second so far
  *   drive:X:Z    steers player 1 to a place; the next one follows when it is reached
+ *   warp:B:N     puts player 1 at the Nth object (from 0) with behaviour B (ObjectBehaviours, e.g. 7 exit, 77 golden balloon)
+ *   keys:N       bits of the keys to the challenges that the player has
+ *   door:N       every exit of this level leads to level N
  *   racer        prints player 1's state;  objects  lists what lies around: balloons, exits, characters */
 #include "structs.h"
 #include "enums.h"
@@ -100,6 +103,32 @@ static void command(const char *s, unsigned frame) {
             sWay[sWayLast % 32].x = a;
             sWay[sWayLast++ % 32].z = b;
             break;
+        case 'k' << 8 | 'e':
+            set->keys = a;
+            break;
+        case 'w' << 8 | 'a': {
+            s32 first, count, nth = b < 0 ? 0 : b;
+            Object **list = objGetObjList(&first, &count);
+            for (int i = first; i < count && p != NULL; i++) {
+                if (list[i]->behaviorId == a && nth-- == 0) {
+                    p->trans.x_position = list[i]->trans.x_position;
+                    p->trans.y_position = list[i]->trans.y_position;
+                    p->trans.z_position = list[i]->trans.z_position;
+                    break;
+                }
+            }
+            break;
+        }
+        case 'd' << 8 | 'o': {
+            s32 first, count;
+            Object **list = objGetObjList(&first, &count);
+            for (int i = first; i < count; i++) {
+                if (list[i]->behaviorId == BHV_EXIT) {
+                    ((s8 *) list[i]->level_entry)[8] = a;
+                }
+            }
+            break;
+        }
         case 'o' << 8 | 'b': {
             s32 first, count;
             Object **list = objGetObjList(&first, &count);

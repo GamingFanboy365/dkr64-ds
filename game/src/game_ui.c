@@ -1184,6 +1184,9 @@ void hud_main_treasure(s32 countdown, Object *obj, s32 updateRate) {
     hud_race_start(countdown, updateRate);
     switch (gNumActivePlayers) {
         case 1:
+#ifdef DKR_PORT
+            break; // port_hud_challengers()
+#endif
             for (i = 0; i < numRacers; i++) {
                 racer = racers[i]->racer;
                 hud_treasure(racer);
@@ -1226,7 +1229,11 @@ void hud_main_eggs(s32 countdown, Object *obj, s32 updateRate) {
                 (gCurrentHud->entry[HUD_EGG_CHALLENGE_ICON].challengeEggs.alphaTimer + (updateRate * 2)) - 255;
         }
         // Skip rendering the portraits if in 2 player, it's done elsewhere.
+#ifdef DKR_PORT
+        if (gNumActivePlayers > 2) { // port_hud_challengers() for one
+#else
         if (gNumActivePlayers != 2) {
+#endif
             hud_draw_eggs(obj, updateRate);
         }
         cam_set_sprite_anim_mode(SPRITE_ANIM_NORMALIZED);
@@ -1359,7 +1366,9 @@ void hud_main_battle(s32 countdown, Object *obj, s32 updateRate) {
         racerObjs = get_racer_objects(&numRacers);
         switch (gNumActivePlayers) {
             case 1:
+#ifndef DKR_PORT // port_hud_challengers()
                 hud_battle_portraits(obj, updateRate);
+#endif
                 break;
             case 2:
                 racersFinished = 0;
@@ -3488,6 +3497,82 @@ static s32 port_hud_place_of(Object_Racer *racer) {
 }
 
 /* Everyone in the order of the race: place, face, name, and the dot that stands for them on the map. */
+/* A picture of the HUD in the region that is being filled. */
+static void port_hud_copy(s32 entry, s32 x, s32 y, s32 offset) {
+    HudElement element = gCurrentHud->entry[entry];
+    element.pos.x = x;
+    element.pos.y = y;
+    element.spriteOffset = offset;
+    hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+}
+
+/* The four players of a challenge, two by two: portraits with one texel per pixel, and below them the bananas that are
+ * left (battle) or in the chest, or the eggs. */
+static void port_hud_challengers(void) {
+    s32 count;
+    s32 i;
+    s32 k;
+    s32 type = level_type();
+    Object **racers = get_racer_objects(&count);
+    HudElement element;
+    HudItem plate;
+
+    if (count != 4) {
+        return;
+    }
+    sPortRegion = HUD_REGION_STANDINGS;
+    sPortShiftX = 0;
+    sPortShiftY = 0;
+    for (i = 0; i < count; i++) {
+        Object_Racer *racer = racers[i]->racer;
+        s32 x = 11 + (i & 1) * 52;
+        s32 y = 56 + (i >> 1) * 64;
+        s32 number = type == RACETYPE_CHALLENGE_BATTLE ? racer->bananas : racer->lap;
+
+        if (racer->playerIndex != PLAYER_COMPUTER) {
+            bzero(&plate, sizeof(plate));
+            plate.plate = 44;
+            plate.plate_width = 44;
+            plate.x = x + 4;
+            plate.y = y + 1;
+            plate.colour = COLOUR_RGBA32(255, 255, 64, 255);
+            bottom_hud(HUD_REGION_STANDINGS, &plate);
+        }
+        if (type == RACETYPE_CHALLENGE_BATTLE && number <= 0) {
+            gHudColour = COLOUR_RGBA32(80, 80, 80, 254); // out
+        }
+        bzero(&element, sizeof(element));
+        element.pos.x = x + 6;
+        element.pos.y = y + 3;
+        element.scale = 1.0f;
+        element.spriteID = racer->characterId + HUD_SPRITE_PORTRAIT;
+        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+        gHudColour = COLOUR_RGBA32(255, 255, 255, 254);
+
+        if (type == RACETYPE_CHALLENGE_EGGS) {
+            for (k = 0; k < HUD_EGG_TOTAL; k++) {
+                if (k < racer->lap) {
+                    port_hud_copy(HUD_EGG_CHALLENGE_ICON, x + 12 + k * 14, y + 54, 0);
+                } else if (k < racer->lap + racer->eggHudCounter &&
+                           gCurrentHud->entry[HUD_EGG_CHALLENGE_ICON].challengeEggs.alphaTimer < 0) { // not hatched yet
+                    port_hud_copy(HUD_EGG_CHALLENGE_ICON, x + 12 + k * 14, y + 54, 0);
+                }
+            }
+        } else {
+            k = number < 10 ? x + 4 : x;
+            port_hud_copy(HUD_BATTLE_BANANA_ICON, k + 8, y + 68, 0);
+            port_hud_copy(HUD_BATTLE_BANANA_X, k + 18, y + 48, 0);
+            if (number < 10) {
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 28, y + 48, number);
+            } else {
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 28, y + 48, number / 10);
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 37, y + 48, number % 10);
+            }
+        }
+    }
+    sPortRegion = -1;
+}
+
 static void port_hud_standings(s32 updateRate) {
     static const char *names[NUMBER_OF_CHARACTERS] = {
         "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
@@ -3501,7 +3586,11 @@ static void port_hud_standings(s32 updateRate) {
     HudElement element;
     HudItem name;
 
-    if (gHUDNumPlayers != ONE_PLAYER || is_in_time_trial() || (level_type() & RACETYPE_CHALLENGE) ||
+    if (gHUDNumPlayers == ONE_PLAYER && (level_type() & RACETYPE_CHALLENGE)) {
+        port_hud_challengers();
+        return;
+    }
+    if (gHUDNumPlayers != ONE_PLAYER || is_in_time_trial() ||
         (level_type() == RACETYPE_HUBWORLD && !is_taj_challenge())) {
         return;
     }
@@ -3949,7 +4038,7 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
 #ifdef DKR_PORT
     if (gHUDNumPlayers == ONE_PLAYER) {
         bottom_hud_map(minimap, COLOUR_RGBA32(gMinimapRed, gMinimapGreen, gMinimapBlue, 224),
-                       hudElem.rotation.y_rotation != 0);
+                       hudElem.rotation.y_rotation != 0, level_type() == RACETYPE_HUBWORLD && !is_taj_challenge());
     } else
 #endif
     render_ortho_triangle_image(&gHudDL, &gHudMtx, &gHudVtx, (ObjectSegment *) &hudElem, minimap, 0);

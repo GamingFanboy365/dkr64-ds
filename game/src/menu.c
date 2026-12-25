@@ -3432,6 +3432,9 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
         if (!is_controller_missing()) {
             i = 0;
             posY = (osTvType == OS_TV_TYPE_PAL) ? SCREEN_HEIGHT - 22 : SCREEN_HEIGHT - 48;
+#ifdef DKR_PORT
+            posY -= 4;
+#endif
             set_text_font(ASSET_FONTS_FUNFONT);
             set_text_background_colour(0, 0, 0, 0);
             while (gTitleMenuStrings[i] != NULL) {
@@ -3445,7 +3448,11 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
                 }
                 set_text_colour(255, 255, 255, alpha, sMenuGuiOpacity);
                 draw_text(&sMenuCurrDisplayList, POS_CENTRED, posY, gTitleMenuStrings[i], ALIGN_MIDDLE_CENTER);
+#ifdef DKR_PORT
+                posY += 24; // the letters are not scaled down with the screen
+#else
                 posY += 16;
+#endif
                 i++;
             }
         }
@@ -7399,11 +7406,19 @@ void menu_game_select_init(void) {
     for (i = 0; i <= gMenuStage; i++) {
         // Fakematch? What's the (i ^ 0)?
         gGameSelectElements[((i ^ 0) * 2) + 2].t.texture = gMenuAssets[TEXTURE_SURFACE_BUTTON_WOOD];
+#ifdef DKR_PORT // letters are not scaled down with the screen, so the boxes need more space between them
+        gGameSelectElements[i * 2 + 3].middle = gMenuStage == 2 ? 84 + i * 56 : 100 + i * 64;
+        gGameSelectElements[i * 2 + 2].middle = 143 - gGameSelectElements[i * 2 + 3].middle;
+#endif
     }
 #if REGION == REGION_JP
     func_800C663C_C723C();
 #endif
 }
+
+#ifdef DKR_PORT
+void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour); // game_ui.c
+#endif
 
 /**
  * Initialise the ortho matrix then render the menu elements for the buttons.
@@ -7422,9 +7437,11 @@ void gameselect_render(UNUSED s32 updateRate) {
 
         for (i = 0; i <= gMenuStage; i++) {
             filterBlendFactor = 0;
+#ifndef DKR_PORT // has an arrow instead
             if (i == gMenuCurIndex) {
                 filterBlendFactor = fade;
             }
+#endif
             // Fakematch? What's the (i ^ 0)?
             gGameSelectElements[((i ^ 0) * 2) + 3].filterBlendFactor = filterBlendFactor;
         }
@@ -7438,6 +7455,13 @@ void gameselect_render(UNUSED s32 updateRate) {
         }
 
         draw_menu_elements(1, gGameSelectElements, 1.0f);
+#ifdef DKR_PORT
+        i = gMenuCurIndex * 2 + 2;
+        port_art(&sMenuCurrDisplayList, gHudArtPointer[0], 16, 24,
+                 SCREEN_WIDTH_HALF + gGameSelectElements[i].center - 24, gGameSelectElements[i + 1].middle - 13, 1.25f,
+                 COLOUR_RGBA32(255, 255, 255, 255)); // 1:1
+        rendermode_reset(&sMenuCurrDisplayList);
+#endif
         func_80080BC8(&sMenuCurrDisplayList);
     }
 }
@@ -7745,7 +7769,11 @@ void fileselect_render(UNUSED s32 updateRate) {
     draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, 16, gMenuText[ASSET_MENU_TEXT_GAMESELECT], ALIGN_TOP_CENTER);
 #endif
     set_text_colour(255, 255, 255, 0, 255);
+#ifdef DKR_PORT
+    yPos += 197; // the boxes are taller
+#else
     yPos += 187;
+#endif
     if (gFileCopy) {
         if (gFileConfirm == FALSE) {
             set_text_font(ASSET_FONTS_FUNFONT);
@@ -9148,7 +9176,6 @@ void trackmenu_timetrial_sound(UNUSED s32 updateRate) {
 }
 
 #ifdef DKR_PORT
-void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour); // game_ui.c
 
 /* What is chosen before a race goes to the touch screen: the best times, and the vehicles. */
 static void port_select_text(s32 region, char *text, s32 font, s32 centred, s32 x, s32 y, u32 colour, s32 tint) {
@@ -9335,7 +9362,11 @@ static s32 port_select_title_y(s32 makeRoom) {
     static s32 y = PORT_TITLE_MIDDLE;
     s32 step = (makeRoom ? 43 : PORT_TITLE_MIDDLE) - y;
 
-    y += step > 6 ? 6 : step < -6 ? -6 : step;
+    if (gTrackSelectCursorX == 5) {
+        y = 43; // at once: the rules of the challenge are in the way
+    } else {
+        y += step > 6 ? 6 : step < -6 ? -6 : step;
+    }
     return y;
 }
 
@@ -9816,7 +9847,11 @@ void func_80092188(s32 updateRate) {
             // THE FIRST PLAYER TO HATCH // THE LAST PLAYER REMAINING // THE FIRST PLAYER TO GET 10
             // THREE EGGS WILL WIN!      // WILL WIN!!                // BANANAS INTO THEIR TREASURE
             //                                                        // CHEST WILL WIN!!
+#ifdef DKR_PORT
+            set_current_text_rules(gTrackSelectCursorY + ASSET_GAME_TEXT_60);
+#else
             set_current_text(gTrackSelectCursorY + ASSET_GAME_TEXT_60);
+#endif
         }
     }
     // Trophy Races
@@ -10162,7 +10197,11 @@ void menu_adventure_track_init(void) {
     }
     dialogue_clear(7);
     if (leveltable_type(mapId) & RACETYPE_CHALLENGE) {
+#ifdef DKR_PORT
+        set_current_text_rules(leveltable_world(mapId) + ASSET_GAME_TEXT_59);
+#else
         set_current_text(leveltable_world(mapId) + ASSET_GAME_TEXT_59);
+#endif
     }
 }
 
@@ -10171,7 +10210,8 @@ void menu_adventure_track_init(void) {
  * This includes the vehicle selection and if time trial is enabled, the best times.
  */
 #ifdef DKR_PORT
-#define ADVENTURETRACK_NAME_Y PORT_TITLE_MIDDLE
+/* The rules of a challenge are in the middle. */
+#define ADVENTURETRACK_NAME_Y (leveltable_type(mapID) & RACETYPE_CHALLENGE ? 43 : PORT_TITLE_MIDDLE)
 #else
 #define ADVENTURETRACK_NAME_Y 43
 #endif
@@ -10543,6 +10583,12 @@ void menu_pause_init(void) {
     reset_controller_sticks();
 }
 
+#ifdef DKR_PORT
+#define PAUSE_LINE 20
+#define PAUSE_FIRST_LINE 40
+static s32 sPauseArrowX, sPauseArrowY; // middle of the arrow; no arrow while y is 0
+#endif
+
 /**
  * Render the text box and each individual option in the pause menu.
  */
@@ -10568,7 +10614,13 @@ void pausemenu_render(UNUSED s32 updateRate) {
         x = 232;
     }
 #endif
+#ifdef DKR_PORT
+    // Room for the arrow, and for letters that are not scaled down with the screen
+    x += 48;
+    temp = PAUSE_FIRST_LINE + (gMenuOptionCap * PAUSE_LINE);
+#else
     temp = (gMenuOptionCap * 16) + 28;
+#endif
     if (osTvType == OS_TV_TYPE_PAL) {
         y = SCREEN_HEIGHT_HALF_PAL;
     } else {
@@ -10584,12 +10636,20 @@ void pausemenu_render(UNUSED s32 updateRate) {
     set_current_dialogue_background_colour(7, colour->r, colour->g, colour->b, colour->a);
     set_dialogue_font(7, ASSET_FONTS_FUNFONT);
     set_current_text_background_colour(7, 128, 128, 255, 0);
+#ifdef DKR_PORT
+    set_current_text_colour(7, 255, 255, 255, 0, 255); // the heading looks like the other lines
+#else
     colour = &gPlayerPauseOptionsTextColour[input_player_id(gLastPlayerWhoPaused)];
     set_current_text_colour(7, colour->r, colour->g, colour->b, colour->a, 255);
+#endif
+#ifdef DKR_PORT
+    alpha = 0; // has an arrow instead
+#else
     alpha = gOptionBlinkTimer * 8;
     if (alpha > 255) {
         alpha = 511 - alpha;
     }
+#endif
     if (gMenuSubOption != 0) {
         i = halfTemp - 26;
         if (gTrophyRaceWorldId != 0) {
@@ -10610,12 +10670,31 @@ void pausemenu_render(UNUSED s32 updateRate) {
         } else {
             set_current_text_colour(7, 255, 255, 255, 0, 255);
         }
+#ifdef DKR_PORT
+        render_dialogue_text(7, POS_CENTRED, i + 28 + PAUSE_LINE, gMenuText[ASSET_MENU_TEXT_CANCEL], 1, ALIGN_MIDDLE_CENTER);
+#else
         render_dialogue_text(7, POS_CENTRED, i + 44, gMenuText[ASSET_MENU_TEXT_CANCEL], 1, ALIGN_MIDDLE_CENTER);
+#endif
+#ifdef DKR_PORT
+        sPauseArrowX = SCREEN_WIDTH_HALF - 48;
+        sPauseArrowY = y - halfTemp + i + (gMenuSubOption == 1 ? 28 : 28 + PAUSE_LINE);
+#endif
     } else {
         i = gLastPlayerWhoPaused + 1; // Fakematch. Seems to fix stuff?
+#ifdef DKR_PORT
+        render_dialogue_text(7, POS_CENTRED, 16, gMenuText[ASSET_MENU_TEXT_PAUSEOPTIONS], gLastPlayerWhoPaused + 1,
+                             ALIGN_MIDDLE_CENTER);
+#else
         render_dialogue_text(7, POS_CENTRED, 12, gMenuText[ASSET_MENU_TEXT_PAUSEOPTIONS], gLastPlayerWhoPaused + 1,
                              ALIGN_MIDDLE_CENTER);
+#endif
+#ifdef DKR_PORT
+        sPauseArrowX = SCREEN_WIDTH_HALF - halfX + 14;
+        sPauseArrowY = y - halfTemp + PAUSE_FIRST_LINE + gMenuOption * PAUSE_LINE;
+        for (i = 0, y = PAUSE_FIRST_LINE; i < gMenuOptionCap; i++, y += PAUSE_LINE) {
+#else
         for (i = 0, y = 32; i < gMenuOptionCap; i++, y += 16) {
+#endif
             if (i == gMenuOption) {
                 set_current_text_colour(7, 255, 255, 255, alpha, 255);
             } else {
@@ -10626,6 +10705,18 @@ void pausemenu_render(UNUSED s32 updateRate) {
     }
     open_dialogue_box(7);
 }
+
+#ifdef DKR_PORT
+/* Points at the selected line. Dialogue boxes are drawn at the end of the frame, and this comes after them. */
+void port_pause_arrow(Gfx **dList) {
+    if (sPauseArrowY != 0) {
+        port_art(dList, gHudArtPointerSmall[0], 12, 16, sPauseArrowX - 6, sPauseArrowY - 12, 1.25f,
+                 COLOUR_RGBA32(255, 255, 255, 255)); // 1:1
+        rendermode_reset(dList);
+        sPauseArrowY = 0;
+    }
+}
+#endif
 
 /**
  * Show the available options when the player pauses the game.

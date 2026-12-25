@@ -6,4 +6,7 @@ extern const uint8_t gHudArtPlace[8][32 * 40 * 2];     /* 1 to 8 */
 extern const uint8_t gHudArtSuffix[4][32 * 16 * 2];    /* ST, ND, RD, TH */
 extern const uint8_t gHudArtLap[1][32 * 16 * 2];       /* LAP */
 extern const uint8_t gHudArtLapDigit[10][16 * 24 * 2]; /* 1 to 9, / */
+extern const uint8_t gHudArtPointer[1][16 * 24 * 2];   /* marks the selected line of a menu */
+extern const uint8_t gHudArtPointerSmall[1][12 * 16 * 2];
+
 #endif

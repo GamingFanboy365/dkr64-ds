@@ -74,7 +74,7 @@ static const char *sAssetSource = "none";
 
 static uint8_t sEeprom[EEPROM_BYTES] __attribute__((aligned(32)));
 static char sSavePath[256];
-static bool sSaveOk;
+static bool sSaveOk, sSavePending;
 
 #define LOG_LINES 16
 #define LOG_COLUMNS 64
@@ -209,6 +209,46 @@ void plat_wait_vblank(void) {
     cothread_yield_irq(IRQ_VBLANK);
 }
 
+/* ---- lid ---- */
+
+/* In sleep mode the clock of the whole console stops, and whatever is on the bus at that moment is lost. libnds has the ARM9
+ * wait in a loop meanwhile, but at 134 MHz (and with the cache) that loop ends after about 12 ms, long before the ARM7 is
+ * done with fading out the sound and stops the clock. The game then ran on and crashed on a real DSi, on whatever instruction
+ * it had come to. So this does not use libnds: the ARM9 halts, tells the ARM7 so, and only the ARM7's answer wakes it. */
+#define LID_VBLANKS 20 /* closed for as long as this */
+
+static ITCM_CODE __attribute__((noinline, target("arm"))) void halt_until_awake(void) {
+    REG_IPC_SYNC = IPC_SYNC_IRQ_ENABLE | IPC_SYNC_IRQ_REQUEST | NDS_SYNC_HALTED << 8;
+    __asm__ volatile("mcr p15, 0, %0, c7, c10, 4" : : "r"(0)); /* drain the write buffer */
+    while (1) {
+        REG_IF = IRQ_IPC_SYNC;
+        if ((REG_IPC_SYNC & 0xF) == NDS_SYNC_AWAKE) {
+            break;
+        }
+        __asm__ volatile("mcr p15, 0, %0, c7, c0, 4" : : "r"(0)); /* halt; needs IME = 1, but not interrupts in CPSR */
+    }
+}
+
+static void sleep_until_opened(void) {
+    /* The picture is finished first. No file is being read, as the game reads the controller in the same thread. */
+    for (int i = 0; i < 10 && !nds_gx_idle(); i++) {
+        plat_wait_vblank();
+    }
+    if (!nds_gx_idle()) {
+        return; /* tried again when the controller is read next */
+    }
+    plat_save_flush();
+    uint32_t cpsr = getCPSR();
+    setCPSR(cpsr | CPSR_FLAG_IRQ_DIS);
+    uint32_t ie = REG_IE;
+    REG_IE = IRQ_IPC_SYNC;
+    halt_until_awake();
+    REG_IPC_SYNC = NDS_SYNC_NONE << 8;
+    REG_IF = IRQ_VBLANK; /* one from 100 ms ago; the handler has to run at the start of a vertical blank */
+    REG_IE = ie;
+    setCPSR(cpsr);
+}
+
 /* ---- controller ---- */
 
 int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
@@ -221,6 +261,13 @@ int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y) {
     cothread_yield();
     scanKeys();
     uint32_t keys = keysHeld();
+    static uint32_t opened;
+    if (!(keys & KEY_LID)) {
+        opened = sVblanks;
+    } else if (sVblanks - opened >= LID_VBLANKS) {
+        sleep_until_opened();
+        opened = sVblanks;
+    }
     int x = 0, y = 0;
     for (size_t i = 0; i < sizeof(sButtonMap) / sizeof(sButtonMap[0]); i++) {
         if (keys & sButtonMap[i].key) {
@@ -447,10 +494,25 @@ void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size) {
         return;
     }
     memcpy(sEeprom + offset, src, size);
-    if (sSaveOk && !save_store()) {
+    sSavePending = sSaveOk;
+}
+
+int plat_save_pending(void) {
+    return sSavePending;
+}
+
+int plat_save_flush(void) {
+    if (!sSavePending) {
+        return 1;
+    }
+    sSavePending = false;
+    if (!save_store()) {
         /* e.g. the card was removed or is full: go on without it, and try again at the next write */
         plat_log("cannot write %s, errno %d\n", sSavePath, errno);
+        return 0;
     }
+    plat_log("saved\n");
+    return 1;
 }
 
 /* ---- start ---- */

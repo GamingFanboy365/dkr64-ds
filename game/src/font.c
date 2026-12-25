@@ -1728,3 +1728,27 @@ void func_800C78E0_C84E0(void) {
 }
 
 #endif
+
+#ifdef DKR_PORT
+/* One line at the very bottom of the top screen, on the left, over everything else. */
+void port_save_message(Gfx **dList, s32 failed) {
+    char *text = failed ? "Could not save! Is the SD card in the console?" : "Saving... Do not turn off the power.";
+    DialogueBoxBackground *box = &gDialogueBoxBackground[0];
+    DialogueBoxBackground before = *box;
+
+    if (gFonts == NULL || gFonts[ASSET_FONTS_SMALLFONT].loadedFonts[0] == 0) {
+        return;
+    }
+    gSPDisplayList((*dList)++, dDialogueBoxBegin);
+    gDPSetEnvColor((*dList)++, 0, 0, 0, 176);
+    gDkrDmaDisplayList((*dList)++, OS_K0_TO_PHYSICAL(dDialogueBoxDrawModes[1]), 2);
+    // Letters keep their size, 1.25 units a pixel
+    gDPFillRectangle((*dList)++, 0, 223, 10 + get_text_width(text, 0, ASSET_FONTS_SMALLFONT) * 5 / 4, 240);
+    gDPPipeSync((*dList)++);
+    set_text_font(ASSET_FONTS_SMALLFONT);
+    set_text_background_colour(0, 0, 0, 0);
+    set_text_colour(255, 255, 255, 0, 255);
+    draw_text(dList, 5, 232, text, ALIGN_MIDDLE_LEFT);
+    *box = before;
+}
+#endif

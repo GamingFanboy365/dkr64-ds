@@ -27,6 +27,7 @@ void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stic
 static FILE *sAssets;
 static uint32_t sVblank, sLastVblank = 600;
 static uint8_t sEeprom[EEPROM_BYTES];
+static int sSavePending;
 
 static void crash(int sig) {
     void *trace[48];
@@ -113,6 +114,7 @@ static void screenshot(void) {
 void plat_wait_vblank(void) {
     screenshot();
     if (++sVblank > sLastVblank) {
+        plat_save_flush();
         plat_log("ran %u vertical blanks\n", sLastVblank);
         exit(0);
     }
@@ -148,15 +150,28 @@ void plat_eeprom_read(uint32_t offset, void *dst, uint32_t size) {
 }
 
 void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size) {
-    const char *path = getenv("DKR_EEPROM");
-    memcpy(sEeprom + offset, src, size);
-    if (path != NULL) {
-        FILE *f = fopen(path, "wb");
-        if (f != NULL) {
-            fwrite(sEeprom, 1, sizeof(sEeprom), f);
-            fclose(f);
-        }
+    if (memcmp(sEeprom + offset, src, size) != 0) {
+        memcpy(sEeprom + offset, src, size);
+        sSavePending = getenv("DKR_EEPROM") != NULL;
     }
+}
+
+int plat_save_pending(void) {
+    return sSavePending;
+}
+
+int plat_save_flush(void) {
+    if (!sSavePending) {
+        return 1;
+    }
+    sSavePending = 0;
+    FILE *f = fopen(getenv("DKR_EEPROM"), "wb");
+    if (f == NULL) {
+        return 0;
+    }
+    int ok = fwrite(sEeprom, 1, sizeof(sEeprom), f) == sizeof(sEeprom);
+    plat_log("saved in vertical blank %u\n", sVblank);
+    return fclose(f) == 0 && ok;
 }
 
 void plat_log(const char *fmt, ...) {

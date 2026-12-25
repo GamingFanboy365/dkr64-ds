@@ -190,4 +190,8 @@ void func_800C7804_C8404(s32 arg0);
 void fontConvertString(char *inString, char *outString);
 void func_800C78E0_C84E0(void);
 
+#ifdef DKR_PORT
+void port_save_message(Gfx **dList, s32 failed);
+#endif
+
 #endif

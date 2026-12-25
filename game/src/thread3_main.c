@@ -1,5 +1,6 @@
 #ifdef DKR_PORT
 #include "bottom_screen.h"
+#include "port.h"
 #endif
 #include "thread3_main.h"
 
@@ -249,6 +250,38 @@ void init_game(void) {
  * The main gameplay loop.
  * Contains all game logic, audio and graphics processing.
  */
+#ifdef DKR_PORT
+#define SAVE_MESSAGE_VBLANKS 90 // writing takes a moment only, which is too short to read anything
+static s32 sSaveFrames; // pictures since the save data changed
+static s32 sSaveMessage; // for how much longer to show the message
+static s32 sSaveFailed;
+
+/* Writes the save data to its file now, if they have changed. */
+static void port_save_now(void) {
+    if (plat_save_pending()) {
+        sSaveFailed = !plat_save_flush();
+        sSaveMessage = sSaveFailed ? SAVE_MESSAGE_VBLANKS * 2 : SAVE_MESSAGE_VBLANKS;
+        sSaveFrames = 0;
+    }
+}
+
+/* The message is drawn first, and the file written once it is on the screen. */
+static void port_save_update(Gfx **dList, s32 updateRate) {
+    if (plat_save_pending()) {
+        sSaveMessage = SAVE_MESSAGE_VBLANKS;
+        sSaveFailed = FALSE;
+        if (++sSaveFrames > 3) {
+            port_save_now();
+        }
+    } else if (sSaveMessage > 0) {
+        sSaveMessage -= updateRate;
+    }
+    if (sSaveMessage > 0) {
+        port_save_message(dList, sSaveFailed);
+    }
+}
+#endif
+
 void main_game_loop(void) {
     s32 debugLoopCounter;
     s32 framebufferSize;
@@ -323,12 +356,18 @@ void main_game_loop(void) {
     sound_update_queue(sLogicUpdateRate);
     debug_text_print(&gCurrDisplayList);
     render_dialogue_boxes(&gCurrDisplayList, &gGameCurrMatrix, &gGameCurrVertexList);
+#ifdef DKR_PORT
+    port_pause_arrow(&gCurrDisplayList);
+#endif
     dialogue_close(4);
     dialogue_clear(4);
     // transition_update will perform the logic of transitions and return the transition ID.
     if (transition_update(sLogicUpdateRate)) {
         transition_render(&gCurrDisplayList, &gGameCurrMatrix, &gGameCurrVertexList);
     }
+#ifdef DKR_PORT
+    port_save_update(&gCurrDisplayList, sLogicUpdateRate);
+#endif
     if (sBootDelayTimer >= 8 && is_controller_missing()) {
         menu_missing_controller(&gCurrDisplayList, sLogicUpdateRate);
     }
@@ -390,6 +429,9 @@ void load_next_ingame_level(s32 numPlayers, s32 trackID, Vehicle vehicle) {
  * Used when ingame.
  */
 void load_level_game(s32 levelId, s32 numberOfPlayers, s32 entranceId, Vehicle vehicleId) {
+#ifdef DKR_PORT
+    port_save_now(); // loading can take seconds
+#endif
     alloc_displaylist_heap(numberOfPlayers);
     mempool_free_timer(0);
     cam_init();
@@ -882,6 +924,9 @@ Vehicle get_level_default_vehicle(void) {
  * Used for menus.
  */
 void load_level_menu(s32 levelId, s32 numberOfPlayers, s32 entranceId, Vehicle vehicleId, s32 cutsceneId) {
+#ifdef DKR_PORT
+    port_save_now();
+#endif
     mempool_free_timer(0);
     cam_init();
     load_game_text_table();

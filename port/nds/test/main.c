@@ -171,6 +171,7 @@ int main(void) {
     plat_eeprom_read(0, &boots, 4);
     boots = boots == 0xFFFFFFFF ? 1 : boots + 1;
     plat_eeprom_write(0, &boots, 4);
+    plat_save_flush();
     plat_log("start number %lu according to the save data\n", (unsigned long) boots);
 
     glInit();
