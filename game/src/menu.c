@@ -10587,7 +10587,7 @@ void menu_pause_init(void) {
 #define PAUSE_LINE 24
 #define PAUSE_FIRST_LINE 23 // the middle of the letters is a little higher than that
 #define PAUSE_QUESTION_LINE 18 // "QUIT GAME?", at the top of the box, and its answers
-#define PAUSE_OK_LINE 58
+#define PAUSE_OK_LINE 53
 static s32 sPauseArrowX, sPauseArrowY; // middle of the arrow; no arrow while y is 0
 #endif
 
@@ -10619,7 +10619,7 @@ void pausemenu_render(UNUSED s32 updateRate) {
 #ifdef DKR_PORT
     // Room for the arrow, and for letters that are not scaled down with the screen
     x += 48;
-    temp = gMenuSubOption != 0 ? PAUSE_OK_LINE + PAUSE_LINE + 17 : 40 + (gMenuOptionCap - 1) * PAUSE_LINE;
+    temp = gMenuSubOption != 0 ? PAUSE_OK_LINE + PAUSE_LINE + 22 : 40 + (gMenuOptionCap - 1) * PAUSE_LINE;
 #else
     temp = (gMenuOptionCap * 16) + 28;
 #endif
