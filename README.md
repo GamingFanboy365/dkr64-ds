@@ -42,8 +42,9 @@ the 60 Hz timing of the American release.
 
 ## Building
 
-With [BlocksDS](https://blocksds.skylyrac.net/) installed and a ROM in `baseroms/`:
+With [BlocksDS](https://blocksds.skylyrac.net/) and Python 3 installed and a ROM in `baseroms/`, under any file name:
 
+    make roms                               # finds your dump, whatever its byte order
     python3 tools/port/convert_assets.py
     make -f port/nds/Makefile
 
