@@ -7650,6 +7650,24 @@ void fileselect_render_element(s32 imageID, s32 xOffset, s32 yOffset, s32 red, s
     menu_element_render(imageID);
 }
 
+#ifdef DKR_PORT
+/* The balloon and the number of balloons of a file. One pixel of the pictures is one pixel of the screen. */
+static void port_file_balloons(s32 imageID, s32 file, s32 yPos) {
+    s32 x = gFileSelectButtons[file].x;
+    s32 y = gFileSelectButtons[file].y + 34;
+    s32 tens = gSavefileInfo[file].balloonCount / 10;
+    s32 ones = gSavefileInfo[file].balloonCount % 10;
+
+    gMenuImages[imageID].trans.scale = 1.25f;
+    fileselect_render_element(imageID, x + 20, y, 0, 0, 0, 128);
+    gMenuImages[imageID].trans.scale = 1.0f;
+    y += yPos - 12;
+    port_art(&sMenuCurrDisplayList, gHudArtLapDigit[11], 16, 24, x + 38, y + 2, 1.25f, 0xFFFFFFFF);
+    port_art(&sMenuCurrDisplayList, gHudArtLapDigit[tens ? tens - 1 : 10], 16, 24, x + 54, y, 1.25f, 0xFFFFFFFF);
+    port_art(&sMenuCurrDisplayList, gHudArtLapDigit[ones ? ones - 1 : 10], 16, 24, x + 70, y, 1.25f, 0xFFFFFFFF);
+}
+#endif
+
 /**
  * Render the file select buttons onscreen. This includes the 3D buttons,
  * and then the copy and erase text beneath.
@@ -7693,6 +7711,10 @@ void fileselect_render(UNUSED s32 updateRate) {
                 if (gSavefileInfo[i].isAdventure2) {
                     var_s2 = 12;
                 }
+#ifdef DKR_PORT
+                port_file_balloons(var_s2, i, yPos);
+                sprite_opaque(TRUE);
+#else
                 fileselect_render_element(var_s2, gFileSelectButtons[i].x + gFileSelectElementPos[2],
                                           gFileSelectButtons[i].y + gFileSelectElementPos[3], 0, 0, 0, 128);
                 cam_set_sprite_anim_mode(SPRITE_ANIM_FRAME_INDEX);
@@ -7710,6 +7732,7 @@ void fileselect_render(UNUSED s32 updateRate) {
                 sMenuGuiColourG = 255;
                 sMenuGuiColourB = 255;
                 sprite_opaque(TRUE);
+#endif
             } else {
                 set_text_colour(255, 255, 255, 64, 255);
                 draw_text(&sMenuCurrDisplayList, gFileSelectButtons[i].x + gFileSelectElementPos[4],

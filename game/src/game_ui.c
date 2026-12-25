@@ -711,7 +711,7 @@ void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y,
         h += y;
         y = 0;
     }
-    if (x < 0 || x >= 256 || h <= 0) {
+    if (x < 0 || x >= SCREEN_WIDTH || h <= 0) { // menus use the N64's units
         return;
     }
     gSPDisplayList((*dList)++, dTextureRectangleModes);
