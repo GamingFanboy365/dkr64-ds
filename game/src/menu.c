@@ -3423,9 +3423,18 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
         scale = (f32) gTitleRevealTimer * (1.0f / 32.0f);
         sMenuGuiOpacity = (gTitleRevealTimer * 8) - 1;
         cam_set_sprite_anim_mode(SPRITE_ANIM_NORMALIZED);
+#ifdef DKR_PORT
+        // The screen is 0.8 times as large as the N64's: at 1.25, one pixel of the logo is one pixel of the screen
+        scale *= 1.25f;
+#endif
         if (scale != 1.0f) {
+#ifdef DKR_PORT
+            texrect_draw_scaled(&sMenuCurrDisplayList, sGameTitleTileOffsets, SCREEN_WIDTH_FLOAT_HALF, 46.0f, scale,
+                                scale, COLOUR_RGBA32(255, 255, 255, 254), TEXRECT_POINT);
+#else
             texrect_draw_scaled(&sMenuCurrDisplayList, sGameTitleTileOffsets, SCREEN_WIDTH_FLOAT_HALF, 52.0f, scale,
                                 scale, COLOUR_RGBA32(255, 255, 255, 254), TEXRECT_POINT);
+#endif
         } else {
             texrect_draw(&sMenuCurrDisplayList, sGameTitleTileOffsets, SCREEN_WIDTH_HALF, 52, 255, 255, 255, 255);
         }

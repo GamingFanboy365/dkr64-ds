@@ -18,8 +18,7 @@ that was never set and a clock that stops at the wrong moment.
 | Console | Build | Result |
 |---|---|---|
 | DSi family | `3205700` | Starts; title screen, menus and Player Select work. **Crashed when the lid was closed** (data abort in `plat_pad`) |
-
-The lid has its own sleep mode since then (see [below](#why-the-lid-is-on-the-list)). It still has to be tried on a console.
+| DSi family | `2350f5e` | Closing the lid works, with the new sleep mode (see [below](#why-the-lid-is-on-the-list)) |
 
 ## The list
 
