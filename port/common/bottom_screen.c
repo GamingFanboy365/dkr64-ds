@@ -318,6 +318,8 @@ static const Rect kRegions[HUD_REGIONS] = {
     [HUD_REGION_RESULT_TIMES] = { 14, 30, 228, 88 },
     [HUD_REGION_RESULT_RECORDS] = { 14, 133, 228, 44 },
     [HUD_REGION_RESULT_ORDER] = { 14, 30, 228, 147 },
+    [HUD_REGION_BALLOONS] = { 40, 52, 176, 88 },
+    [HUD_REGION_DIALOGUE] = { 20, 16, 216, 160 },
 };
 typedef struct {
     int count;
@@ -358,7 +360,10 @@ static void forget_drawn(void);
 static void hud_background(void) {
     enum { FLAG = 4, STEPS = 6, FRAME = 3 };
     int select = sPanels >> HUD_REGION_RECORDS & 3, results = sPanels >> HUD_REGION_RESULT_TIMES & 7;
-    unsigned warm_top = results ? 0x3EC8 : select ? 0x6E08 : 0x0E7F, warm_low = results ? 0x3182 : select ? 0x4CA5 : 0x10B7;
+    int dialogue = sPanels >> HUD_REGION_DIALOGUE & 1; /* purple chevrons */
+    unsigned warm_top = results ? 0x3EC8 : select ? 0x6E08 : dialogue ? 0x6194 : 0x0E7F;
+    unsigned warm_low = results ? 0x3182 : select ? 0x4CA5 : dialogue ? 0x40AC : 0x10B7;
+    select |= dialogue;
     static const uint16_t panel_top = 0x3065, panel_low = 0x1C42;
     forget_drawn(); /* they use the old palette */
     memset(sColourIndex, 0, sizeof(sColourIndex));
@@ -707,6 +712,23 @@ void bottom_hud(int region, const HudItem *item) {
         *copy = *item;
         copy->hash = 0;
         for (const char *c = item->text; c != NULL && *c != '\0'; c++) copy->hash = copy->hash * 31 + (uint8_t) *c;
+    }
+}
+
+void bottom_dialogue(char *const *lines, const int16_t *gaps, int count) {
+    enum { LINE = 18, TIGHT = 14, ROOM = 146 };
+    const Rect *r = &kRegions[HUD_REGION_DIALOGUE];
+    int line = LINE, extra = 0;
+    for (int i = 1; i < count; i++) extra += gaps[i];
+    while (line > TIGHT && count * line + extra * 3 / 4 > ROOM) line--;
+    int room = ROOM - count * line; /* for the gaps */
+    if (room > extra) room = extra;
+    if (room < 0) room = 0;
+    int y = r->y + r->h / 2 - ((count - 1) * line + room) / 2 + 1;
+    for (int i = 0; i < count; i++) {
+        if (i > 0) y += line + (extra != 0 ? gaps[i] * room / extra : 0);
+        HudItem item = { .text = lines[i], .font = 1 + ASSET_FONTS_FUNFONT, .centred = 1, .x = r->x + r->w / 2, .y = y, .colour = 0xFFFFFFFF };
+        bottom_hud(HUD_REGION_DIALOGUE, &item);
     }
 }
 

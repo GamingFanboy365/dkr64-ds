@@ -45,7 +45,9 @@ typedef struct {
 #define Z_OFFSET (LEVEL_WORLD_FAR * 4 - Z_SCALE)
 
 #define MAX_POLYGONS 2048
-#define RESERVED_POLYGONS 200 /* kept for the HUD, which is drawn last */
+#define RESERVED_POLYGONS 200 /* kept for the HUD, which is drawn last, if the previous frame does not tell its size */
+#define SPARE_POLYGONS 64     /* objects may need this many more than in the frame before */
+#define OTHERS_POLYGONS 1000  /* scenery makes room for this many at most */
 
 /* A matrix as loaded by one command. Elements are 20.12 for vertices taken as 4.12 numbers, everything scaled by 16
  * (w = 1 becomes 256), and rows are those of the N64: a vertex is a row vector. */
@@ -100,6 +102,14 @@ static DTCM_BSS struct {
     int16_t fog_mul, fog_ofs;
     uint32_t rect_w0, rect_w1, half1;
     int16_t text_scale, text_from, text_to, text_yc; /* gDkrPortText */
+    int scenery;         /* polygons there were when the scenery (gDkrPortScenery) began, or -1: this is something else */
+    int scenery_total;   /* of this frame */
+    int polygon_limit;
+    int others;          /* polygons of the previous frame that were not scenery, with those that found no room */
+    int others_skipped;
+    int flat;            /* polygons of the HUD and other pictures in this frame */
+    int reserved;        /* room kept for them, from the previous frame */
+    uint8_t crowded; /* not everything found room in the previous frame */
     const uint8_t *image;
     uint32_t image_w0;
     uint8_t color_is_depth, billboard, mode_dirty, view_dirty;
@@ -811,8 +821,9 @@ static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tr
     const Inst *first = &inst[vtx[tri[1]].inst];
     int layer = m->no_depth || first->flat;
     gfx_stats.batches++;
-    if (!layer && gx_polygon_count() > MAX_POLYGONS - RESERVED_POLYGONS) {
+    if (!layer && gx_polygon_count() > G.polygon_limit) {
         gfx_stats.skipped_full++;
+        if (G.scenery < 0) G.others_skipped += n;
         return;
     }
     gfx_stats.triangles += n;
@@ -820,6 +831,7 @@ static __attribute__((noinline)) void ITCM_CODE draw_triangles(const uint8_t *tr
     /* depth */
     int32_t zmul, zadd;
     if (layer) {
+        G.flat += n;
         zmul = 0;
         zadd = next_level(3) << 6;
     } else {
@@ -979,6 +991,7 @@ static void quad(int x0, int y0, int x1, int y1, uint32_t color, const TexEntry 
     gx_vertex(x1 | y0 << 16, z);
     G.drawn = 1;
     gfx_stats.rects++;
+    G.flat++;
 }
 
 /* Clips to the scissor. Returns 0 if nothing is left. */
@@ -1256,6 +1269,21 @@ static __attribute__((noinline)) void ITCM_CODE run_list(const Cmd *c) {
                 G.text_from = w1 >> 16;
                 G.text_to = w1;
                 break;
+            case 0xE0: { /* G_DKR_PORT_SCENERY */
+                int count = gx_polygon_count();
+                G.polygon_limit = MAX_POLYGONS - G.reserved;
+                if (G.scenery >= 0) {
+                    G.scenery_total += count - G.scenery;
+                    G.scenery = -1;
+                }
+                if (w0 & 1) {
+                    int left = G.others - (count - G.scenery_total); /* what is still to come */
+                    if (left > OTHERS_POLYGONS) left = OTHERS_POLYGONS;
+                    if (left + SPARE_POLYGONS > G.reserved) G.polygon_limit = MAX_POLYGONS - SPARE_POLYGONS - left;
+                    G.scenery = count;
+                }
+                break;
+            }
             case 0xE4:
             case 0xE5: /* flipped rectangles do not occur */
                 G.rect_w0 = w0;
@@ -1287,7 +1315,12 @@ void gfx_init(void) {
     for (int i = 0; i < NUM_MODE; i++) modes[i].key[5] = 0xFFFFFFFF; /* no render mode looks like this */
     G.prim = 0xFFFFFFFF;
     G.env = 0xFFFFFF00;
+    G.reserved = RESERVED_POLYGONS;
     G.vscale[0] = 640, G.vscale[1] = 480, G.vtrans[0] = 640, G.vtrans[1] = 480;
+}
+
+int gfx_crowded(void) {
+    return G.crowded != 0;
 }
 
 void gfx_run(void *dl) {
@@ -1305,6 +1338,11 @@ void gfx_run(void *dl) {
     G.billboard = 0;
     G.color_is_depth = 0;
     G.text_scale = 0;
+    G.scenery = -1;
+    G.scenery_total = 0;
+    G.others_skipped = 0;
+    G.flat = 0;
+    G.polygon_limit = MAX_POLYGONS - G.reserved;
     G.cur_slot = 0;
     G.bb_inst = -1;
     G.view_serial++;
@@ -1318,5 +1356,9 @@ void gfx_run(void *dl) {
     G.hw_color = 0xFFFFFFFF;
     set_scissor(0, 1280 << 12 | 960);
     run_list(dl);
+    G.reserved = G.flat + SPARE_POLYGONS / 2 < RESERVED_POLYGONS * 2 ? G.flat + SPARE_POLYGONS / 2 : RESERVED_POLYGONS * 2;
+    G.others = gx_polygon_count() - G.scenery_total + G.others_skipped;
+    /* Some more frames after the last one that was too full, so that what is drawn does not change back and forth */
+    G.crowded = gfx_stats.skipped_full ? 30 : G.crowded - (G.crowded != 0);
     gx_frame_end(&frame);
 }

@@ -6763,6 +6763,9 @@ void race_transition_adventure(s32 updateRate) {
         gRaceEndStage = 3;
         func_8001E45C(CUTSCENE_ID_UNK_A);
         gBalloonCutsceneTimer = 0;
+#ifdef DKR_PORT
+        bottom_hud_reset(); // from the race's layout to that of the balloons
+#endif
         func_8001E93C();
     }
     if (gRaceEndStage == 3) {
@@ -6782,6 +6785,9 @@ void race_transition_adventure(s32 updateRate) {
             gBalloonCutsceneTimer += updateRate;
             if (gBalloonCutsceneTimer < cutsceneTimerLimit) {
                 minimap_fade(1);
+#ifdef DKR_PORT
+                hud_visibility(1); // from the start: the touch screen has nothing else to show
+#endif
             } else {
                 hud_visibility(1);
             }

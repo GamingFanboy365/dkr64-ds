@@ -3587,8 +3587,12 @@ static void port_hud_copy(s32 entry, s32 x, s32 y, s32 offset) {
     hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
 }
 
-/* The four players of a challenge, two by two: portraits with one texel per pixel, and below them the bananas that are
- * left (battle) or in the chest, or the eggs. */
+static const char *const sPortHudNames[NUMBER_OF_CHARACTERS] = {
+    "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
+};
+
+/* The four players of a challenge: a row for each, twice as high as those of a race, with the face, the name, and below it
+ * the bananas that are left (battle) or in the chest, or the eggs. */
 static void port_hud_challengers(void) {
     s32 count;
     s32 i;
@@ -3596,7 +3600,7 @@ static void port_hud_challengers(void) {
     s32 type = level_type();
     Object **racers = get_racer_objects(&count);
     HudElement element;
-    HudItem plate;
+    HudItem item;
 
     if (count != 4) {
         return;
@@ -3606,48 +3610,69 @@ static void port_hud_challengers(void) {
     sPortShiftY = 0;
     for (i = 0; i < count; i++) {
         Object_Racer *racer = racers[i]->racer;
-        s32 x = 11 + (i & 1) * 52;
-        s32 y = 56 + (i >> 1) * 64;
+        s32 player = racer->playerIndex != PLAYER_COMPUTER;
+        s32 y = 56 + i * 32;
         s32 number = type == RACETYPE_CHALLENGE_BATTLE ? racer->bananas : racer->lap;
+        s32 out = type == RACETYPE_CHALLENGE_BATTLE && number <= 0;
 
-        if (racer->playerIndex != PLAYER_COMPUTER) {
-            bzero(&plate, sizeof(plate));
-            plate.plate = 44;
-            plate.plate_width = 44;
-            plate.x = x + 4;
-            plate.y = y + 1;
-            plate.colour = COLOUR_RGBA32(255, 255, 64, 255);
-            bottom_hud(HUD_REGION_STANDINGS, &plate);
-        }
-        if (type == RACETYPE_CHALLENGE_BATTLE && number <= 0) {
-            gHudColour = COLOUR_RGBA32(80, 80, 80, 254); // out
+        bzero(&item, sizeof(item)); // the row, with a gap to the next one
+        item.plate = 30;
+        item.x = 11;
+        item.y = y + 1;
+        item.colour = player ? COLOUR_RGBA32(80, 64, 160, 255) : COLOUR_RGBA32(56, 48, 128, 255);
+        bottom_hud(HUD_REGION_STANDINGS, &item);
+
+        if (out) {
+            gHudColour = COLOUR_RGBA32(80, 80, 80, 254);
         }
         bzero(&element, sizeof(element));
-        element.pos.x = x + 6;
-        element.pos.y = y + 3;
-        element.scale = 1.0f;
+        element.pos.x = 14;
+        element.pos.y = y + 2;
+        element.scale = 0.7f;
         element.spriteID = racer->characterId + HUD_SPRITE_PORTRAIT;
         hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
         gHudColour = COLOUR_RGBA32(255, 255, 255, 254);
 
+        bzero(&item, sizeof(item));
+        item.text = sPortHudNames[racer->characterId];
+        item.x = 46;
+        item.y = y + 9;
+        item.colour = out      ? COLOUR_RGBA32(144, 144, 176, 255)
+                      : player ? COLOUR_RGBA32(255, 255, 64, 255)
+                               : 0xFFFFFFFF;
+        bottom_hud(HUD_REGION_STANDINGS, &item);
+
+        element.pos.x = 109; // the dot on the map
+        element.pos.y = y + 7;
+        element.scale = player ? 1.5f : 1.0f;
+        element.spriteID = HUD_SPRITE_MAP_DOT;
+        PORT_HUD_COLOUR(gHudMinimapColours[racer->characterId].red, gHudMinimapColours[racer->characterId].green,
+                        gHudMinimapColours[racer->characterId].blue, 255);
+        hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+        PORT_HUD_COLOUR(255, 255, 255, 255);
+
         if (type == RACETYPE_CHALLENGE_EGGS) {
-            for (k = 0; k < HUD_EGG_TOTAL; k++) {
-                if (k < racer->lap) {
-                    port_hud_copy(HUD_EGG_CHALLENGE_ICON, x + 12 + k * 14, y + 54, 0);
-                } else if (k < racer->lap + racer->eggHudCounter &&
-                           gCurrentHud->entry[HUD_EGG_CHALLENGE_ICON].challengeEggs.alphaTimer < 0) { // not hatched yet
-                    port_hud_copy(HUD_EGG_CHALLENGE_ICON, x + 12 + k * 14, y + 54, 0);
+            for (k = 0; k < HUD_EGG_TOTAL; k++) { // three places, dark as long as there is no egg
+                s32 laid = k < racer->lap + racer->eggHudCounter; // not hatched yet
+                element = gCurrentHud->entry[HUD_EGG_CHALLENGE_ICON];
+                if (k >= racer->lap && !(laid && element.challengeEggs.alphaTimer < 0)) {
+                    gHudColour = COLOUR_RGBA32(56, 56, 96, 254);
                 }
+                element.pos.x = 45 + k * 18;
+                element.pos.y = y + 14;
+                element.spriteOffset = 0;
+                element.scale = 1.375f;
+                hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &element);
+                gHudColour = COLOUR_RGBA32(255, 255, 255, 254);
             }
         } else {
-            k = number < 10 ? x + 4 : x;
-            port_hud_copy(HUD_BATTLE_BANANA_ICON, k + 8, y + 68, 0);
-            port_hud_copy(HUD_BATTLE_BANANA_X, k + 18, y + 48, 0);
+            port_hud_copy(HUD_BATTLE_BANANA_ICON, 54, y + 34, 0);
+            port_hud_copy(HUD_BATTLE_BANANA_X, 64, y + 14, 0);
             if (number < 10) {
-                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 28, y + 48, number);
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, 74, y + 14, number);
             } else {
-                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 28, y + 48, number / 10);
-                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, k + 37, y + 48, number % 10);
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, 74, y + 14, number / 10);
+                port_hud_copy(HUD_BATTLE_BANANA_COUNT_1, 83, y + 14, number % 10);
             }
         }
     }
@@ -3682,9 +3707,6 @@ static void port_hud_lap_times(void) {
 }
 
 static void port_hud_standings(s32 updateRate) {
-    static const char *names[NUMBER_OF_CHARACTERS] = {
-        "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
-    };
     static s16 rowY[8]; // of each racer; slides when the place changes
     s32 count;
     s32 i;
@@ -3770,7 +3792,7 @@ static void port_hud_standings(s32 updateRate) {
         }
 
         bzero(&name, sizeof(name));
-        name.text = opponent != NULL ? opponent : names[racer->characterId];
+        name.text = opponent != NULL ? opponent : sPortHudNames[racer->characterId];
         name.x = opponent != NULL ? 28 : 44;
         name.y = rowY[i] + 11;
         name.colour = racer->playerIndex != PLAYER_COMPUTER ? COLOUR_RGBA32(255, 255, 64, 255) : 0xFFFFFFFF;
@@ -3853,6 +3875,11 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
     } else {
         mapOpacity = 255;
     }
+#ifdef DKR_PORT
+    if (gHUDNumPlayers == ONE_PLAYER) {
+        mapOpacity = 255; // on the touch screen the map stays while Taj talks
+    }
+#endif
 
     for (i = 0; i < gAssetHudElementIdsCount; i++) {
         if (gAssetHudElements->entry[i] && i != 40) {
@@ -4160,7 +4187,9 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
         gDPSetPrimColor(gHudDL++, 0, 0, gMinimapRed, gMinimapGreen, gMinimapBlue, mapOpacity);
     }
 #ifdef DKR_PORT
-    if (gHUDNumPlayers == ONE_PLAYER) {
+    if (gHUDNumPlayers == ONE_PLAYER && cutscene_id() == 10) {
+        // the balloons are alone on the touch screen
+    } else if (gHUDNumPlayers == ONE_PLAYER) {
         bottom_hud_map(minimap, COLOUR_RGBA32(gMinimapRed, gMinimapGreen, gMinimapBlue, 224),
                        hudElem.rotation.y_rotation != 0, level_type() == RACETYPE_HUBWORLD && !is_taj_challenge());
     } else
@@ -4356,6 +4385,7 @@ static s32 port_hud_bottom(HudElement *hud) {
     s32 isTexture = (asset & ASSET_MASK_TEXTURE) == ASSET_MASK_TEXTURE;
     f32 x;
     f32 y;
+    s32 scale = 1;
     HudItem item;
 
     if (gHUDNumPlayers != ONE_PLAYER || (!isTexture && !(asset & ASSET_MASK_SPRITE))) {
@@ -4366,6 +4396,9 @@ static s32 port_hud_bottom(HudElement *hud) {
         x = hud->pos.x + sPortShiftX;
         y = hud->pos.y + sPortShiftY;
     } else if (element == HUD_MINIMAP_MARKER) {
+        if (cutscene_id() == 10) {
+            return TRUE; // no map
+        }
         region = HUD_REGION_MAP;
         x = hud->pos.x - gMinimapScreenX;
         y = hud->pos.y - gMinimapScreenY;
@@ -4386,6 +4419,12 @@ static s32 port_hud_bottom(HudElement *hud) {
                     ? get_settings()->balloonsPtr[0]
                     : get_racer_object_by_port(PLAYER_ONE)->racer->bananas;
             x += i < 10 ? 6 : 1;
+            if (cutscene_id() == 10) { // Taj hands one over: large, and all alone on the screen
+                region = HUD_REGION_BALLOONS;
+                x = 128 + (x - 63) * 2;
+                y = 96 + (y - 28) * 2;
+                scale = 2;
+            }
         }
     }
 
@@ -4404,7 +4443,7 @@ static s32 port_hud_bottom(HudElement *hud) {
         item.flip = hud->rotation.y_rotation == -0x8000;
         item.colour = sPortHudColour;
     }
-    item.scale = hud->scale * 256.0f;
+    item.scale = hud->scale * 256.0f * scale;
     if (hud->spriteID == HUD_SPRITE_MAP_ARROW) { // a white rim, for players are hard to find otherwise
         HudItem rim = item;
         rim.scale = item.scale * 7 / 4;

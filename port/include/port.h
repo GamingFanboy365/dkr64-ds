@@ -38,6 +38,8 @@ void plat_panic(const char *fmt, ...) __attribute__((noreturn));
 void gfx_init(void);
 /* Interprets one F3DDKR display list and submits the frame. `dl` is a Gfx*. */
 void gfx_run(void *dl);
+/* The DS could not draw all polygons lately: whatever comes last may be missing. */
+int gfx_crowded(void);
 
 /* ---- audio (port/common/audio_*.c) ---- */
 void audio_backend_init(void);

@@ -7,9 +7,12 @@
  *   bananas:N, item:T:L  for player 1's racer: bananas; balloon type T (0 red.. 4 rainbow) at level L
  *   clock:N      the current lap has taken N sixtieths of a second so far
  *   drive:X:Z    steers player 1 to a place; the next one follows when it is reached
+ *   win:0        player 1 has done all laps of the race
  *   warp:B:N     puts player 1 at the Nth object (from 0) with behaviour B (ObjectBehaviours, e.g. 7 exit, 77 golden balloon)
  *   keys:N       bits of the keys to the challenges that the player has
  *   door:N       every exit of this level leads to level N
+ *   say:N        shows text N of the game (as in set_current_text());  talk:N  calls Taj, who begins with page -N (menu.c)
+ *   amulet:K:N   the scene with piece N (1-4) of Wizpig's (K = 0) or T.T.'s (K = 1) amulet, then the central area
  *   racer        prints player 1's state;  objects  lists what lies around: balloons, exits, characters */
 #include "structs.h"
 #include "enums.h"
@@ -36,6 +39,8 @@ int sscanf(const char *, const char *, ...);
 extern s32 gCurrentRacerInput, gCurrentStickX, gCurrentStickY;
 extern u32 gCurrentButtonsPressed;
 extern s8 gIsPaused;
+void set_current_text(s32);
+void set_next_taj_challenge_menu(s32);
 static int sBot;
 static struct {
     int x, z;
@@ -92,7 +97,25 @@ static void command(const char *s, unsigned frame) {
             set->courseFlagsPtr[a] = 3;
             set->bosses |= 0x3E;
             break;
+        case 's' << 8 | 'a':
+            set_current_text(a);
+            break;
+        case 'a' << 8 | 'm':
+            if (a) {
+                set->ttAmulet = b;
+            } else {
+                set->wizpigAmulet = b;
+            }
+            level_properties_push(ASSET_LEVEL_CENTRALAREAHUB, 0, VEHICLE_CAR, CUTSCENE_ID_NONE);
+            level_properties_push(a ? ASSET_LEVEL_TTAMULETSEQUENCE : ASSET_LEVEL_WIZPIGAMULETSEQUENCE, 0, -1, b - 1);
+            level_transition_begin(0);
+            break;
         case 't' << 8 | 'a':
+            if (name[2] == 'l') {
+                set_next_taj_challenge_menu(a);
+                set_taj_status(TAJ_TELEPORT);
+                break;
+            }
             init_racer_for_challenge(a);
             break;
         case 'i' << 8 | 't':
@@ -108,6 +131,11 @@ static void command(const char *s, unsigned frame) {
             break;
         case 'k' << 8 | 'e':
             set->keys = a;
+            break;
+        case 'w' << 8 | 'i':
+            if (p != NULL) {
+                p->racer->lap = level_header()->laps;
+            }
             break;
         case 'w' << 8 | 'a': {
             s32 first, count, nth = b < 0 ? 0 : b;

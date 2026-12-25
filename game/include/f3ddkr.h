@@ -186,6 +186,16 @@
         _g->words.w0 = _SHIFTL(G_DKR_PORT_TEXT, 24, 8) | _SHIFTL(scale, 12, 12) | _SHIFTL(yc, 0, 12);        \
         _g->words.w1 = _SHIFTL(from, 16, 16) | _SHIFTL(to, 0, 16);                                           \
     }
+/* Around the opaque scenery of a level (on = 1, then 0), which is drawn before everything else, the nearest first, and
+ * around things far away. When there are more polygons than the DS can draw, the rest of these is left out instead of the
+ * characters. */
+#define G_DKR_PORT_SCENERY 0xE0
+#define gDkrPortScenery(pkt, on)                                 \
+    {                                                            \
+        Gfx *_g = (Gfx *) (pkt);                                 \
+        _g->words.w0 = _SHIFTL(G_DKR_PORT_SCENERY, 24, 8) | (on); \
+        _g->words.w1 = 0;                                        \
+    }
 #endif
 
 #define numberOfGfxCommands(gfxCmds) (sizeof(gfxCmds) / sizeof(Gfx))

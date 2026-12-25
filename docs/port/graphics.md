@@ -81,8 +81,18 @@ the screen. The largest upload seen is 158 KB, on entering a scene: 4 frames.
 ## Measurements
 
 Attract mode, menus and a race, on the host: at most 1476 of 2048 polygons and 4488 of 6144 vertices, no polygon dropped, at
-most 208 KB of textures in one frame. If a frame has more than 1848 polygons, further batches with depth are left
-out, so that the HUD still fits.
+most 208 KB of textures in one frame.
+
+The tunnel from the Dino Domain lobby to Timber's Island is the worst place known, with about 2200 polygons. The game draws
+the scenery first, then the objects from far to near, then smoke, lamps and the HUD, so without further measures the player's
+own car would be missing. Therefore:
+
+- The renderer keeps room for as many pictures without depth (the HUD) as the previous frame had, and leaves out batches with
+  depth when only that is left.
+- `gDkrPortScenery` in the display list marks what may be missing: the scenery, nearest first, and objects far away. That
+  stops earlier, so that everything drawn after it in the previous frame fits.
+- `gfx_crowded()` tells the game that a batch was left out within the last 30 frames. It then draws the objects in three
+  groups, the nearest first.
 
 In `dsi-run`, an ordinary triangle costs about 215 ARM9 cycles, some 185 of them register writes and the cache miss for its
 data. GBATEK says that an STM to the geometry FIFO must not hold more than one command. Colour, texture coordinates and

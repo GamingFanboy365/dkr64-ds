@@ -35,6 +35,10 @@ Picture
 - [ ] No missing polygons or horizontal streaks, above all at the start of a race with all racers in view
 - [ ] The touch screen shows position changes, bananas, time and the map correctly, and the item is at the bottom left of the top screen
 - [ ] Time Trials: the touch screen shows the time of each lap
+- [ ] Leave the Dino Domain lobby and wait in the tunnel to Timber's Island: the character and the lamps are visible all the time
+- [ ] Fire Mountain: a row for each of the four players on the touch screen, with three places for eggs
+- [ ] Win a balloon: while Taj hands it over, the number on the touch screen goes up
+- [ ] Win a piece of an amulet: it is large and in the middle of the top screen, the text is on the touch screen
 
 Speed and sound
 

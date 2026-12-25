@@ -11,6 +11,7 @@
  */
 #include "bottom_screen.h"
 #include "gx.h"
+#include "../common/gfx_dkr.h"
 #include "port.h"
 #include <execinfo.h>
 #include <malloc.h>
@@ -110,7 +111,8 @@ static void screenshot(void) {
         if (!gx_soft_png(path)) {
             plat_log("cannot write %s\n", path);
         }
-        plat_log("%06u: %d polygons, %d vertices, %d dropped\n", sVblank, st->polygons, st->vertices, st->dropped);
+        plat_log("%06u: %d polygons, %d vertices, %d dropped, %d batches left out\n", sVblank, st->polygons, st->vertices,
+                 st->dropped, gfx_stats.skipped_full);
     }
 }
 

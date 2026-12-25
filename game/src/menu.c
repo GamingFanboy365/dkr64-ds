@@ -7971,18 +7971,13 @@ static void port_file_options(s32 y) {
     char *copy = gMenuText[ASSET_MENU_TEXT_COPY];
     char *erase = gMenuText[ASSET_MENU_TEXT_ERASE];
     s32 arrow = 22; // with the space around it; all widths are in pixels of the DS
-    s32 font = ASSET_FONTS_BIGFONT;
+    s32 font = ASSET_FONTS_FUNFONT; // the German words are too long for the big one: the same in all languages
     s32 copyWidth = get_text_width(copy, 0, font);
     s32 eraseWidth = get_text_width(erase, 0, font);
     s32 copyX = 90;
     s32 eraseX = 230;
     s32 space;
 
-    if (copyWidth + eraseWidth + 2 * arrow > 256) {
-        font = ASSET_FONTS_FUNFONT;
-        copyWidth = get_text_width(copy, 0, font);
-        eraseWidth = get_text_width(erase, 0, font);
-    }
     if ((eraseX - copyX) * 4 / 5 < (copyWidth + eraseWidth) / 2 + arrow) {
         space = (256 - copyWidth - eraseWidth - 2 * arrow) / 3;
         copyX = (arrow + space + copyWidth / 2) * 5 / 4;

@@ -1720,6 +1720,16 @@ void set_anti_aliasing(s32 setting) {
     gAntiAliasing = setting;
 }
 
+#ifdef DKR_PORT
+int gfx_crowded(void); // port.h
+static s32 port_draw_range(Object *obj) {
+    if (obj == NULL || obj->distanceToCamera < 1500.0f) {
+        return 0;
+    }
+    return obj->distanceToCamera < 3500.0f ? 1 : 2;
+}
+#endif
+
 /**
  * Find which segments can and should be rendered, then render their opaque geometry.
  * Render all objects inside visible segments then render the level's semitransparent geometry.
@@ -1736,6 +1746,10 @@ void render_level_geometry_and_objects(void) {
     u8 objectsVisible[LEVEL_SEGMENT_MAX];
     s32 visible;
     Object *obj;
+#ifdef DKR_PORT
+    s32 crowded;
+    s32 range;
+#endif
 
     func_80012C30();
 
@@ -1760,10 +1774,16 @@ void render_level_geometry_and_objects(void) {
     objectsVisible[0] = TRUE;
 
     if (gDrawLevelSegments) {
+#ifdef DKR_PORT
+        gDkrPortScenery(gTrackDL++, 1);
+#endif
         for (i = 0; i < numberOfSegments; i++) {
             render_level_segment(segmentIds[i], FALSE); // Render opaque segments
             objectsVisible[segmentIds[i] + 1] = TRUE;
         }
+#ifdef DKR_PORT
+        gDkrPortScenery(gTrackDL++, 0);
+#endif
     }
 
     if (gCurrentLevelModel->numberOfSegments < 2) {
@@ -1774,8 +1794,21 @@ void render_level_geometry_and_objects(void) {
     sort_objects_by_dist(sp160, objCount - 1);
     visibleFlags = OBJ_FLAGS_INVIS_PLAYER1 << (get_current_viewport() & 1);
 
+#ifdef DKR_PORT
+    // The farthest comes first, and what comes last may find no room: so if there is too much, what is near goes first.
+    crowded = gfx_crowded();
+    for (range = crowded ? 0 : 2; range <= 2; range++) {
+        if (crowded) {
+            gDkrPortScenery(gTrackDL++, range != 0); // makes room for what is near, too
+        }
+#endif
     for (i = sp160; i < objCount; i++) {
         obj = get_object(i);
+#ifdef DKR_PORT
+        if (crowded && port_draw_range(obj) != range) {
+            continue;
+        }
+#endif
         visible = 255;
         objFlags = obj->trans.flags;
         if (objFlags & OBJ_FLAGS_UNK_0080) {
@@ -1800,6 +1833,12 @@ void render_level_geometry_and_objects(void) {
             }
         }
     }
+#ifdef DKR_PORT
+    }
+    if (crowded) {
+        gDkrPortScenery(gTrackDL++, 0);
+    }
+#endif
 
     for (i = objCount - 1; i >= sp160; i--) {
         obj = get_object(i);

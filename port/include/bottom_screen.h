@@ -12,11 +12,16 @@ void bottom_name_entry(const char *title, const char *name, const char *letters,
 /* The letters of the magic codes in 4 rows of 7, and what has been entered: call every frame while they are to be seen. The
  * chosen one is on a light key; there is none if row is negative. */
 void bottom_keyboard(const char *entered, int row, int column);
+/* Lines of text in the middle of the screen; gaps[i] is extra space above line i. Call every frame while they are to be seen;
+ * the strings must stay where they are. */
+void bottom_dialogue(char *const *lines, const int16_t *gaps, int count);
 /* The race HUD. The game's HUD code hands over what it would have drawn; whatever changed is drawn at the next
  * bottom_update(). Each part of the screen is one region. */
 enum { HUD_REGION_BANANAS, HUD_REGION_TIME, HUD_REGION_STANDINGS, HUD_REGION_MAP,
        HUD_REGION_RECORDS, HUD_REGION_CHOICE, /* before a race: best times, vehicles; with a background of their own */
        HUD_REGION_RESULT_TIMES, HUD_REGION_RESULT_RECORDS, HUD_REGION_RESULT_ORDER, /* after a race; as well */
+       HUD_REGION_BALLOONS, /* Taj hands over a balloon */
+       HUD_REGION_DIALOGUE, /* the text about a piece of an amulet; with a background of its own */
        HUD_REGIONS };
 struct TextureHeader;
 struct Sprite;

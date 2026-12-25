@@ -322,6 +322,85 @@ void camera_reset(s32 xPos, s32 yPos, s32 zPos, s32 angleZ, s32 angleX, s32 angl
     gCameras[gActiveCameraID].zoom = gCameraZoomLevels[gActiveCameraID];
 }
 
+#ifdef DKR_PORT
+/* In the scene with a piece of an amulet: moves the camera so that the piece is large and in the middle, since the text next
+ * to it is on the touch screen. The direction stays, and so does the sky. */
+static void port_camera_to_amulet(Camera *camera) {
+    s32 level = level_id();
+    s32 first;
+    s32 count;
+    s32 i;
+    s32 k;
+    s32 v;
+    Object **objects;
+
+    if (level != ASSET_LEVEL_WIZPIGAMULETSEQUENCE && level != ASSET_LEVEL_TTAMULETSEQUENCE) {
+        return;
+    }
+    objects = objGetObjList(&first, &count);
+    for (i = first; i < count; i++) {
+        Object *obj = objects[i];
+        ObjectModel *model;
+        char *name;
+        ObjectTransform turn;
+        MtxF matrix;
+        s32 low[3], high[3];
+        f32 x, y, z, distance, scale, half = 0.0f;
+
+        if ((obj->trans.flags & OBJ_FLAGS_PARTICLE) || obj->header->modelType != OBJECT_MODEL_TYPE_3D_MODEL ||
+            obj->behaviorId != BHV_ANIMATED_OBJECT) {
+            continue;
+        }
+        name = obj->header->internalName; // amuletpiece1-4 are Wizpig's, swamulet1-4 are T.T.'s
+        if (name[0] == 's') {
+            name += 2;
+        }
+        if (name[0] != 'a' || name[1] != 'm' || name[2] != 'u') {
+            continue;
+        }
+        model = obj->modelInstances[obj->modelIndex]->objModel;
+        for (k = 0; k < 3; k++) {
+            low[k] = 32767;
+            high[k] = -32768;
+        }
+        for (v = 0; v < model->numberOfVertices; v++) {
+            s16 *corner = &model->vertices[v].x;
+            for (k = 0; k < 3; k++) {
+                if (corner[k] < low[k]) {
+                    low[k] = corner[k];
+                }
+                if (corner[k] > high[k]) {
+                    high[k] = corner[k];
+                }
+            }
+        }
+        for (k = 0; k < 3; k++) {
+            if ((high[k] - low[k]) * 0.5f > half) {
+                half = (high[k] - low[k]) * 0.5f;
+            }
+        }
+        // The whole amulet grows during the scene. This is its final size, and less than that of all others.
+        scale = obj->trans.scale > 0.16f ? obj->trans.scale : 0.16f;
+        distance = half * scale * 2.8f;
+
+        mtxf_from_transform(&matrix, &obj->trans);
+        mtxf_transform_point(matrix, (low[0] + high[0]) * 0.5f, (low[1] + high[1]) * 0.5f, (low[2] + high[2]) * 0.5f, &x,
+                             &y, &z);
+        turn.rotation.y_rotation = -0x8000 - camera->trans.rotation.y_rotation;
+        turn.rotation.x_rotation = -(camera->trans.rotation.x_rotation + camera->pitch);
+        turn.rotation.z_rotation = -camera->trans.rotation.z_rotation;
+        turn.scale = 1.0f;
+        turn.x_position = x;
+        turn.y_position = y;
+        turn.z_position = z;
+        mtxf_from_transform(&matrix, &turn);
+        mtxf_transform_point(matrix, 0.0f, 0.0f, distance, &camera->trans.x_position, &camera->trans.y_position,
+                             &camera->trans.z_position);
+        return;
+    }
+}
+#endif
+
 /**
  * Write directly to the second set of object stack indeces.
  * The first 4 are reserved for the 4 player viewports, so the misc views, used in the title screen
@@ -336,6 +415,12 @@ void write_to_object_render_stack(s32 stackPos, f32 xPos, f32 yPos, f32 zPos, s1
     gCameras[stackPos].trans.rotation.y_rotation = arg4;
     gCameras[stackPos].trans.rotation.x_rotation = arg5;
     gCameras[stackPos].trans.rotation.z_rotation = arg6;
+#ifdef DKR_PORT
+    port_camera_to_amulet(&gCameras[stackPos]);
+    xPos = gCameras[stackPos].trans.x_position;
+    yPos = gCameras[stackPos].trans.y_position;
+    zPos = gCameras[stackPos].trans.z_position;
+#endif
     gCameras[stackPos].cameraSegmentID = get_level_segment_index_from_position(xPos, yPos, zPos);
     gCutsceneCameraActive = TRUE;
 }

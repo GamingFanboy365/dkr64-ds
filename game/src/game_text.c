@@ -20,10 +20,17 @@ s32 gDelayedTextID = 0;
 s32 gSubtitleSetting = TRUE;
 
 #ifdef DKR_PORT
+#include "bottom_screen.h"
 // The current text is the rules of a challenge, on the screen before it starts
 static s32 sTextIsRules = FALSE;
-#define RULES_LINE_HEIGHT 20
-#define RULES_MARGIN 14
+// It is about a piece of an amulet, which has the upper screen for itself
+static s32 sTextIsAmulet = FALSE;
+#define PORT_LINE_HEIGHT 20
+#define PORT_LINE_HEIGHT_MIN 18
+#define PORT_MARGIN 14
+#define PORT_MAX_HEIGHT 224
+#define PORT_MAX_LINES 16
+static s16 sPortLineY[PORT_MAX_LINES];
 #endif
 
 /*******************************/
@@ -322,6 +329,7 @@ void set_current_text(s32 textID) {
 #ifdef DKR_PORT
     if (textID < gTextTableEntries) { // else it closes the current one
         sTextIsRules = FALSE;
+        sTextIsAmulet = textID >= ASSET_GAME_TEXT_24 && textID <= ASSET_GAME_TEXT_31;
     }
 #endif
     if (gTextTableExists && textID >= 0 && textID < gTextTableEntries) {
@@ -420,6 +428,93 @@ void process_onscreen_textbox(s32 updateRate) {
     }
 }
 
+#ifdef DKR_PORT
+/* Lays out the page that starts at `index`. Letters keep their size on the smaller screen, so the lines go further apart,
+ * and the box becomes as large as they need. Returns FALSE if the text went to the touch screen instead. */
+static s32 port_layout_text(s32 index, TextBox *box) {
+    TextBox at = *box;
+    char *lines[PORT_MAX_LINES];
+    s16 gaps[PORT_MAX_LINES]; // above each line
+    s32 count = 0;
+    s32 width = 0;
+    s32 height;
+    s32 gap = 0;
+    s32 allGaps = 0;
+    s32 lineHeight = PORT_LINE_HEIGHT;
+    s32 room;
+    s32 i;
+    s32 lineWidth;
+    s32 middle;
+
+    while ((D_8012A7A0[index] >= 3 || D_8012A7A0[index] < 0) && count < ARRAY_COUNT(lines)) {
+        lines[count] = &D_8012A7A0[index];
+        gaps[count++] = gap;
+        allGaps += gap;
+        lineWidth = get_text_width(&D_8012A7A0[index], 0, at.font) * 5 / 4;
+        if (at.textFlags == 0) {
+            lineWidth += at.textX;
+        }
+        if (width < lineWidth) {
+            width = lineWidth;
+        }
+        while (D_8012A7A0[index] != 0) {
+            index++;
+        }
+        while (D_8012A7A0[index] == 0) {
+            index++;
+        }
+        gap = at.textY;
+        if (D_8012A7A0[index] >= 3 && D_8012A7A0[index] < 13) {
+            index = func_800C38B4(index, &at);
+        }
+        gap = at.textY - gap;
+    }
+    if (sTextIsAmulet) {
+        bottom_dialogue(lines, gaps, count);
+        return FALSE;
+    }
+
+    width += 2 * PORT_MARGIN;
+    if (width < box->right - box->left) {
+        width = box->right - box->left;
+    }
+    if (width > SCREEN_WIDTH - 16) {
+        width = SCREEN_WIDTH - 16;
+    }
+    // If it is too much for the screen: first smaller gaps, at least half of them, and then the lines
+    room = PORT_MAX_HEIGHT - (2 * PORT_MARGIN - 8);
+    while (lineHeight > PORT_LINE_HEIGHT_MIN && count * lineHeight + allGaps / 2 > room) {
+        lineHeight--;
+    }
+    room -= count * lineHeight;
+    if (room > allGaps || allGaps == 0) {
+        room = allGaps;
+    } else if (room < 0) {
+        room = 0;
+    }
+    height = PORT_MARGIN + 1;
+    for (i = 0; i < count; i++) {
+        if (allGaps != 0) {
+            height += gaps[i] * room / allGaps;
+        }
+        sPortLineY[i] = height;
+        height += lineHeight;
+    }
+    height += PORT_MARGIN - 9;
+    middle = (box->left + box->right) / 2;
+    if (sTextIsRules || (middle > SCREEN_WIDTH_HALF - 24 && middle < SCREEN_WIDTH_HALF + 24)) {
+        box->left = SCREEN_WIDTH_HALF - width / 2;
+        // below the name of the course, or in the middle
+        box->top = (sTextIsRules ? SCREEN_HEIGHT_HALF_PAL : SCREEN_HEIGHT_HALF) - height / 2;
+    } else if (middle > SCREEN_WIDTH_HALF) {
+        box->left = box->right - width;
+    }
+    box->right = box->left + width;
+    box->bottom = box->top + height;
+    return TRUE;
+}
+#endif
+
 s32 dialogue_challenge_loop(void) {
     s32 xPos;
     s32 index;
@@ -456,32 +551,26 @@ s32 dialogue_challenge_loop(void) {
     }
 
 #ifdef DKR_PORT
-    if (sTextIsRules) {
-        // In the middle of the screen, with the lines further apart: letters keep their size on the smaller screen
-        s32 lines = 1, at = index;
-        while (D_8012A7A0[at] >= 13 || D_8012A7A0[at] < 0) {
-            while (D_8012A7A0[at] > 0) {
-                at++;
-            }
-            while (D_8012A7A0[at] == 0) {
-                at++;
-            }
-            if (D_8012A7A0[at] >= 3) {
-                lines++;
-            }
-        }
-        textBox.lineHeight = RULES_LINE_HEIGHT;
-        textBox.textY = RULES_MARGIN + 1;
-        textBox.left -= 18;
-        textBox.right += 18;
-        textBox.top = SCREEN_HEIGHT_HALF_PAL - (lines * RULES_LINE_HEIGHT + 2 * RULES_MARGIN - 8) / 2;
-        textBox.bottom = 2 * SCREEN_HEIGHT_HALF_PAL - textBox.top;
+    if (port_layout_text(index, &textBox)) {
         set_current_dialogue_box_coords(1, textBox.left, textBox.top, textBox.right, textBox.bottom);
+        set_dialogue_font(1, textBox.font);
+        set_current_text_colour(1, textBox.textColRed, textBox.textColGreen, textBox.textColBlue, textBox.textColAlpha,
+                                255);
+    } else {
+        dialogue_close(1); // the text is on the touch screen
     }
 #endif
 
     keepLooping = TRUE;
+#ifdef DKR_PORT
+    numberOfOnes = 0; // counts the lines from here
+#endif
     do {
+#ifdef DKR_PORT
+        if (numberOfOnes < PORT_MAX_LINES) {
+            textBox.textY = sPortLineY[numberOfOnes++];
+        }
+#endif
         if (textBox.textFlags == 0) {
             xPos = textBox.textX;
         } else {
