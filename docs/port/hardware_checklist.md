@@ -61,6 +61,7 @@ Saving
 - [ ] Start an adventure, win a race, turn the console off and on: the balloon is still there
 - [ ] `dkr64ds.sav` is on the card: 512 bytes long, and longer after the first time trial
 - [ ] Best times are kept as well
+- [ ] Beat a best time in Tracks and sign it: it is there after turning the console off and on, and Time Trials still has its own
 - [ ] Finish a track in Time Trials, turn the console off and on, and start the same track with the same vehicle again: your
       ghost drives along
 - [ ] "Erase" in the file selection empties that game only; "Erase Best Times" in the options clears the times and the ghosts

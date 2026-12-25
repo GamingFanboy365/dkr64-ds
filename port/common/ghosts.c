@@ -1,6 +1,7 @@
 /* The time trial ghosts, in the save file behind the EEPROM: the fastest one for every track and vehicle. On the N64 they
  * are on a Controller Pak, which has room for six. Each has sectors of its own, so a write that is cut off can damage only
- * the ghost that is being written; that one then counts as missing. */
+ * the ghost that is being written; that one then counts as missing. The records of the Tracks mode, which the N64 does not
+ * have, take one of these slots, too: the first free one, so older save files need no change. */
 #include <ultra64.h>
 #include "structs.h"
 #include "macros.h"
@@ -8,6 +9,7 @@
 #include "ghosts.h"
 
 #define MAGIC 0x31474B44 /* "DKG1" */
+#define RECORDS_MAGIC 0x31524B44 /* "DKR1" */
 #define SLOT_BYTES 4608
 #define SLOTS PLAT_GHOSTS
 #define NODES 360 /* as in racer.c */
@@ -49,11 +51,48 @@ static s32 slot_find(s32 level, s32 vehicle, s32 *empty) {
                 return i;
             }
         }
-        if (*empty < 0) {
+        if (*empty < 0 && sGhost.magic != RECORDS_MAGIC) {
             *empty = i;
         }
     }
     return -1;
+}
+
+/* Where the records are, or -1. */
+static s32 records_find(void) {
+    s32 i;
+    u32 magic;
+    for (i = 0; i < SLOTS; i++) {
+        plat_eeprom_read(PLAT_EEPROM_BYTES + i * SLOT_BYTES, &magic, sizeof(magic));
+        if (magic == RECORDS_MAGIC) {
+            return PLAT_EEPROM_BYTES + i * SLOT_BYTES;
+        }
+    }
+    return -1;
+}
+
+s32 port_records_load(void *data) {
+    s32 at = records_find();
+    if (at < 0) {
+        return FALSE;
+    }
+    plat_eeprom_read(at + 8, data, PORT_RECORDS_BYTES);
+    return TRUE;
+}
+
+void port_records_save(const void *data) {
+    static const u32 head[2] = { RECORDS_MAGIC, 0 };
+    s32 empty, at = records_find();
+    if (at < 0) {
+        slot_find(-1, -1, &empty); /* there are more slots than tracks and vehicles, so one is free */
+        if (empty < 0) {
+            plat_log("records not saved\n");
+            return;
+        }
+        at = PLAT_EEPROM_BYTES + empty * SLOT_BYTES;
+    }
+    plat_eeprom_write(at, head, sizeof(head));
+    plat_eeprom_write(at + 8, data, PORT_RECORDS_BYTES);
 }
 
 s32 port_ghost_load(s32 level, s32 vehicle, s16 *character, s16 *time, s16 *count, GhostNode *nodes) {

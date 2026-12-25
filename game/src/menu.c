@@ -3731,12 +3731,17 @@ static char *port_erase_text(s32 line) {
 }
 
 static void port_erase_input(s32 buttonsPressed, s32 analogueY) {
+    s32 i;
+
     if (buttonsPressed & B_BUTTON) {
         sPortEraseChoice = 0;
         sound_play(SOUND_MENU_BACK3, NULL);
     } else if (buttonsPressed & (A_BUTTON | START_BUTTON)) {
         if (sPortEraseChoice == 1) {
-            clear_lap_records(get_settings(), 3);
+            for (i = 0; i < 2; i++) { // of Tracks and of Time Trials
+                port_records_use(i == 0);
+                clear_lap_records(get_settings(), 3);
+            }
             mark_to_write_flap_and_course_times();
             port_ghosts_erase();
             set_ghost_none();
@@ -8638,6 +8643,7 @@ void menu_track_select_init(void) {
     }
 #ifdef DKR_PORT
     gTracksMenuTimeTrialHighlightIndex = sPortTimeTrials;
+    port_records_use(!sPortTimeTrials);
     if (sPortTimeTrials && gTrackSelectCursorX > 3) { // the trophy race and the challenge
         gTrackSelectCursorX = 3;
     }
@@ -10470,6 +10476,9 @@ void menu_adventure_track_init(void) {
     s16 ttVoiceLine;
 
     settings = get_settings();
+#ifdef DKR_PORT
+    port_records_use(FALSE);
+#endif
     gTrackIdForPreview = ASSET_LEVEL_CENTRALAREAHUB;
     gOptionBlinkTimer = 0;
     gMenuDelay = 0;
@@ -11512,11 +11521,20 @@ static void port_postrace_options(s32 spacing) {
 }
 
 static void port_results(Settings *settings) {
+    static s32 shown;
+    s32 times;
+
     if (gNumberOfActivePlayers != 1 || gTrophyRaceWorldId != 0 || get_game_mode() != GAMEMODE_INGAME ||
         gMenuStage == POSTRACE_STAGE_ENTER_INITIALS || (leveltable_type(settings->courseId) & RACETYPE_CHALLENGE)) {
         return;
     }
-    if (settings->display_times) {
+    // a race in Tracks first shows the order, and the times only if they are records
+    times = settings->display_times && (is_time_trial_enabled() || gMenuStage >= POSTRACE_STAGE_RACE_TIMES);
+    if (times != shown) {
+        bottom_hud_reset(); // another layout
+        shown = times;
+    }
+    if (times) {
         port_results_times(settings);
     } else {
         port_results_order(settings);

@@ -34,7 +34,10 @@ for game code on ARM, and unsigned plain `char` on both.
   remain there.
 * After a race in Tracks or Time Trials the times are on the bottom screen (`port_results()`); the choices stay on the top
   screen. Magic Codes has its letters on the bottom screen.
+* Tracks and Time Trials each have their own best times and laps; on the N64 only time trials count. `port_records_use()`
+  makes the settings point to one or the other. A race in Tracks shows the finishing order, then the times if one is a record.
 * The selected line of a menu has a red arrow instead of the N64's glow.
+* The sky behind the menus has no butterflies, which got in the way of the text (`spawn_object()`).
 * Time Trials has an entry of its own in Game Select, instead of a switch on the page of each track. The fastest ghost is
   kept without asking, for every track and vehicle, in the save file (`port/common/ghosts.c`). There is no Controller Pak,
   so Save Options is gone; see [Save data](dsi.md#save-data).

@@ -1,4 +1,7 @@
 #include "save_data.h"
+#ifdef DKR_PORT
+#include "ghosts.h"
+#endif
 #include "camera.h"
 #include "common.h"
 #include "game.h"
@@ -1010,6 +1013,17 @@ s32 read_eeprom_data(Settings *settings, u8 flags) {
         func_80073588(settings, (u8 *) alloc, SAVE_DATA_FLAG_READ_COURSE_TIMES);
     }
 
+#ifdef DKR_PORT
+    {
+        s32 used = port_records_use(TRUE);
+        if (!port_records_load(alloc)) {
+            bzero(alloc, PORT_RECORDS_BYTES); // has no valid checksum, which gives the default times
+        }
+        func_80073588(settings, (u8 *) alloc, flags);
+        port_records_use(used);
+    }
+#endif
+
     mempool_free(alloc);
     return 0;
 }
@@ -1033,7 +1047,19 @@ s32 write_eeprom_data(Settings *settings, u8 flags) {
 
     alloc = mempool_alloc_safe(COURSE_TIMES_START + sizeof(CourseRecords), COLOUR_TAG_WHITE);
 
+#ifdef DKR_PORT
+    {
+        s32 used = port_records_use(TRUE);
+        bzero(alloc, PORT_RECORDS_BYTES); // two bytes at the end of each half are not used
+        func_800738A4(settings, (u8 *) alloc);
+        port_records_save(alloc);
+        port_records_use(FALSE);
+        func_800738A4(settings, (u8 *) alloc);
+        port_records_use(used);
+    }
+#else
     func_800738A4(settings, (u8 *) alloc);
+#endif
 
     if (flags & SAVE_DATA_FLAG_READ_FLAP_TIMES) {
         s32 blocks = BLOCK_SIZE(sizeof(CourseRecords));

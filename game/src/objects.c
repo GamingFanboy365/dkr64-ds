@@ -1173,6 +1173,9 @@ void track_setup_racers(Vehicle vehicle, u32 entranceID, s32 playerCount) {
     }
 
     gIsTimeTrial = gTimeTrialEnabled;
+#ifdef DKR_PORT
+    port_records_use(is_in_tracks_mode() && !gIsTimeTrial);
+#endif
     if (gIsTimeTrial) {
         raceType = RACETYPE_HUBWORLD; // ???
     }
@@ -1979,6 +1982,13 @@ Object *spawn_object(LevelObjectEntryCommon *entry, s32 spawnFlags) {
     if (curObj->header->flags & HEADER_FLAGS_UNK_0080) {
         curObj->trans.flags |= OBJ_FLAGS_UNK_0080;
     }
+#ifdef DKR_PORT
+    // The sky behind the menus: on the small screen the butterflies are in the way of the text
+    if (curObj->header->behaviorId == BHV_BUTTERFLY && level_id() == ASSET_LEVEL_OPTIONSBACKGROUND) {
+        try_free_object_header(headerType);
+        return NULL;
+    }
+#endif
     if (curObj->header->behaviorId == BHV_ROCKET_SIGNPOST && (settings->cutsceneFlags & CUTSCENE_LIGHTHOUSE_ROCKET)) {
         update_object_stack_trace(OBJECT_SPAWN, -1);
         stubbed_printf("ObjSetupObject(1) Memory fail!!\n");
@@ -6806,6 +6816,32 @@ u32 get_balloon_cutscene_timer(void) {
     return gBalloonCutsceneTimer;
 }
 
+#ifdef DKR_PORT
+/* The records of a race in Tracks. The times are only shown if there is a new one, else the finishing order is. */
+static void port_track_records(Settings *settings, s32 courseTime, s32 lapTime) {
+    s32 vehicle = gPrevTimeTrialVehicle, course = settings->courseId, finished = FALSE, i;
+
+    for (i = 0; i < gNumRacers; i++) {
+        if (gRacersByPosition[i]->racer->racerIndex == PLAYER_ONE) {
+            finished = gRacersByPosition[i]->racer->raceFinished;
+        }
+    }
+    // no lap is without a time, and there is none of an hour
+    if (!finished || vehicle < VEHICLE_CAR || vehicle >= NUMBER_OF_PLAYER_VEHICLES || lapTime <= 0 || courseTime > 36000) {
+        return;
+    }
+    if (settings->flapTimesPtr[vehicle][course] == 0 || lapTime < settings->flapTimesPtr[vehicle][course]) {
+        settings->flapTimesPtr[vehicle][course] = lapTime;
+        settings->racers[PLAYER_ONE].best_times |= 1 << settings->unk115[1];
+    }
+    if (settings->courseTimesPtr[vehicle][course] == 0 || courseTime < settings->courseTimesPtr[vehicle][course]) {
+        settings->courseTimesPtr[vehicle][course] = courseTime;
+        settings->racers[PLAYER_ONE].best_times |= 0x80;
+    }
+    settings->display_times = settings->racers[PLAYER_ONE].best_times != 0;
+}
+#endif
+
 /**
  * Checks if the fastest lap or the race time is faster than the current record.
  * Save those if they are, and if the staff ghost is not enabled, enable it for the next attempt.
@@ -6861,6 +6897,12 @@ void race_finish_time_trial(void) {
         }
     }
     settings->display_times = FALSE;
+#ifdef DKR_PORT
+    if (!gIsTimeTrial && is_in_tracks_mode() && get_trophy_race_world_id() == 0 &&
+        levelHeader->race_type == RACETYPE_DEFAULT) {
+        port_track_records(settings, bestCourseTime, bestRacerTime);
+    }
+#endif
     if (gIsTimeTrial) {
         vehicleID = gPrevTimeTrialVehicle;
         if (vehicleID >= NUMBER_OF_PLAYER_VEHICLES || vehicleID < VEHICLE_CAR) {

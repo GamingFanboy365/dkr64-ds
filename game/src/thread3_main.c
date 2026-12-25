@@ -75,6 +75,9 @@ UNUSED char gBuildString[] = "Version 7.7 29/09/97 15.00 L.Schuneman";
 
 s8 sAntiPiracyTriggered = FALSE;
 UNUSED s32 D_800DD378 = 1;
+#ifdef DKR_PORT
+static u16 *sPortOtherRecords[12]; // the records that are not in use, see port_records_use()
+#endif
 s32 gSaveDataFlags = 0; // Official Name: load_save_flags
 s32 gScreenStatus = OSMESG_SWAP_BUFFER;
 s32 sControllerStatus = 0;
@@ -1164,6 +1167,15 @@ void calc_and_alloc_heap_for_settings(void) {
     gSettingsPtr->courseTimesPtr[0] = (u16 *) ((u8 *) gSettingsPtr + sizes[11]);
     gSettingsPtr->courseTimesPtr[1] = (u16 *) ((u8 *) gSettingsPtr + sizes[12]);
     gSettingsPtr->courseTimesPtr[2] = (u16 *) ((u8 *) gSettingsPtr + sizes[13]);
+#ifdef DKR_PORT
+    {
+        u16 *records = mempool_alloc_safe(12 * dataSize, COLOUR_TAG_WHITE);
+        s32 i;
+        for (i = 0; i < 12; i++) {
+            sPortOtherRecords[i] = records + i * numLevels;
+        }
+    }
+#endif
     gSettingsPtr->unk4C = (Settings4C *) &gLevelSettings;
     gSaveDataFlags = // Set bits 0/1/2/8 and wipe out all others
         SAVE_DATA_FLAG_READ_FLAP_TIMES | SAVE_DATA_FLAG_READ_COURSE_TIMES | SAVE_DATA_FLAG_READ_SAVE_DATA |
@@ -1203,6 +1215,30 @@ void init_racer_headers(void) {
     gSettingsPtr->worldId = 0;
     gSettingsPtr->courseId = 0;
 }
+
+#ifdef DKR_PORT
+/* Tracks and time trials have records of their own; the settings point to those of one of them. Returns which it was. */
+s32 port_records_use(s32 tracks) {
+    static s32 inUse = FALSE;
+    u16 **used[4];
+    u16 *records;
+    s32 i, before = inUse;
+
+    if (tracks != inUse) {
+        used[0] = gSettingsPtr->flapInitialsPtr;
+        used[1] = gSettingsPtr->flapTimesPtr;
+        used[2] = gSettingsPtr->courseInitialsPtr;
+        used[3] = gSettingsPtr->courseTimesPtr;
+        for (i = 0; i < 12; i++) {
+            records = used[i / 3][i % 3];
+            used[i / 3][i % 3] = sPortOtherRecords[i];
+            sPortOtherRecords[i] = records;
+        }
+        inUse = tracks;
+    }
+    return before;
+}
+#endif
 
 /**
  * Depending on flags, clear fastest lap times and/or overall course times.

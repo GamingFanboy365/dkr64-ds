@@ -92,6 +92,9 @@ void load_level_for_menu(s32 levelId, s32 numberOfPlayers, s32 cutsceneId);
 void calc_and_alloc_heap_for_settings(void);
 void init_racer_headers(void);
 void clear_lap_records(Settings *settings, s32 flags);
+#ifdef DKR_PORT
+s32 port_records_use(s32 tracks);
+#endif
 void clear_game_progress(Settings *settings);
 void reset_save_data(void);
 Settings *get_settings(void);
