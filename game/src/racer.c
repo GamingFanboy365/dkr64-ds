@@ -32,6 +32,9 @@
 #include "thread3_main.h"
 #include "tracks.h"
 #include "types.h"
+#ifdef DKR_PORT
+#include "ghosts.h"
+#endif
 #include "vehicle_misc.h"
 
 #define MAX_NUMBER_OF_GHOST_NODES 360
@@ -8348,8 +8351,18 @@ s32 timetrial_load_player_ghost(s32 controllerID, s32 mapId, s16 arg2, s16 *char
     s16 nodeCount;
 
     nodeID = (gCurrentGhostIndex + 1) & 1;
+#ifdef DKR_PORT
+    if (characterID == NULL) { // whether saving will work
+        return CONTROLLER_PAK_GOOD;
+    }
+    *characterID = *time = -1;
+    cpakStatus = port_ghost_load(mapId, arg2, characterID, time, &nodeCount, gGhostData[nodeID])
+                     ? CONTROLLER_PAK_GOOD
+                     : CONTROLLER_PAK_SWITCH_TO_RUMBLE; // there is room, but no ghost yet
+#else
     cpakStatus = func_80074B34(controllerID, mapId, arg2, (u16 *) characterID, time, &nodeCount,
                                (unk80075000 *) gGhostData[nodeID]);
+#endif
     if (characterID) {
         if (cpakStatus == CONTROLLER_PAK_GOOD) {
             gGhostNodeCount[nodeID] = nodeCount;
@@ -8401,8 +8414,13 @@ void timetrial_free_staff_ghost(void) {
  * Returns the controller pak status when finished.
  */
 SIDeviceStatus timetrial_write_player_ghost(s32 controllerIndex, s32 mapId, s16 arg2, s16 arg3, s16 arg4) {
+#ifdef DKR_PORT
+    port_ghost_save(mapId, arg2, arg3, arg4, gGhostNodeCount[gCurrentGhostIndex], gGhostData[gCurrentGhostIndex]);
+    return CONTROLLER_PAK_GOOD;
+#else
     return func_80075000(controllerIndex, (s16) mapId, arg2, arg3, arg4, gGhostNodeCount[gCurrentGhostIndex],
                          (unk80075000_body *) gGhostData[gCurrentGhostIndex]);
+#endif
 }
 
 /**

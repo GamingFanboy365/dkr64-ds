@@ -9,10 +9,14 @@
 /* Name entry: call every frame while it is open. `position` is the letter in the middle of the row, with a fraction while
  * it scrolls; `selected` is the chosen one of the 31 (letters, then SP, DEL, OK). */
 void bottom_name_entry(const char *title, const char *name, const char *letters, float position, int selected);
+/* The letters of the magic codes in 4 rows of 7, and what has been entered: call every frame while they are to be seen. The
+ * chosen one is on a light key; there is none if row is negative. */
+void bottom_keyboard(const char *entered, int row, int column);
 /* The race HUD. The game's HUD code hands over what it would have drawn; whatever changed is drawn at the next
  * bottom_update(). Each part of the screen is one region. */
 enum { HUD_REGION_BANANAS, HUD_REGION_TIME, HUD_REGION_ITEM, HUD_REGION_STANDINGS, HUD_REGION_MAP,
        HUD_REGION_RECORDS, HUD_REGION_CHOICE, /* before a race: best times, vehicles; with a background of their own */
+       HUD_REGION_RESULT_TIMES, HUD_REGION_RESULT_RECORDS, HUD_REGION_RESULT_ORDER, /* after a race; as well */
        HUD_REGIONS };
 struct TextureHeader;
 struct Sprite;
@@ -37,6 +41,8 @@ void bottom_hud(int region, const HudItem *item);
 /* At the end of a level, before its pictures are freed: forgets what was handed over and removes the panels. A region
  * gets its panel when something first appears in it. */
 void bottom_hud_reset(void);
+/* The heading above the regions for the results. Call it before anything is put there. */
+void bottom_results_title(const char *title);
 /* The course map: fits it into its region. After that, bottom_hud_marker() places things on it; their position is in
  * the map sprite's own coordinates, y up. wide: there are no standings, so it takes up their place as well. */
 void bottom_hud_map(const struct Sprite *map, uint32_t colour, int flip, int wide);

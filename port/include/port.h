@@ -21,6 +21,10 @@ uint64_t plat_time_us(void);
 void plat_wait_vblank(void);
 /* N64 button mask (CONT_*) and stick (-80..80) for controller 0-3; returns 0 if not connected. */
 int plat_pad(int port, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y);
+/* The save data: the EEPROM, then the time trial ghosts (port/common/ghosts.c). The file ends behind the last ghost. */
+#define PLAT_EEPROM_BYTES 512 /* 4 Kbit */
+#define PLAT_GHOSTS 60
+#define PLAT_SAVE_BYTES (PLAT_EEPROM_BYTES + PLAT_GHOSTS * 4608)
 void plat_eeprom_read(uint32_t offset, void *dst, uint32_t size);
 void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size);
 /* Writing only changes the copy in RAM. pending: it differs from the file. flush: writes the file; returns 0 if that failed.

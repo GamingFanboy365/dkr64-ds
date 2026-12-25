@@ -75,9 +75,20 @@ from the file. Reads of whole blocks go straight to their destination. If the ca
 
 ## Save data
 
-512 bytes, the N64's 4 Kbit EEPROM, in `<name of the .nds>.sav` next to the `.nds`, or else in `sd:/dkr64ds.sav`. The file is
-one sector, is written only when something changed, and is overwritten in place. Without a writable card the game runs and forgets
-its progress at power-off; the log says so. A failed write is tried again at the next save.
+`<name of the .nds>.sav` next to the `.nds`, or else `sd:/dkr64ds.sav`:
+
+| Offset | Bytes | Content |
+|---|---|---|
+| 0 | 512 | The N64's 4 Kbit EEPROM: three saved games (40 bytes each), settings, best times |
+| 512 | 60 x 4608 | Time trial ghosts, the fastest for each track and vehicle (`port/common/ghosts.c`). The N64 keeps up to six on a Controller Pak |
+
+The file is as short as its last ghost allows: 512 bytes without any, so files from earlier builds still work. Only the
+sectors that changed are written, in place. A ghost has a checksum, and one that was cut off counts as missing. Without a
+writable card the game runs and forgets its progress at power-off; the log says so. A failed write is tried again at the
+next save.
+
+"Erase" in the file selection erases one saved game. Best times and ghosts belong to all three and are erased with "Erase
+Best Times" in the options, which has the place of the N64's Save Options.
 The file is written once per save, a few pictures after the game changed its data, so that "Saving... Do not turn off the
 power." is on the top screen by then; a level change or closing the lid writes it at once. Golden balloons are saved when
 they are collected (the N64 game waits until the player leaves the place).

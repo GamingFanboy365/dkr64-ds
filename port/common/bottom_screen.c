@@ -25,7 +25,7 @@ static GX_FAR_BSS uint8_t sPixels[BOTTOM_W * BOTTOM_H] __attribute__((aligned(32
 static GX_FAR_BSS uint8_t sColourIndex[32768]; /* palette entry + 1 of a colour, 0 if it has none */
 static uint16_t sPalette[256] __attribute__((aligned(32)));
 static int sNumColours;
-static enum { SHOWS_NOTHING, SHOWS_PLACEHOLDER, SHOWS_NAME_ENTRY, SHOWS_HUD } sShown;
+static enum { SHOWS_NOTHING, SHOWS_PLACEHOLDER, SHOWS_NAME_ENTRY, SHOWS_KEYBOARD, SHOWS_HUD } sShown;
 static int sDrawn;
 static int sNoBands, sShownNoBands;
 
@@ -202,6 +202,52 @@ void bottom_name_entry(const char *title, const char *name, const char *letters,
     sShown = SHOWS_NAME_ENTRY;
 }
 
+void bottom_keyboard(const char *entered, int row, int column) {
+    enum { SLOT_X = 24, SLOT_Y = 26, SLOT_H = 26, KEYS_Y = 76, KEY_W = 34, KEY_H = 27 };
+    static const TextColour plain = { 255, 255, 255, 0, 255 }, dim = { 16, 16, 64, 90, 255 };
+    static struct {
+        int row, column;
+        char entered[32];
+    } shown;
+
+    sDrawn = 1;
+    if (sShown == SHOWS_KEYBOARD && row == shown.row && column == shown.column && strcmp(entered, shown.entered) == 0) {
+        return;
+    }
+    shown.row = row;
+    shown.column = column;
+    strncpy(shown.entered, entered, sizeof(shown.entered) - 1);
+
+    begin_picture();
+    int slot = colour_index(0x1C42), rim = colour_index(0x1F7F), key = colour_index(0x6FBF), edge = colour_index(0x0819);
+    for (int y = 0; y < SLOT_H; y++) {
+        uint8_t *line = sPixels + (SLOT_Y + y) * BOTTOM_W + SLOT_X;
+        memset(line, rim, BOTTOM_W - 2 * SLOT_X);
+        if (y >= 2 && y < SLOT_H - 2) {
+            memset(line + 2, slot, BOTTOM_W - 2 * SLOT_X - 4);
+        }
+    }
+    text(ASSET_FONTS_FUNFONT, entered, BOTTOM_W / 2, SLOT_Y + SLOT_H / 2 + 2, &plain);
+    for (int i = 0; i < 28; i++) {
+        int x = BOTTOM_W / 2 + (i % 7 - 3) * KEY_W, y = KEYS_Y + i / 7 * KEY_H;
+        char letter[2] = { 'A' + i, '\0' };
+        int chosen = i == row * 7 + column && row >= 0;
+        if (chosen) { /* a key behind it */
+            for (int v = -12; v < 12; v++) {
+                for (int u = -17; u < 17; u++) {
+                    int from_u = u < 0 ? u + 17 : 16 - u, from_v = v < 0 ? v + 12 : 11 - v; /* to the edge */
+                    if (from_u + from_v >= 2) {
+                        sPixels[(y - 1 + v) * BOTTOM_W + x + u] = from_u < 2 || from_v < 2 || from_u + from_v < 5 ? edge : key;
+                    }
+                }
+            }
+        }
+        text(ASSET_FONTS_FUNFONT, i == 26 ? "DEL" : i == 27 ? "OK" : letter, x, y, chosen || row < 0 ? &plain : &dim);
+    }
+    plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
+    sShown = SHOWS_KEYBOARD;
+}
+
 /* ---- race HUD ---- */
 
 #define HUD_ITEMS 40
@@ -215,6 +261,9 @@ static const Rect kRegions[HUD_REGIONS] = {
     [HUD_REGION_MAP] = { 126, 56, 119, 128 },
     [HUD_REGION_RECORDS] = { 20, 16, 216, 42 },
     [HUD_REGION_CHOICE] = { 20, 77, 216, 101 },
+    [HUD_REGION_RESULT_TIMES] = { 14, 30, 228, 88 },
+    [HUD_REGION_RESULT_RECORDS] = { 14, 133, 228, 44 },
+    [HUD_REGION_RESULT_ORDER] = { 14, 30, 228, 147 },
 };
 typedef struct {
     int count;
@@ -224,6 +273,7 @@ static GX_FAR_BSS HudList sHud[HUD_REGIONS], sHudShown[HUD_REGIONS];
 static GX_FAR_BSS uint8_t sBase[BOTTOM_W * BOTTOM_H] __attribute__((aligned(4))); /* the picture without the items */
 static Rect sBounds[HUD_REGIONS][HUD_ITEMS];
 static int sHudUsed, sHudMissing, sMapUsed;
+static const char *sResultsTitle;
 static int sPanels; /* bit mask of the regions that have been used in this level */
 static struct {
     const Sprite *sprite;
@@ -247,13 +297,14 @@ static unsigned mix555(unsigned a, unsigned b, int t, int of) {
     return c;
 }
 
-/* The background: a chequered flag along the edges and warm diagonal stripes in races, and a dark blue panel for each region. Few
- * colours, as the items need most of the palette. */
+/* The background: a chequered flag along the edges and warm diagonal stripes in races, blue chevrons where a vehicle is
+ * chosen, a green chequered flag behind the results; and a dark blue panel for each region. Few colours, as the items need
+ * most of the palette. */
 static void forget_drawn(void);
 static void hud_background(void) {
     enum { FLAG = 4, STEPS = 6, FRAME = 3 };
-    int select = sPanels >> HUD_REGION_RECORDS & 3; /* choosing a vehicle: blue with chevrons, not the race's stripes */
-    unsigned warm_top = select ? 0x6E08 : 0x0E7F, warm_low = select ? 0x4CA5 : 0x10B7;
+    int select = sPanels >> HUD_REGION_RECORDS & 3, results = sPanels >> HUD_REGION_RESULT_TIMES & 7;
+    unsigned warm_top = results ? 0x3EC8 : select ? 0x6E08 : 0x0E7F, warm_low = results ? 0x3182 : select ? 0x4CA5 : 0x10B7;
     static const uint16_t panel_top = 0x3065, panel_low = 0x1C42;
     forget_drawn(); /* they use the old palette */
     memset(sColourIndex, 0, sizeof(sColourIndex));
@@ -263,10 +314,13 @@ static void hud_background(void) {
         unsigned base = mix555(warm_top, warm_low, y * STEPS / BOTTOM_H, STEPS - 1);
         int light = colour_index(base), dark = colour_index(mix555(base, 0, 1, 7));
         for (int x = 0; x < BOTTOM_W; x++) {
-            int edge = !select && (y < FLAG || y >= BOTTOM_H - FLAG);
+            int edge = !select && !results && (y < FLAG || y >= BOTTOM_H - FLAG);
             sPixels[y * BOTTOM_W + x] = edge ? ((x ^ y) & 4 ? white : black)
-                                        : (select ? (x + (y < BOTTOM_H / 2 ? BOTTOM_H - 1 - y : y)) & 32 : (x + y) & 16) ? light : dark;
+                                        : (results ? ((x + y / 6) ^ (y - x / 10 + 32)) & 32 : select ? (x + (y < BOTTOM_H / 2 ? BOTTOM_H - 1 - y : y)) & 32 : (x + y) & 16) ? light : dark;
         }
+    }
+    if (results && sResultsTitle != NULL) {
+        shadowed(ASSET_FONTS_FUNFONT, sResultsTitle, BOTTOM_W / 2, 16, (TextColour) { 255, 255, 255, 0, 255 });
     }
     for (int i = 0; i < HUD_REGIONS; i++) {
         const Rect *p = region_rect(i);
@@ -600,6 +654,10 @@ void bottom_hud(int region, const HudItem *item) {
         copy->hash = 0;
         for (const char *c = item->text; c != NULL && *c != '\0'; c++) copy->hash = copy->hash * 31 + (uint8_t) *c;
     }
+}
+
+void bottom_results_title(const char *title) {
+    sResultsTitle = title;
 }
 
 void bottom_hud_map(const Sprite *map, uint32_t colour, int flip, int wide) {

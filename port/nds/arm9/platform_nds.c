@@ -49,7 +49,7 @@ static const struct {
 
 /* ---- state ---- */
 
-#define EEPROM_BYTES 512 /* 4 Kbit */
+#define SECTOR 512
 
 /* The asset file is read in blocks, the most recently used of which are kept: level loads ask for many small pieces that
  * lie next to each other, and reload what the previous level used. */
@@ -72,7 +72,9 @@ static uint16_t sBlockOfSlot[MAX_BLOCKS];
 static uint32_t sSlotUse[MAX_BLOCKS];
 static const char *sAssetSource = "none";
 
-static uint8_t sEeprom[EEPROM_BYTES] __attribute__((aligned(32)));
+static uint8_t sEeprom[PLAT_SAVE_BYTES] __attribute__((aligned(32)));
+static uint8_t sSaveChanged[PLAT_SAVE_BYTES / SECTOR]; /* the sectors that differ from the file */
+static uint32_t sSaveSectors; /* length of the file */
 static char sSavePath[256];
 static bool sSaveOk, sSavePending;
 
@@ -430,18 +432,25 @@ static bool save_load(void) {
     bool ok = false;
     FILE *f = fopen(sSavePath, "rb");
     if (f != NULL) {
-        uint8_t data[EEPROM_BYTES];
-        if (fread(data, 1, sizeof(data), f) == sizeof(data)) {
-            memcpy(sEeprom, data, sizeof(data));
-            ok = true;
-        }
+        size_t n = fread(sEeprom, 1, sizeof(sEeprom), f);
+        ok = n >= PLAT_EEPROM_BYTES;
+        n = ok ? n / SECTOR * SECTOR : 0;
+        sSaveSectors = n / SECTOR;
+        memset(sEeprom + n, 0xFF, sizeof(sEeprom) - n);
         fclose(f);
     }
     return ok;
 }
 
-/* The file is one sector long and is overwritten in place, so a write is a single sector write. */
+/* The file is overwritten in place, and only where it changed. The game's progress is the first sector, so a write that is
+ * cut off later on can at worst damage a ghost, which the game notices. New ghosts make the file longer, without gaps. */
 static bool save_store(void) {
+    uint32_t sectors = 1, first, i;
+    for (i = 0; i < PLAT_SAVE_BYTES / SECTOR; i++) {
+        if (sSaveChanged[i]) sectors = i + 1;
+    }
+    for (i = sSaveSectors; i < sectors; i++) sSaveChanged[i] = 1;
+
     FILE *f = fopen(sSavePath, "r+b");
     if (f == NULL) {
         f = fopen(sSavePath, "wb");
@@ -449,8 +458,22 @@ static bool save_store(void) {
     if (f == NULL) {
         return false;
     }
-    bool ok = fwrite(sEeprom, 1, sizeof(sEeprom), f) == sizeof(sEeprom);
-    return fclose(f) == 0 && ok;
+    bool ok = true;
+    for (i = 0; ok && i < sectors;) {
+        if (!sSaveChanged[i]) {
+            i++;
+            continue;
+        }
+        for (first = i; i < sectors && sSaveChanged[i]; i++) {}
+        ok = fseek(f, first * SECTOR, SEEK_SET) == 0 &&
+             fwrite(sEeprom + first * SECTOR, SECTOR, i - first, f) == i - first;
+    }
+    ok = fclose(f) == 0 && ok;
+    if (ok) {
+        memset(sSaveChanged, 0, sizeof(sSaveChanged));
+        if (sectors > sSaveSectors) sSaveSectors = sectors;
+    }
+    return ok;
 }
 
 static bool save_try(const char *path) {
@@ -480,18 +503,21 @@ const char *nds_save_path(void) {
 }
 
 void plat_eeprom_read(uint32_t offset, void *dst, uint32_t size) {
-    if (offset > EEPROM_BYTES || size > EEPROM_BYTES - offset) {
-        plat_panic("EEPROM read of %lu bytes at %lu", (unsigned long) size, (unsigned long) offset);
+    if (offset > PLAT_SAVE_BYTES || size > PLAT_SAVE_BYTES - offset) {
+        plat_panic("save data read of %lu bytes at %lu", (unsigned long) size, (unsigned long) offset);
     }
     memcpy(dst, sEeprom + offset, size);
 }
 
 void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size) {
-    if (offset > EEPROM_BYTES || size > EEPROM_BYTES - offset) {
-        plat_panic("EEPROM write of %lu bytes at %lu", (unsigned long) size, (unsigned long) offset);
+    if (offset > PLAT_SAVE_BYTES || size > PLAT_SAVE_BYTES - offset) {
+        plat_panic("save data write of %lu bytes at %lu", (unsigned long) size, (unsigned long) offset);
     }
     if (memcmp(sEeprom + offset, src, size) == 0) {
         return;
+    }
+    for (uint32_t i = offset; i < offset + size; i++) {
+        if (sEeprom[i] != ((const uint8_t *) src)[i - offset]) sSaveChanged[i / SECTOR] = 1;
     }
     memcpy(sEeprom + offset, src, size);
     sSavePending = sSaveOk;

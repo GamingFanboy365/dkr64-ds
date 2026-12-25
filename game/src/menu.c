@@ -1,4 +1,5 @@
 #ifdef DKR_PORT
+#include "ghosts.h"
 #include "bottom_screen.h"
 #include "hud_art.h"
 #define TRACK_RECORD_X 38 // letters are not scaled down with the screen, so they need more room
@@ -1424,6 +1425,15 @@ MenuElement gRecordTimesMenuElements[9] = {
     { 578, 212, 258, 212, -62, 212, 255, 128, 255, 96, 255, ASSET_FONTS_FUNFONT, 12, 0, { &gFLapInitials }, { { 0, 0, 0, 0 } } }, {NULL}
 };
 
+#ifdef DKR_PORT
+/* Only the heading of gRecordTimesMenuElements: "RECORD TIMES" */
+static MenuElement sPortRecordElements[] = {
+    { 481, 182, 161, 182, -159, 182, 0, 0, 0, 255, 128, ASSET_FONTS_FUNFONT, 12, 0, { NULL }, { { 0, 0, 0, 0 } } },
+    { 479, 180, 159, 180, -161, 180, 255, 255, 255, 0, 255, ASSET_FONTS_FUNFONT, 12, 0, { NULL }, { { 0, 0, 0, 0 } } },
+    { NULL }
+};
+#endif
+
 // Valid characters for name input. Must be u8, not char.
 // The length of the array must be a power of two.
 u8 gFileNameValidChars[32] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.?    ";
@@ -1974,6 +1984,19 @@ char *gConPakAdvSavePrefix = " (ADV.";
 
 /*******************************/
 
+#ifdef DKR_PORT
+/* Time trials are a mode of their own in Game Select. It is as Tracks, always against the clock and one's ghost, which is
+ * kept without asking. */
+static s32 sPortTimeTrials;
+static s32 sPortHasTimeTrials; // is the last entry of Game Select
+static MenuElement sPortGameSelectElements[11];
+static char *port_time_trials_text(void) {
+    return get_language() == LANGUAGE_GERMAN   ? "ZEITFAHREN"
+           : get_language() == LANGUAGE_FRENCH ? "CHRONO"
+                                               : "TIME TRIALS";
+}
+#endif
+
 void load_menu_text(s32 language) {
     char **menuText;
     char **temp;
@@ -2042,6 +2065,9 @@ void load_menu_text(s32 language) {
     gRaceOrderMenuElements[9].t.asciiText = menuText[ASSET_MENU_TEXT_RACEORDER];     // "RACE ORDER"
     gRecordTimesMenuElements[0].t.asciiText = menuText[ASSET_MENU_TEXT_RECORDTIMES]; // "RECORD TIMES"
     gRecordTimesMenuElements[1].t.asciiText = menuText[ASSET_MENU_TEXT_RECORDTIMES]; // "RECORD TIMES"
+#ifdef DKR_PORT
+    sPortRecordElements[0].t.asciiText = sPortRecordElements[1].t.asciiText = menuText[ASSET_MENU_TEXT_RECORDTIMES];
+#endif
     gRecordTimesMenuElements[2].t.asciiText = menuText[ASSET_MENU_TEXT_BESTTIME];    // "BEST TIME"
     gRecordTimesMenuElements[5].t.asciiText = menuText[ASSET_MENU_TEXT_BESTLAP];     // "BEST LAP"
     gOptionMenuStrings[0] = menuText[ASSET_MENU_TEXT_LANGUAGE];                      // "ENGLISH"
@@ -2124,6 +2150,7 @@ void load_menu_text(s32 language) {
         sNoControllerPakMenuText[langIndex + 1] = menuText[ASSET_MENU_TEXT_CANNOTSAVEGHOSTDATA_0 + langIndex];
         sCorruptDataMenuText[langIndex + 1] = menuText[ASSET_MENU_TEXT_CANNOTSAVEGHOSTDATA_0 + langIndex];
     }
+
 
     for (langIndex = 0; sCorruptDataMenuText[langIndex] != NULL; langIndex++) {}
 
@@ -3411,6 +3438,16 @@ void menu_title_screen_init(void) {
  * Scale and render the game title on the screen based on the reveal timer.
  * Also render the selection options.
  */
+#ifdef DKR_PORT
+void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour); // game_ui.c
+
+/* Points at the selected line of centred ones. width: of the widest one, in DS pixels; y: the middle of the line. */
+static void port_menu_arrow(s32 width, s32 y, s32 opacity) {
+    port_art(&sMenuCurrDisplayList, gHudArtPointerSmall[0], 12, 16, SCREEN_WIDTH_HALF - width * 5 / 8 - 24, y - 12, 1.25f,
+             COLOUR_RGBA32(255, 255, 255, opacity)); // 1:1
+    rendermode_reset(&sMenuCurrDisplayList);
+}
+#endif
 void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
     UNUSED u32 foo[2];
     s32 alpha;
@@ -3447,6 +3484,9 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
             set_text_font(ASSET_FONTS_FUNFONT);
             set_text_background_colour(0, 0, 0, 0);
             while (gTitleMenuStrings[i] != NULL) {
+#ifdef DKR_PORT
+                alpha = 0; // has an arrow instead
+#else
                 if (i == gTitleScreenCurrentOption) {
                     alpha = (gOptionBlinkTimer & 0x1F) << 4;
                     if (alpha > 255) {
@@ -3455,6 +3495,7 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
                 } else {
                     alpha = 0;
                 }
+#endif
                 set_text_colour(255, 255, 255, alpha, sMenuGuiOpacity);
                 draw_text(&sMenuCurrDisplayList, POS_CENTRED, posY, gTitleMenuStrings[i], ALIGN_MIDDLE_CENTER);
 #ifdef DKR_PORT
@@ -3464,6 +3505,14 @@ void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
 #endif
                 i++;
             }
+#ifdef DKR_PORT
+            posY -= (i - gTitleScreenCurrentOption) * 24;
+            alpha = 0;
+            for (i = 0; gTitleMenuStrings[i] != NULL; i++) {
+                alpha = MAX(alpha, get_text_width(gTitleMenuStrings[i], 0, ASSET_FONTS_FUNFONT));
+            }
+            port_menu_arrow(alpha, posY, sMenuGuiOpacity);
+#endif
         }
     } else if (sTitleScreenDemoIds[gTitleDemoIndex] == sTitleScreenDemoIds[0]) {
         func_80083098(updateRateF);
@@ -3661,6 +3710,65 @@ void menu_options_init(void) {
     music_change_off();
 }
 
+#ifdef DKR_PORT
+/* In place of Save Options, which copied and erased what is on Controller Paks. A game is erased in the file selection;
+ * this erases what the three games share. */
+#define OPTIONS_ERASE 3
+/* The lines of this menu and of Magic Codes. */
+#define OPTIONS_TOP 76
+#define OPTIONS_LINE 28
+
+static s32 sPortEraseChoice; /* the question is on the screen, with this one selected: 1 OK, 2 cancel; 0: it is not */
+
+static char *port_erase_text(s32 line) {
+    static char *const kText[3][3] = {
+        { "ERASE BEST TIMES", "ERASE ALL BEST TIMES", "AND GHOSTS?" },
+        { "BESTZEITEN LOESCHEN", "ALLE BESTZEITEN UND", "GEISTER LOESCHEN?" },
+        { "EFFACER LES TEMPS", "EFFACER TOUS LES TEMPS", "ET LES FANTOMES?" },
+    };
+    s32 language = get_language();
+    return kText[language == LANGUAGE_GERMAN ? 1 : language == LANGUAGE_FRENCH ? 2 : 0][line];
+}
+
+static void port_erase_input(s32 buttonsPressed, s32 analogueY) {
+    if (buttonsPressed & B_BUTTON) {
+        sPortEraseChoice = 0;
+        sound_play(SOUND_MENU_BACK3, NULL);
+    } else if (buttonsPressed & (A_BUTTON | START_BUTTON)) {
+        if (sPortEraseChoice == 1) {
+            clear_lap_records(get_settings(), 3);
+            mark_to_write_flap_and_course_times();
+            port_ghosts_erase();
+            set_ghost_none();
+            sound_play(SOUND_SELECT2, NULL);
+        } else {
+            sound_play(SOUND_MENU_BACK3, NULL);
+        }
+        sPortEraseChoice = 0;
+    } else if (analogueY != 0 && sPortEraseChoice != (analogueY > 0 ? 1 : 2)) {
+        sPortEraseChoice = analogueY > 0 ? 1 : 2;
+        sound_play(SOUND_MENU_PICK2, NULL);
+    }
+}
+
+static void port_erase_render(void) {
+    s32 i;
+    s32 width = 0;
+
+    set_text_colour(255, 255, 255, 0, 255);
+    for (i = 0; i < 2; i++) {
+        draw_text(&sMenuCurrDisplayList, POS_CENTRED, OPTIONS_TOP + OPTIONS_LINE * i, port_erase_text(1 + i),
+                  ALIGN_MIDDLE_CENTER);
+    }
+    for (i = 1; i < 3; i++) { // "OK", "CANCEL"
+        draw_text(&sMenuCurrDisplayList, POS_CENTRED, OPTIONS_TOP + OPTIONS_LINE * (2 + i), gMenuText[148 + i],
+                  ALIGN_MIDDLE_CENTER);
+        width = MAX(width, get_text_width(gMenuText[148 + i], 0, ASSET_FONTS_FUNFONT));
+    }
+    port_menu_arrow(width, OPTIONS_TOP + OPTIONS_LINE * (2 + sPortEraseChoice), 255);
+}
+#endif
+
 /**
  * Render the text entries for the options menu.
  */
@@ -3668,6 +3776,10 @@ void optionscreen_render(UNUSED s32 updateRate) {
     s32 optionMenuTextIndex;
     s32 highlight;
     s32 yPos;
+#ifdef DKR_PORT
+    s32 width = 0;
+    s32 arrowY = 0;
+#endif
 
     set_text_font(ASSET_FONTS_BIGFONT);
     set_text_background_colour(0, 0, 0, 0);
@@ -3688,7 +3800,23 @@ void optionscreen_render(UNUSED s32 updateRate) {
 
     set_text_font(ASSET_FONTS_FUNFONT);
 
+#ifdef DKR_PORT
+    if (sPortEraseChoice != 0) {
+        port_erase_render();
+        return;
+    }
+#endif
     while (gOptionMenuStrings[optionMenuTextIndex] != NULL) {
+#ifdef DKR_PORT
+        if (optionMenuTextIndex == OPTIONS_ERASE) {
+            gOptionMenuStrings[OPTIONS_ERASE] = port_erase_text(0); // the language may have changed
+        }
+        if (optionMenuTextIndex == gMenuCurIndex) {
+            arrowY = yPos;
+        }
+        highlight = 0; // has an arrow instead
+        width = MAX(width, get_text_width(gOptionMenuStrings[optionMenuTextIndex], 0, ASSET_FONTS_FUNFONT));
+#else
         if (optionMenuTextIndex == gMenuCurIndex) {
             highlight = gOptionBlinkTimer * 8;
             if (gOptionBlinkTimer >= 32) {
@@ -3697,6 +3825,7 @@ void optionscreen_render(UNUSED s32 updateRate) {
         } else {
             highlight = 0;
         }
+#endif
         set_text_colour(255, 255, 255, highlight, 255);
         draw_text(&sMenuCurrDisplayList, POS_CENTRED, yPos, gOptionMenuStrings[optionMenuTextIndex],
                   ALIGN_MIDDLE_CENTER);
@@ -3704,6 +3833,9 @@ void optionscreen_render(UNUSED s32 updateRate) {
         optionMenuTextIndex++;
         yPos += 28;
     }
+#ifdef DKR_PORT
+    port_menu_arrow(width, arrowY, 255);
+#endif
 }
 
 /**
@@ -3742,6 +3874,19 @@ s32 menu_options_loop(s32 updateRate) {
             analogueY += gControllersYAxisDirection[i];
         }
     }
+#ifdef DKR_PORT
+    if (sPortEraseChoice != 0) {
+        port_erase_input(buttonsPressed, analogueY);
+        gIgnorePlayerInputTime = 0;
+        return MENU_RESULT_CONTINUE;
+    }
+    if ((buttonsPressed & (A_BUTTON | START_BUTTON)) && gMenuCurIndex == OPTIONS_ERASE) {
+        sPortEraseChoice = 2;
+        sound_play(SOUND_SELECT2, NULL);
+        gIgnorePlayerInputTime = 0;
+        return MENU_RESULT_CONTINUE;
+    }
+#endif
     if ((buttonsPressed & B_BUTTON) || ((buttonsPressed & (A_BUTTON | START_BUTTON)) && gMenuCurIndex == 5)) {
         // Leave the option menu
         music_fade(-128);
@@ -3884,6 +4029,9 @@ void menu_audio_options_init(void) {
     } else {
         gAudioMenuStrings[6].text = NULL;
         gAudioMenuStrings[3].y = 192;
+#ifdef DKR_PORT
+        gAudioMenuStrings[0].y = 72;
+#endif
         gMenuStage = 4;
     }
 #if REGION != REGION_JP
@@ -3897,6 +4045,9 @@ void func_80084854(UNUSED s32 updateRate) {
     s32 yOffset;
     s32 j;
     s32 temp;
+#ifdef DKR_PORT
+    s32 width = 0;
+#endif
 
     temp = gMusicTestSongIndex;
 
@@ -3963,7 +4114,14 @@ void func_80084854(UNUSED s32 updateRate) {
     // Must be a for loop?
     for (; gAudioMenuStrings[j].text != NULL; j++) {
         set_text_font(gAudioMenuStrings[j].font);
+#ifdef DKR_PORT
+        if (gAudioMenuStrings[j].font == ASSET_FONTS_FUNFONT) {
+            width = MAX(width, get_text_width(gAudioMenuStrings[j].text, 0, ASSET_FONTS_FUNFONT));
+        }
+        if (0) { // has an arrow instead
+#else
         if (j == i) {
+#endif
             set_text_colour(255, 255, 255, temp, 255);
         } else {
             set_text_colour(gAudioMenuStrings[j].red, gAudioMenuStrings[j].green, gAudioMenuStrings[j].blue,
@@ -3972,6 +4130,9 @@ void func_80084854(UNUSED s32 updateRate) {
         draw_text(&sMenuCurrDisplayList, gAudioMenuStrings[j].x, gAudioMenuStrings[j].y, gAudioMenuStrings[j].text,
                   gAudioMenuStrings[j].alignmentFlags);
     }
+#ifdef DKR_PORT
+    port_menu_arrow(width, gAudioMenuStrings[i].y, 255);
+#endif
 }
 
 /**
@@ -6040,6 +6201,60 @@ void menu_magic_codes_init(void) {
  * Render the onscreen keyboard and selection options.
  * Also display the current input string, or a success/error message.
  */
+#ifdef DKR_PORT
+/* The letters are on the touch screen: together with the options they are too much for one screen. */
+void cheatmenu_render(UNUSED s32 updateRate) {
+    s32 i;
+    s32 y;
+    s32 width;
+    s32 entering = gOptionsMenuItemIndex == 5;
+    char *text;
+    u16 *cheatData = (*gCheatsAssetData) + 1;
+
+    set_text_background_colour(0, 0, 0, 0);
+    set_text_font(ASSET_FONTS_BIGFONT);
+    set_text_colour(0, 0, 0, 255, 128);
+    draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF + 1, 35, gMenuText[ASSET_MENU_TEXT_MAGICCODES],
+              ALIGN_MIDDLE_CENTER);
+    set_text_colour(255, 255, 255, 0, 255);
+    draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, 32, gMenuText[ASSET_MENU_TEXT_MAGICCODES], ALIGN_MIDDLE_CENTER);
+    bottom_keyboard(gCheatInput, entering ? gCheatInputCurrentRow : -1, gCheatInputCurrentColumn);
+
+    set_text_font(ASSET_FONTS_FUNFONT);
+    if (gMenuStage != CHEATMENU_CHOOSE) { // "CLEAR ALL CODES?", "OK", "CANCEL"
+        set_text_colour(255, 255, 255, 0, 255);
+        draw_text(&sMenuCurrDisplayList, POS_CENTRED, OPTIONS_TOP, gMenuText[148], ALIGN_MIDDLE_CENTER);
+        for (i = 1, width = 0; i < 3; i++) {
+            draw_text(&sMenuCurrDisplayList, POS_CENTRED, OPTIONS_TOP + OPTIONS_LINE * i, gMenuText[148 + i],
+                      ALIGN_MIDDLE_CENTER);
+            width = MAX(width, get_text_width(gMenuText[148 + i], 0, ASSET_FONTS_FUNFONT));
+        }
+        port_menu_arrow(width, OPTIONS_TOP + OPTIONS_LINE * gMenuStage, 255);
+    } else {
+        for (i = 0, y = OPTIONS_TOP, width = 0; gMagicCodeMenuStrings[i] != NULL; i++, y += OPTIONS_LINE) {
+            draw_text(&sMenuCurrDisplayList, POS_CENTRED, y, gMagicCodeMenuStrings[i], ALIGN_MIDDLE_CENTER);
+            width = MAX(width, get_text_width(gMagicCodeMenuStrings[i], 0, ASSET_FONTS_FUNFONT));
+        }
+        if (gOptionsMenuItemIndex < i) {
+            port_menu_arrow(width, OPTIONS_TOP + OPTIONS_LINE * gOptionsMenuItemIndex, 255);
+        }
+        text = NULL;
+        if (gOptionsMenuItemIndex == 4) {
+            text = gNewCheatID == -1 ? gMenuText[ASSET_MENU_TEXT_BADCODE] // "Sorry, the code was incorrect"
+                                     : &((char *) (*gCheatsAssetData))[cheatData[gNewCheatID + 1]];
+        } else if (gOptionsMenuItemIndex == 6) {
+            text = gMenuText[ASSET_MENU_TEXT_ALLCODESDELETED]; // "All cheats have been deleted"
+        }
+        if (text != NULL) {
+            set_text_colour(255, 255, 128, 128, 255);
+            draw_text(&sMenuCurrDisplayList, POS_CENTRED, y + 4, text, ALIGN_MIDDLE_CENTER);
+        }
+    }
+    if (get_filtered_cheats() & CHEAT_ROM_CHECKSUM) {
+        cheatmenu_checksum();
+    }
+}
+#else
 void cheatmenu_render(UNUSED s32 updateRate) {
     u16 *cheatData;
     s32 i, j;
@@ -6193,6 +6408,7 @@ void cheatmenu_render(UNUSED s32 updateRate) {
         cheatmenu_checksum();
     }
 }
+#endif
 
 /**
  * Handles the cheat code menu.
@@ -6500,12 +6716,24 @@ void menu_magic_codes_list_init(void) {
     } else {
         gNumOnscreenMagicCodes = 10;
     }
+#ifdef DKR_PORT
+    gNumOnscreenMagicCodes = 7; // the letters are not scaled down with the screen
+#endif
 }
 
 /**
  * Renders all registered cheat codes in a list, starting from the top.
  * Once it reaches the end, render the back button too.
  */
+#ifdef DKR_PORT
+#define CHEATLIST_LINE 22
+#define CHEATLIST_NAME_X 22 // the longest names need all the room
+#define CHEATLIST_ON_X 272
+#else
+#define CHEATLIST_LINE 16
+#define CHEATLIST_NAME_X 48
+#define CHEATLIST_ON_X 256
+#endif
 void cheatlist_render(UNUSED s32 updateRate) {
     s32 i;
     s32 alpha;
@@ -6530,6 +6758,9 @@ void cheatlist_render(UNUSED s32 updateRate) {
         }
     }
     yPos = 54;
+#ifdef DKR_PORT
+    yPos = 60;
+#endif
     alpha = gOptionBlinkTimer * 8;
     if (alpha >= 256) {
         alpha = 511 - alpha;
@@ -6537,11 +6768,18 @@ void cheatlist_render(UNUSED s32 updateRate) {
     set_text_font(ASSET_FONTS_FUNFONT);
     set_text_colour(255, 255, 255, 0, 255);
     for (i = gMenuStage, cheatData = (*gCheatsAssetData) + 1;
-         (i < gMenuStage + gNumOnscreenMagicCodes) && (i < numOfUnlockedCheats); i++, yPos += 16) {
+         (i < gMenuStage + gNumOnscreenMagicCodes) && (i < numOfUnlockedCheats); i++, yPos += CHEATLIST_LINE) {
+#ifdef DKR_PORT
+        if (i == gOptionsMenuItemIndex) {
+            port_art(&sMenuCurrDisplayList, gHudArtPointerSmall[0], 12, 16, 4, yPos - 3, 1.25f, 0xFFFFFFFF); // 1:1
+            rendermode_reset(&sMenuCurrDisplayList);
+        }
+#else
         if (i == gOptionsMenuItemIndex) {
             set_text_colour(255, 255, 255, alpha, 255);
         }
-        draw_text(&sMenuCurrDisplayList, 48, yPos,
+#endif
+        draw_text(&sMenuCurrDisplayList, CHEATLIST_NAME_X, yPos,
 #if VERSION == VERSION_79
                   (char *) (*gCheatsAssetData) + cheatData[(gUnlockedCheatIDs[i] * 3) + 2], ALIGN_TOP_LEFT);
 #elif VERSION == VERSION_80
@@ -6550,9 +6788,9 @@ void cheatlist_render(UNUSED s32 updateRate) {
                   (char *) (*gCheatsAssetData) + cheatData[(gUnlockedCheatIDs[i] * 2) + 1], ALIGN_TOP_LEFT);
 #endif
         if ((1 << gUnlockedCheatIDs[i]) & gActiveMagicCodes) {
-            draw_text(&sMenuCurrDisplayList, 256, yPos, gMenuText[ASSET_MENU_TEXT_ON], ALIGN_TOP_LEFT); // ON
+            draw_text(&sMenuCurrDisplayList, CHEATLIST_ON_X, yPos, gMenuText[ASSET_MENU_TEXT_ON], ALIGN_TOP_LEFT); // ON
         } else {
-            draw_text(&sMenuCurrDisplayList, 256, yPos, gMenuText[ASSET_MENU_TEXT_OFF], ALIGN_TOP_LEFT); // OFF
+            draw_text(&sMenuCurrDisplayList, CHEATLIST_ON_X, yPos, gMenuText[ASSET_MENU_TEXT_OFF], ALIGN_TOP_LEFT); // OFF
         }
         if (i == gOptionsMenuItemIndex) {
             set_text_colour(255, 255, 255, 0, 255);
@@ -6560,7 +6798,11 @@ void cheatlist_render(UNUSED s32 updateRate) {
     }
     if (i < gMenuStage + gNumOnscreenMagicCodes) {
         if (numOfUnlockedCheats == gOptionsMenuItemIndex) {
+#ifdef DKR_PORT
+            port_menu_arrow(get_text_width(gMenuText[ASSET_MENU_TEXT_RETURN], 0, ASSET_FONTS_FUNFONT), yPos + 9, 255);
+#else
             set_text_colour(255, 255, 255, alpha, 255);
+#endif
         }
         draw_text(&sMenuCurrDisplayList, POS_CENTRED, yPos, gMenuText[ASSET_MENU_TEXT_RETURN],
                   ALIGN_TOP_CENTER); // RETURN
@@ -7389,7 +7631,11 @@ void menu_game_select_init(void) {
     set_ghost_none();
     gOpacityDecayTimer = 1;
     menu_asset_load(67);
+#ifdef DKR_PORT
+    func_8007FFEC(4); // the wooden boxes, with that of Time Trials
+#else
     func_8007FFEC(3);
+#endif
 #if REGION != REGION_JP
     load_font(ASSET_FONTS_BIGFONT);
 #endif
@@ -7412,12 +7658,37 @@ void menu_game_select_init(void) {
         gMenuStage = 1;
     }
 
+#ifdef DKR_PORT
+    sPortHasTimeTrials = gNumberOfActivePlayers == 1;
+    if (sPortHasTimeTrials) {
+        i = gMenuStage * 2 + 2; // the box and the text of Tracks
+        bzero(sPortGameSelectElements, sizeof(sPortGameSelectElements));
+        bcopy(gGameSelectElements, sPortGameSelectElements, (i + 2) * sizeof(MenuElement));
+        bcopy(&gGameSelectElements[i], &sPortGameSelectElements[i + 2], 2 * sizeof(MenuElement));
+        sPortGameSelectElements[i + 3].t.asciiText = port_time_trials_text();
+        gGameSelectElements = sPortGameSelectElements;
+        gMenuStage++;
+    }
+#endif
     for (i = 0; i <= gMenuStage; i++) {
         // Fakematch? What's the (i ^ 0)?
         gGameSelectElements[((i ^ 0) * 2) + 2].t.texture = gMenuAssets[TEXTURE_SURFACE_BUTTON_WOOD];
 #ifdef DKR_PORT // letters are not scaled down with the screen, so the boxes need more space between them
-        gGameSelectElements[i * 2 + 3].middle = gMenuStage == 2 ? 84 + i * 56 : 100 + i * 64;
-        gGameSelectElements[i * 2 + 2].middle = 143 - gGameSelectElements[i * 2 + 3].middle;
+        if (gMenuStage == 3) {
+            gGameSelectElements[i * 2 + 3].middle = 76 + i * 46;
+            gGameSelectElements[i * 2 + 2].middle = 139 - gGameSelectElements[i * 2 + 3].middle;
+            gGameSelectElements[i * 2 + 2].details.texture.height = 36;
+        } else {
+            gGameSelectElements[i * 2 + 3].middle = gMenuStage == 2 ? 84 + i * 56 : 100 + i * 64;
+            gGameSelectElements[i * 2 + 2].middle = 143 - gGameSelectElements[i * 2 + 3].middle;
+        }
+        if (is_adventure_two_unlocked()) { // as wide as the widest text
+            gGameSelectElements[i * 2 + 2].center = -134;
+            gGameSelectElements[i * 2 + 2].details.texture.width = 268;
+        } else if (sPortHasTimeTrials) {
+            gGameSelectElements[i * 2 + 2].center = -112;
+            gGameSelectElements[i * 2 + 2].details.texture.width = 224;
+        }
 #endif
     }
 #if REGION == REGION_JP
@@ -7467,7 +7738,7 @@ void gameselect_render(UNUSED s32 updateRate) {
 #ifdef DKR_PORT
         i = gMenuCurIndex * 2 + 2;
         port_art(&sMenuCurrDisplayList, gHudArtPointer[0], 16, 24,
-                 SCREEN_WIDTH_HALF + gGameSelectElements[i].center - 24, gGameSelectElements[i + 1].middle - 13, 1.25f,
+                 SCREEN_WIDTH_HALF + gGameSelectElements[i].center - 22, gGameSelectElements[i + 1].middle - 13, 1.25f,
                  COLOUR_RGBA32(255, 255, 255, 255)); // 1:1
         rendermode_reset(&sMenuCurrDisplayList);
 #endif
@@ -7504,7 +7775,13 @@ s32 menu_game_select_loop(s32 updateRate) {
     }
     if (gMenuDelay > 30) {
         gameselect_free();
+#ifdef DKR_PORT
+        sPortTimeTrials = sPortHasTimeTrials && gMenuCurIndex == gMenuStage;
+        set_time_trial_enabled(FALSE); // until a track is chosen
+        if (gMenuCurIndex >= gMenuStage - sPortHasTimeTrials) {
+#else
         if (gMenuCurIndex == gMenuStage) {
+#endif
             music_change_on();
             gIsInTracksMode = TRUE;
             init_racer_headers();
@@ -7541,7 +7818,11 @@ s32 menu_game_select_loop(s32 updateRate) {
                 playerYDir += gControllersYAxisDirection[1];
             }
             if (playerInputs & (A_BUTTON | START_BUTTON)) {
+#ifdef DKR_PORT
+                if (gMenuCurIndex >= gMenuStage - sPortHasTimeTrials) {
+#else
                 if (gMenuCurIndex == gMenuStage) {
+#endif
                     music_fade(-128);
                 }
                 transition_begin(&sMenuTransitionFadeIn);
@@ -8355,6 +8636,12 @@ void menu_track_select_init(void) {
         gTracksMenuAdventureHighlightIndex = 0;
         gTitleScreenLoaded = FALSE;
     }
+#ifdef DKR_PORT
+    gTracksMenuTimeTrialHighlightIndex = sPortTimeTrials;
+    if (sPortTimeTrials && gTrackSelectCursorX > 3) { // the trophy race and the challenge
+        gTrackSelectCursorX = 3;
+    }
+#endif
     gTrackSelectViewPortX = fb_size();
     gTrackSelectViewportY = GET_VIDEO_HEIGHT(gTrackSelectViewPortX) & 0xFFFF;
     gTrackSelectViewPortX = GET_VIDEO_WIDTH(gTrackSelectViewPortX);
@@ -8901,6 +9188,11 @@ void trackmenu_render_2D(s32 x, s32 y, char *hubName, char *trackName, s32 rectO
     }
     menu_element_render(imageId);
     gTrackSelectWoodFrameHeightScale = 1.0f;
+#ifdef DKR_PORT
+    if (sPortTimeTrials && gTrackSelectCursorX == 3) {
+        arg8 &= ~(1 << 3); // nothing more to the right
+    }
+#endif
     for (i = 0; i < 4; i++) {
         if ((1 << i) & arg8) {
             texrect_draw(&sMenuCurrDisplayList, gMenuSelectionArrows[i], offsets[(i << 1)] + xTemp + 1,
@@ -9169,7 +9461,11 @@ void trackmenu_input(s32 updateRate) {
             if (gMenuStickX[PLAYER_MENU] < 0 && gTrackSelectCursorX > 0) {
                 gTrackSelectCursorX--;
             }
+#ifdef DKR_PORT
+            if (gMenuStickX[PLAYER_MENU] > 0 && gTrackSelectCursorX < (sPortTimeTrials ? 3 : 5)) {
+#else
             if (gMenuStickX[PLAYER_MENU] > 0 && gTrackSelectCursorX < 5) {
+#endif
                 gTrackSelectCursorX++;
             }
             if (gTrackSelectCursorY == 4 && gTrackSelectCursorX == 5) {
@@ -9237,7 +9533,7 @@ static void port_select_plate(s32 x, s32 y, s32 width, s32 height, u32 colour) {
 }
 
 /* A picture of one or more parts, around the column x. */
-static void port_select_picture(DrawTexture *picture, s32 x, s32 y, s32 scale, s32 opacity) {
+static void port_region_picture(s32 region, DrawTexture *picture, s32 x, s32 y, s32 scale, u32 colour) {
     HudItem item;
 
     for (; picture->texture != NULL; picture++) {
@@ -9246,9 +9542,13 @@ static void port_select_picture(DrawTexture *picture, s32 x, s32 y, s32 scale, s
         item.x = x - picture->texture->width * scale / 512;
         item.y = y + picture->yOffset * scale / 256;
         item.scale = scale;
-        item.colour = COLOUR_RGBA32(255, 255, 255, opacity);
-        bottom_hud(HUD_REGION_CHOICE, &item);
+        item.colour = colour;
+        bottom_hud(region, &item);
     }
+}
+
+static void port_select_picture(DrawTexture *picture, s32 x, s32 y, s32 scale, s32 opacity) {
+    port_region_picture(HUD_REGION_CHOICE, picture, x, y, scale, COLOUR_RGBA32(255, 255, 255, opacity));
 }
 
 static void port_select_title(DrawTexture *title, s32 x, s32 blink) {
@@ -9279,7 +9579,7 @@ static char *port_select_string(s32 which, char *text) {
     return strings[which];
 }
 
-static void port_select_time(s32 y, s32 minutes, s32 seconds, s32 hundredths, u32 colour) {
+static void port_select_time(s32 region, s32 x, s32 y, s32 minutes, s32 seconds, s32 hundredths, u32 colour) {
     static const s16 offsets[] = { 0, 12, 23, 33, 45, 56, 66, 78 };
     s32 digits[8];
     s32 i;
@@ -9298,11 +9598,11 @@ static void port_select_time(s32 y, s32 minutes, s32 seconds, s32 hundredths, u3
             return;
         }
         item.frame = i % 3 == 2 ? 0 : digits[i];
-        item.x = 108 + offsets[i];
+        item.x = x + offsets[i];
         item.y = i % 3 == 2 ? y - 1 : y - 3;
         item.scale = 256;
         item.colour = colour;
-        bottom_hud(HUD_REGION_RECORDS, &item);
+        bottom_hud(region, &item);
     }
 }
 
@@ -9312,12 +9612,12 @@ static void port_select_records(s32 mapID) {
     s32 row, y, frames, minutes, seconds, hundredths;
     char text[12];
 
-    for (row = 0, y = 27; row < 2; row++, y += 20) {
+    for (row = 0, y = 29; row < 2; row++, y += 20) {
         port_select_text(HUD_REGION_RECORDS, gMenuText[row == 0 ? ASSET_MENU_TEXT_BESTTIME : ASSET_MENU_TEXT_BESTLAP],
                          ASSET_FONTS_FUNFONT, FALSE, 25, y, COLOUR_RGBA32(255, 64, 64, 255), 96);
         frames = row == 0 ? settings->courseTimesPtr[vehicle][mapID] : settings->flapTimesPtr[vehicle][mapID];
         get_timestamp_from_frames(frames, &minutes, &seconds, &hundredths);
-        port_select_time(y, minutes, seconds, hundredths,
+        port_select_time(HUD_REGION_RECORDS, 108, y, minutes, seconds, hundredths,
                          row == 0 ? COLOUR_RGBA32(128, 255, 255, 255) : COLOUR_RGBA32(255, 192, 255, 255));
         bzero(text, sizeof(text));
         filename_decompress(row == 0 ? settings->courseInitialsPtr[vehicle][mapID] : settings->flapInitialsPtr[vehicle][mapID],
@@ -9351,17 +9651,6 @@ static void port_select_vehicles(s32 players, s32 available, s32 others) {
                                players == 1 ? x : player == 0 ? 94 : 162, players == 1 ? 64 : 48);
         }
     }
-}
-
-static void port_select_time_trial(void) {
-    s32 k;
-
-    port_select_title(gRaceSelectionTTTitleTexture, 128, TRUE);
-    for (k = 0; k < 2; k++) {
-        port_select_picture(gTrackSelectTTImage[k * 3 + (k == gTracksMenuTimeTrialHighlightIndex ? 1 : 2)], 54, 119 + k * 27,
-                            256, 255);
-    }
-    port_select_framed(gTrackSelectTTImage[gTracksMenuTimeTrialHighlightIndex * 3], 128, 64);
 }
 
 /* For winning the race, and for the silver coins. On the N64 they stand beside the best times. */
@@ -9581,12 +9870,8 @@ void trackmenu_setup_render(UNUSED s32 updateRate) {
 #ifdef DKR_PORT
             port_select_records(gTrackIdForPreview);
             if (gMenuStage != TRACKMENU_MIRROR) {
-                if (gNumberOfActivePlayers == 1 && gMenuStage > TRACKMENU_OPT_1) {
-                    port_select_time_trial();
-                } else {
-                    port_select_vehicles(gNumberOfActivePlayers, availableVehicleFlags,
-                                         settings->courseFlagsPtr[gTrackIdForPreview] & 2 ? 255 : 128);
-                }
+                port_select_vehicles(gNumberOfActivePlayers, availableVehicleFlags,
+                                     settings->courseFlagsPtr[gTrackIdForPreview] & 2 ? 255 : 128);
 #else
             set_text_font(ASSET_FONTS_FUNFONT);
             set_text_colour(255, 64, 64, 96, sMenuGuiOpacity);
@@ -10011,6 +10296,9 @@ void func_80092188(s32 updateRate) {
                         gMenuStage = 2;
                     } else {
                         gMenuStage = 1;
+#ifdef DKR_PORT
+                        gMenuStage = 2; // whether it is a time trial was decided in Game Select
+#endif
                     }
                     sound_play(SOUND_CAR_REV2, NULL);
                 }
@@ -10096,6 +10384,11 @@ void func_80092188(s32 updateRate) {
                 } else if (gNumberOfActivePlayers == 1) {
                     if (gMenuButtons[0] & B_BUTTON) {
                         gMenuStage = 1;
+#ifdef DKR_PORT
+                        gPlayerSelectConfirm[0] = 0;
+                        gNumberOfReadyPlayers = 0;
+                        gMenuStage = 0;
+#endif
                         menuBackedOut = TRUE;
                     }
                 } else if (gNumberOfActivePlayers == 2) {
@@ -11050,6 +11343,9 @@ void postrace_load(void) {
                 }
             }
             gPostRace.unk0_s32 = -1;
+#ifdef DKR_PORT
+            bottom_hud_reset(); // from the race's layout to that of the results
+#endif
             return;
         }
         menu_asset_load(temp_a0);
@@ -11087,6 +11383,147 @@ void postrace_music_fade(s32 updateRate) {
     }
 }
 
+#ifdef DKR_PORT
+#define POSTRACE_RAISE 10    // how much further up the race view is than on the N64
+#define POSTRACE_MIDDLE 192  // of the options below it
+#define POSTRACE_LINE(count) ((count) >= 5 ? 19 : 23)
+
+/* The results go to the touch screen, which leaves the place below the race view to the options. */
+static void port_results_time(s32 region, s32 x, s32 y, char *label, s32 labelX, s32 frames, s32 best, u32 colour) {
+    s32 minutes, seconds, hundredths;
+    s32 blink = gOptionBlinkTimer & 0x10;
+
+    port_select_text(region, label, ASSET_FONTS_FUNFONT, FALSE, labelX, y, COLOUR_RGBA32(255, 64, 64, 255), 96);
+    get_timestamp_from_frames(frames, &minutes, &seconds, &hundredths);
+    port_select_time(region, x, y, minutes, seconds, hundredths, best && blink ? 0xFFFFFFFF : colour);
+}
+
+static void port_results_times(Settings *settings) {
+    static char *laps[] = { "LAP 1", "LAP 2", "LAP 3" };
+    static char *labels[] = { NULL, NULL };
+    Racer *racer = &settings->racers[settings->timeTrialRacer];
+    s32 vehicle = *gPlayerSelectVehicle;
+    s32 best = settings->racers[PLAYER_ONE].best_times;
+    s32 i, isNew;
+    char text[12];
+
+    bottom_results_title("RESULTS");
+    port_region_picture(HUD_REGION_RESULT_TIMES, gRacerPortraits[racer->character], 46, 43, 256, 0xFFFFFFFF);
+    for (i = 0; i < 3; i++) {
+        port_results_time(HUD_REGION_RESULT_TIMES, 150, 46 + i * 19, laps[i], 88, racer->lap_times[i],
+                          best & (1 << i), COLOUR_RGBA32(255, 192, 255, 255));
+    }
+    port_results_time(HUD_REGION_RESULT_TIMES, 150, 108, gMenuText[ASSET_MENU_TEXT_OVERALLTIME], 22,
+                      racer->course_time, best & (1 << 7), COLOUR_RGBA32(128, 255, 255, 255));
+
+    labels[0] = gMenuText[ASSET_MENU_TEXT_BESTTIME];
+    labels[1] = gMenuText[ASSET_MENU_TEXT_BESTLAP];
+    for (i = 0; i < 2; i++) {
+        isNew = best & (i == 0 ? 1 << 7 : 0x7F);
+        port_results_time(HUD_REGION_RESULT_RECORDS, 114, 147 + i * 21, labels[i], 22,
+                          i == 0 ? settings->courseTimesPtr[vehicle][settings->courseId]
+                                 : settings->flapTimesPtr[vehicle][settings->courseId],
+                          isNew, i == 0 ? COLOUR_RGBA32(128, 255, 255, 255) : COLOUR_RGBA32(255, 192, 255, 255));
+        if (isNew && gMenuStage < POSTRACE_STAGE_ENTER_INITIALS) {
+            continue; // nobody has signed it yet
+        }
+        bzero(text, sizeof(text));
+        filename_decompress(i == 0 ? settings->courseInitialsPtr[vehicle][settings->courseId]
+                                   : settings->flapInitialsPtr[vehicle][settings->courseId],
+                            text, MAX_INITIALS_LENGTH);
+        port_select_text(HUD_REGION_RESULT_RECORDS, port_select_string(i, text), ASSET_FONTS_FUNFONT, TRUE, 222,
+                         147 + i * 21, COLOUR_RGBA32(255, 128, 255, 255), 96);
+    }
+}
+
+/* The finishing order, in two columns. */
+static void port_results_order(Settings *settings) {
+    static char *names[NUMBER_OF_CHARACTERS] = {
+        "KRUNCH", "BUMPER", "TIPTUP", "CONKER", "TIMBER", "BANJO", "DRUMSTICK", "PIPSY", "T.T.", "DIDDY",
+    };
+    s32 count = is_in_two_player_adventure() ? 6 : 8;
+    s32 i, j, x, y, player, dim;
+    HudItem item;
+
+    bottom_results_title(gMenuText[ASSET_MENU_TEXT_RACEORDER]);
+    for (i = 0; i < count; i++) {
+        x = i < count / 2 ? 14 : 128;
+        y = 30 + (i % (count / 2)) * (count == 8 ? 37 : 49) + (count == 8 ? 18 : 24);
+        for (j = 0; j < count; j++) {
+            if (settings->racers[j].starting_position != i) {
+                continue;
+            }
+            player = j == PLAYER_ONE || (j == PLAYER_TWO && is_in_two_player_adventure());
+            port_select_text(HUD_REGION_RESULT_ORDER, gRacePlacementsArray[i], ASSET_FONTS_FUNFONT, FALSE, x + 3, y,
+                             0xFFFFFFFF, 0);
+            port_region_picture(HUD_REGION_RESULT_ORDER, gRacerPortraits[settings->racers[j].character], x + 47, y - 14,
+                                180, 0xFFFFFFFF);
+            bzero(&item, sizeof(item));
+            item.text = names[settings->racers[j].character];
+            item.x = x + 64;
+            item.y = y + 3;
+            item.colour = player ? COLOUR_RGBA32(255, 255, 64, 255) : 0xFFFFFFFF;
+            bottom_hud(HUD_REGION_RESULT_ORDER, &item);
+            break;
+        }
+    }
+}
+
+/* The options, what they led to, or the question whether to quit. The selected line has an arrow. */
+static void port_postrace_options(s32 spacing) {
+    char *lines[8];
+    s32 count = 0;
+    s32 selected = -1;
+    s32 width = 0;
+    s32 i, y;
+
+    if (gTracksSaveGhost != 0) {
+        lines[count++] = gMenuText[ASSET_MENU_TEXT_PLEASEWAIT];
+    } else if (gPostRaceMessage != NULL) {
+        for (; count < gPostRaceLineCount && count < ARRAY_COUNT(lines); count++) {
+            lines[count] = gPostRaceMessage[count];
+        }
+    } else if (gMenuSubOption != 0) {
+        lines[count++] = gMenuText[ASSET_MENU_TEXT_QUITGAMETITLE];
+        lines[count++] = gMenuText[ASSET_MENU_TEXT_OK];
+        lines[count++] = gMenuText[ASSET_MENU_TEXT_CANCEL];
+        selected = gMenuSubOption;
+    } else {
+        for (; count < gResultOptionCount && count < ARRAY_COUNT(lines); count++) {
+            lines[count] = gResultOptionText[count];
+        }
+        selected = gMenuOption;
+        set_current_text_colour(7, 255, 255, 255, 0, 255);
+    }
+    y = 56 - (count - 1) * spacing / 2;
+    for (i = 0; i < count; i++) {
+        if (gMenuSubOption != 0 && i == 1) {
+            set_current_text_colour(7, 255, 255, 255, 0, 255);
+        }
+        if (selected >= 0 && !(gMenuSubOption != 0 && i == 0)) {
+            width = MAX(width, get_text_width(lines[i], 0, ASSET_FONTS_FUNFONT));
+        }
+        render_dialogue_text(7, POS_CENTRED, y + i * spacing, lines[i], 1, ALIGN_MIDDLE_CENTER);
+    }
+    if (selected >= 0) {
+        sPauseArrowX = SCREEN_WIDTH_HALF - width * 5 / 8 - 18; // letters are not scaled down with the screen
+        sPauseArrowY = POSTRACE_MIDDLE - 56 + y + selected * spacing;
+    }
+}
+
+static void port_results(Settings *settings) {
+    if (gNumberOfActivePlayers != 1 || gTrophyRaceWorldId != 0 || get_game_mode() != GAMEMODE_INGAME ||
+        gMenuStage == POSTRACE_STAGE_ENTER_INITIALS || (leveltable_type(settings->courseId) & RACETYPE_CHALLENGE)) {
+        return;
+    }
+    if (settings->display_times) {
+        port_results_times(settings);
+    } else {
+        port_results_order(settings);
+    }
+}
+#endif
+
 /**
  * Resizes the viewport when shrinking it down.
  * Renders race order, lap times and text options beneath.
@@ -11122,6 +11559,10 @@ void postrace_viewport(UNUSED s32 updateRate) {
             temp = var_s2;
             sp50 =
                 gTrackSelectViewportY - (((gTrackSelectViewPortHalfY - (gTrackSelectViewPortHalfY / 5)) * var_s0) / 60);
+#ifdef DKR_PORT
+            temp = var_s2 -= POSTRACE_RAISE * var_s0 / 60;
+            sp50 -= POSTRACE_RAISE * var_s0 / 60;
+#endif
             var_v0 = (var_s0 * 80) / 60;
             viewport_menu_set(0, var_v0, temp, SCREEN_WIDTH - var_v0, sp50);
             gMenuImages[4].trans.x_position = 0.0f;
@@ -11211,10 +11652,18 @@ void postrace_viewport(UNUSED s32 updateRate) {
             if (osTvType == OS_TV_TYPE_PAL) {
                 var_s0 = 218;
             }
+#ifdef DKR_PORT
+            sp50 = POSTRACE_LINE(gMenuSubOption != 0 ? 3 : gPostRaceMessage != NULL ? gPostRaceLineCount : gResultOptionCount);
+            set_current_dialogue_box_coords(7, 0, POSTRACE_MIDDLE - 56, SCREEN_WIDTH, POSTRACE_MIDDLE + 56);
+#else
             set_current_dialogue_box_coords(7, 0, var_s0 - var_s2 - var_v0 - 4, SCREEN_WIDTH,
                                             var_s0 + var_s2 + var_v0 + 4);
+#endif
             set_current_dialogue_background_colour(7, 64, 64, 255, 0);
             set_current_text_colour(7, 255, 0, 255, 64, 255);
+#ifdef DKR_PORT
+            port_postrace_options(sp50);
+#else
             if (gTracksSaveGhost != 0) {
                 render_dialogue_text(7, POS_CENTRED, 12, gMenuText[ASSET_MENU_TEXT_PLEASEWAIT], 1, ALIGN_MIDDLE_CENTER);
             } else if (gPostRaceMessage != NULL) {
@@ -11255,6 +11704,7 @@ void postrace_viewport(UNUSED s32 updateRate) {
                     }
                 }
             }
+#endif
             open_dialogue_box(7);
             break;
     }
@@ -11348,12 +11798,20 @@ s32 menu_postrace(Gfx **dList, Mtx **matrices, Vertex **vertices, s32 updateRate
     if (is_in_two_player_adventure()) {
         numPlayers = 2;
     }
+#ifdef DKR_PORT
+    if (has_ghost_to_save()) {
+        timetrial_save_player_ghost(PLAYER_ONE); // the fastest one is kept without asking
+        set_ghost_none();                        // and is loaded again for the next race
+    }
+#endif
     if (gPostRace1Player) {
+#ifndef DKR_PORT
         if (has_ghost_to_save()) {
             gResultOptionText[gResultOptionCount - 1] = gMenuText[ASSET_MENU_TEXT_SAVEGHOST];
             gResultOptionText[gResultOptionCount] = gMenuText[ASSET_MENU_TEXT_QUIT];
             gResultOptionCount++;
         }
+#endif
         gPostRace1Player = FALSE;
     }
     postrace_load();
@@ -11361,6 +11819,9 @@ s32 menu_postrace(Gfx **dList, Mtx **matrices, Vertex **vertices, s32 updateRate
     if (gMenuDelay < 20 && gPostraceFinishState == 0) {
         if (gPostRace.unk0_s32 < 0) {
             postrace_viewport(updateRate);
+#ifdef DKR_PORT
+            port_results(settings);
+#endif
         }
     } else {
         bgdraw_texture_init(NULL, NULL, 0);
@@ -11385,9 +11846,21 @@ s32 menu_postrace(Gfx **dList, Mtx **matrices, Vertex **vertices, s32 updateRate
                                   SCREEN_HEIGHT, (gTrackSelectViewPortHalfY / 5) + gTrackSelectViewPortHalfY);
                 gMenuImages[4].trans.x_position = 0.0f;
                 gMenuImages[4].trans.y_position = 36.0f;
+#ifdef DKR_PORT
+                gMenuImages[4].trans.y_position += POSTRACE_RAISE;
+                viewport_menu_set(0, 80, gTrackSelectViewPortHalfY - ((gTrackSelectViewPortHalfY * 4) / 5) - POSTRACE_RAISE,
+                                  SCREEN_HEIGHT, (gTrackSelectViewPortHalfY / 5) + gTrackSelectViewPortHalfY - POSTRACE_RAISE);
+#endif
                 gMenuImages[4].trans.scale = sMenuImageProperties[4].trans.scale;
                 if (leveltable_type(settings->courseId) & RACETYPE_CHALLENGE) {
                     gMenuStage = POSTRACE_STAGE_OPTIONS;
+#ifdef DKR_PORT // the results are on the touch screen; new records are first shown, then signed
+                } else if (!settings->display_times || settings->racers[PLAYER_ONE].best_times == 0) {
+                    gMenuStage = POSTRACE_STAGE_OPTIONS;
+                } else if (settings->display_times) {
+                    postrace_offsets(sPortRecordElements, 0.5f, 3.0f, 0.5f, textOffsetY, timeOffsetY);
+                    gMenuStage = POSTRACE_STAGE_RACE_TIMES;
+#endif
                 } else if (!settings->display_times) {
                     postrace_offsets(gRaceOrderMenuElements, 0.5f, 15.0f, 0.5f, textOffsetY, timeOffsetY);
                     gMenuStage = POSTRACE_STAGE_RACE_ORDER;
@@ -11454,8 +11927,12 @@ s32 menu_postrace(Gfx **dList, Mtx **matrices, Vertex **vertices, s32 updateRate
                     filename_decompress(settings->courseInitialsPtr[*gPlayerSelectVehicle][settings->courseId],
                                         gCourseInitials, MAX_INITIALS_LENGTH);
                 }
+#ifdef DKR_PORT
+                gMenuStage = POSTRACE_STAGE_OPTIONS;
+#else
                 postrace_offsets(gRecordTimesMenuElements, 0.5f, 15.0f, 0.5f, textOffsetY, timeOffsetY);
                 gMenuStage = POSTRACE_STAGE_RACE_RECORDS;
+#endif
             }
             break;
         case POSTRACE_STAGE_RACE_RECORDS:
@@ -11646,6 +12123,9 @@ void postrace_free(void) {
     s32 headerWorldTex;
     LevelHeader *header;
 
+#ifdef DKR_PORT
+    bottom_hud_reset(); // it refers to the pictures that are freed here
+#endif
     header = level_header();
     menu_assetgroup_free(gRaceResultsObjectIndices);
     headerWorldTex = header->world - 1;

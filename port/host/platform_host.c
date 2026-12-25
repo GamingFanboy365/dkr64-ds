@@ -21,12 +21,12 @@
 #include <string.h>
 #include <unistd.h>
 
-#define EEPROM_BYTES 512
 
 void debug_hook(unsigned frame, uint16_t *buttons, int8_t *stick_x, int8_t *stick_y);
 static FILE *sAssets;
 static uint32_t sVblank, sLastVblank = 600;
-static uint8_t sEeprom[EEPROM_BYTES];
+static uint8_t sEeprom[PLAT_SAVE_BYTES];
+static size_t sSaveBytes = PLAT_EEPROM_BYTES; /* length of the file */
 static int sSavePending;
 
 static void crash(int sig) {
@@ -64,8 +64,11 @@ void plat_init(void) {
     if ((s = getenv("DKR_EEPROM")) != NULL) {
         FILE *f = fopen(s, "rb");
         if (f != NULL) {
-            if (fread(sEeprom, 1, sizeof(sEeprom), f) != sizeof(sEeprom)) {
+            size_t n = fread(sEeprom, 1, sizeof(sEeprom), f);
+            if (n < PLAT_EEPROM_BYTES) {
                 plat_log("short save file\n");
+            } else {
+                sSaveBytes = n;
             }
             fclose(f);
         }
@@ -153,6 +156,9 @@ void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size) {
     if (memcmp(sEeprom + offset, src, size) != 0) {
         memcpy(sEeprom + offset, src, size);
         sSavePending = getenv("DKR_EEPROM") != NULL;
+        if (offset + size > sSaveBytes) {
+            sSaveBytes = (offset + size + 511) / 512 * 512;
+        }
     }
 }
 
@@ -169,7 +175,7 @@ int plat_save_flush(void) {
     if (f == NULL) {
         return 0;
     }
-    int ok = fwrite(sEeprom, 1, sizeof(sEeprom), f) == sizeof(sEeprom);
+    int ok = fwrite(sEeprom, 1, sSaveBytes, f) == sSaveBytes;
     plat_log("saved in vertical blank %u\n", sVblank);
     return fclose(f) == 0 && ok;
 }

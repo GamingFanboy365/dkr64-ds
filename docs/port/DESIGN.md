@@ -28,6 +28,12 @@ for game code on ARM, and unsigned plain `char` on both.
 * Before a race the bottom screen holds the best times, the vehicles, T.T. and the balloons, on a background of its own
   (`port_select_*()` in `game/src/menu.c`). The track's name is in the middle of the top screen and moves up for the menus that
   remain there.
+* After a race in Tracks or Time Trials the times are on the bottom screen (`port_results()`); the choices stay on the top
+  screen. Magic Codes has its letters on the bottom screen.
+* The selected line of a menu has a red arrow instead of the N64's glow.
+* Time Trials has an entry of its own in Game Select, instead of a switch on the page of each track. The fastest ghost is
+  kept without asking, for every track and vehicle, in the save file (`port/common/ghosts.c`). There is no Controller Pak,
+  so Save Options is gone; see [Save data](dsi.md#save-data).
 * Assets are converted at build time from the user's own ROM: every multi-byte field becomes little-endian, so game code
   reads its structs directly. The bank table keeps its layout. Compressed entries stay rzip (size, `09`, raw deflate).
   Texture *pixels* stay in N64 byte order; only the 0x20-byte headers are swapped. `game` never sees big-endian data.

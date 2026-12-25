@@ -58,8 +58,11 @@ Saving
 - [ ] Collect a golden balloon on Timber's Island: "Saving... Do not turn off the power." appears at the bottom of the top screen. Once it is
       gone, turn the console off and on: the balloon still counts
 - [ ] Start an adventure, win a race, turn the console off and on: the balloon is still there
-- [ ] `dkr64ds.sav` is on the card, 512 bytes long
+- [ ] `dkr64ds.sav` is on the card: 512 bytes long, and longer after the first time trial
 - [ ] Best times are kept as well
+- [ ] Finish a track in Time Trials, turn the console off and on, and start the same track with the same vehicle again: your
+      ghost drives along
+- [ ] "Erase" in the file selection empties that game only; "Erase Best Times" in the options clears the times and the ghosts
 
 Endurance
 
