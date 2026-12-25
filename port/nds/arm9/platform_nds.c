@@ -55,7 +55,7 @@ static const struct {
  * lie next to each other, and reload what the previous level used. */
 #define BLOCK_BYTES 16384
 #ifndef NDS_ASSET_CACHE_KB
-#define NDS_ASSET_CACHE_KB 4096
+#define NDS_ASSET_CACHE_KB 5120
 #endif
 #define MAX_BLOCKS (NDS_ASSET_CACHE_KB / (BLOCK_BYTES / 1024))
 #define MAX_FILE_BLOCKS 2048

@@ -103,6 +103,7 @@ void music_sequence_stop(ALCSPlayer *seqPlayer);
 void sound_reverb_set(u8 setting);
 void func_80063A90(ALCSPlayer *seqp, u8 channel);
 void sound_volume_set_relative(u16 soundID, SoundHandle soundHandle, u8 volume);
+void port_music_prepare(u8 seqID);
 void music_sequence_init(ALCSPlayer *seqp, void *sequence, u8 *seqID, ALCSeq *seq);
 void sound_play(u16 soundID, SoundHandle* handlePtr);
 f32 music_animation_fraction(void);

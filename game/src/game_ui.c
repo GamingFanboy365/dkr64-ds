@@ -338,6 +338,10 @@ static f32 sPortShiftY;
 static s32 port_hud_exact(Object_Racer *racer);
 static void port_hud_laps(s32 lap, s32 laps);
 static void port_hud_place(s32 place, f32 scale);
+static void port_hud_words_prepare(void);
+static s32 port_hud_before_race(void);
+static s32 port_hud_word(s32 spriteID);
+static u8 sPortWordsReady; // see port_hud_words_prepare()
 #define PORT_HUD_COLOUR(r, g, b, a) sPortHudColour = COLOUR_RGBA32((r), (g), (b), (a))
 #endif
 
@@ -350,6 +354,9 @@ void hud_init(UNUSED s32 viewportCount) {
     s32 playerCount;
 
     gHUDNumPlayers = cam_get_viewport_layout();
+#ifdef DKR_PORT
+    sPortWordsReady = FALSE;
+#endif
     gNumActivePlayers = cam_set_layout(gHUDNumPlayers);
     gHudSettings = get_settings();
     gHudSilverCoinRace = check_if_silver_coin_race();
@@ -934,6 +941,9 @@ void hud_render_player(Gfx **dList, Mtx **mtx, Vertex **vertexList, Object *obj,
                 if (port_hud_exact(racer)) {
                     gDkrPortText(gHudDL++, 256, 0, 0, 0); // a texel per pixel, a unit per pixel
                 }
+#endif
+#ifdef DKR_PORT
+                port_hud_words_prepare();
 #endif
                 countdown = get_race_countdown() >> 1;
                 if (is_in_time_trial()) {
@@ -3846,6 +3856,11 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
 
     for (i = 0; i < gAssetHudElementIdsCount; i++) {
         if (gAssetHudElements->entry[i] && i != 40) {
+#ifdef DKR_PORT
+            if (sPortWordsReady && port_hud_word(i)) {
+                continue; // stays until the race is over
+            }
+#endif
             if (++gAssetHudElementStaleCounter[i] > 60) {
                 if ((gAssetHudElementIds[i] & ASSET_MASK_TEXTURE) == ASSET_MASK_TEXTURE) {
                     tex_free((TextureHeader *) gAssetHudElements->entry[i]);
@@ -4063,15 +4078,19 @@ void hud_render_general(Gfx **dList, Mtx **mtx, Vertex **vtx, s32 updateRate) {
         }
     }
 #ifdef DKR_PORT
-    if (!check_if_showing_cutscene_camera() && !sp113) {
+    if ((!check_if_showing_cutscene_camera() || port_hud_before_race()) && !sp113) {
         port_hud_standings(updateRate);
     } else if (sp113 && gHUDNumPlayers == ONE_PLAYER && !check_if_showing_cutscene_camera() && bottom_hud_keep() &&
                is_in_time_trial()) {
         port_hud_lap_times(); // now with the last one
     }
 #endif
+#ifdef DKR_PORT
+    if ((check_if_showing_cutscene_camera() && !port_hud_before_race()) || sp113) {
+#else
     if ((gHUDNumPlayers == THREE_PLAYERS && is_postrace_viewport_active()) || check_if_showing_cutscene_camera() ||
         sp113) {
+#endif
         goto test;
     } else if (gHudToggleSettings[gHUDNumPlayers] != 1) {
     test:
@@ -4418,6 +4437,40 @@ static s32 port_hud_word(s32 spriteID) {
             return gHUDNumPlayers == ONE_PLAYER;
     }
     return FALSE;
+}
+
+static s32 port_hud_is_race(void) {
+    s32 type = level_type();
+    return (type & RACETYPE_CHALLENGE) || type == RACETYPE_DEFAULT || type == RACETYPE_HORSESHOE_GULCH ||
+           type == RACETYPE_BOSS;
+}
+
+/* From the first, black frame until the HUD has slid in. The touch screen shows everything from then on, for it takes a while
+ * to draw. */
+static s32 port_hud_before_race(void) {
+    return gHUDNumPlayers == ONE_PLAYER && !gHudRaceStart && port_hud_is_race();
+}
+
+/* Reading the large words from the card and converting them takes longer than a frame. So this is done in the first frame of
+ * a race, when the screen is still black, and not when GET READY, GO! or LAP 2 appears. Draws them outside of the screen. */
+static void port_hud_words_prepare(void) {
+    HudElement word;
+    s32 i;
+
+    if (sPortWordsReady || gHUDNumPlayers != ONE_PLAYER || !port_hud_is_race()) {
+        return;
+    }
+    sPortWordsReady = TRUE;
+    port_music_prepare(level_header()->music); // starts shortly after GO!
+    bzero(&word, sizeof(word));
+    word.scale = 1.0f;
+    for (i = 0; i < gAssetHudElementIdsCount; i++) {
+        if (port_hud_word(i)) {
+            word.spriteID = i;
+            word.pos.x = -1000.0f;
+            hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &word);
+        }
+    }
 }
 #endif
 

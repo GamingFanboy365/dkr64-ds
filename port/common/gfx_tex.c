@@ -201,19 +201,30 @@ typedef struct {
 } Box;
 
 static void measure(Box *b) {
-    int lo[3] = { 31, 31, 31 }, hi[3] = { 0, 0, 0 };
-    b->weight = 0;
-    b->range = 0;
-    for (int i = b->start; i < b->start + b->len; i++) {
-        b->weight += colors[i].count;
-        for (int k = 0; k < 3; k++) {
-            int v = colors[i].c >> (5 * k) & 31;
-            if (v < lo[k]) lo[k] = v;
-            if (v > hi[k]) hi[k] = v;
-        }
+    unsigned r0 = 0x1F, g0 = 0x3E0, b0 = 0x7C00, r1 = 0, g1 = 0, b1 = 0;
+    uint32_t weight = 0;
+    for (const Color *p = colors + b->start, *end = p + b->len; p < end; p++) {
+        unsigned c = p->c, v = c & 0x1F;
+        weight += p->count;
+        if (v < r0) r0 = v;
+        if (v > r1) r1 = v;
+        v = c & 0x3E0;
+        if (v < g0) g0 = v;
+        if (v > g1) g1 = v;
+        v = c & 0x7C00;
+        if (v < b0) b0 = v;
+        if (v > b1) b1 = v;
     }
-    for (int k = 0; k < 3; k++)
-        if (hi[k] - lo[k] > b->range) b->range = hi[k] - lo[k], b->shift = 5 * k;
+    b->weight = weight;
+    r1 -= r0, g1 = (g1 - g0) >> 5, b1 = (b1 - b0) >> 10;
+    b->range = r1, b->shift = 0;
+    if (g1 > b->range) b->range = g1, b->shift = 5;
+    if (b1 > b->range) b->range = b1, b->shift = 10;
+}
+
+/* The order in which boxes are cut: the highest score first, then the lowest number. At most 8192 * 31 * 31 << 8. */
+static uint32_t box_key(const Box *b, int number) {
+    return (b->weight * b->range * b->range) << 8 | (255 - number);
 }
 
 /* Reduces the colour list to at most `max` (median cut), fills the palette and makes color_index map to palette
@@ -221,6 +232,7 @@ static void measure(Box *b) {
 static int make_palette(int num, int max, uint16_t *pal) {
     static Box box[256];
     static GX_FAR_BSS Color sorted[MAX_TEXELS];
+    uint32_t heap[257]; /* from 1 on, the largest key first */
     int boxes = 1;
     if (num <= max) {
         for (int i = 0; i < num; i++) pal[i] = colors[i].c;
@@ -229,30 +241,44 @@ static int make_palette(int num, int max, uint16_t *pal) {
     box[0].start = 0;
     box[0].len = num;
     measure(&box[0]);
+    heap[1] = box_key(&box[0], 0);
     while (boxes < max) {
-        int best = -1;
-        uint32_t score = 0;
-        for (int i = 0; i < boxes; i++) {
-            uint32_t s = box[i].weight * box[i].range * box[i].range; /* at most 8192 * 31 * 31 */
-            if (s > score) score = s, best = i;
-        }
-        if (best < 0) break;
+        if (heap[1] < 256) break; /* score 0: every box has a single colour */
         /* counting sort along the widest channel, then cut where half of the texels are */
-        Box *b = &box[best], *c = &box[boxes++];
+        int number = 255 - (heap[1] & 255), len, shift;
+        Box *b = &box[number], *c = &box[boxes];
         Color *list = colors + b->start;
-        int at[33] = { 0 };
-        for (int i = 0; i < b->len; i++) at[(list[i].c >> b->shift & 31) + 1]++;
-        for (int i = 0; i < 32; i++) at[i + 1] += at[i];
-        for (int i = 0; i < b->len; i++) sorted[at[list[i].c >> b->shift & 31]++] = list[i];
-        memcpy(list, sorted, b->len * sizeof *sorted);
-        uint32_t sum = list[0].count;
+        len = b->len, shift = b->shift;
+        if (len > 2) {
+            uint16_t at[33] = { 0 };
+            for (int i = 0; i < len; i++) at[(list[i].c >> shift & 31) + 1]++;
+            for (int i = 0, sum = 0; i < 32; i++) at[i] = sum += at[i];
+            for (int i = 0; i < len; i++) sorted[at[list[i].c >> shift & 31]++] = list[i];
+            memcpy(list, sorted, len * sizeof *sorted);
+        } else if ((list[0].c >> shift & 31) > (list[1].c >> shift & 31)) {
+            Color swap = list[0];
+            list[0] = list[1], list[1] = swap;
+        }
+        uint32_t sum = list[0].count, half = b->weight / 2;
         int cut = 1;
-        while (cut < b->len - 1 && sum + list[cut].count / 2 < b->weight / 2) sum += list[cut++].count;
+        while (cut < len - 1 && sum + list[cut].count / 2 < half) sum += list[cut++].count;
         c->start = b->start + cut;
-        c->len = b->len - cut;
+        c->len = len - cut;
         b->len = cut;
         measure(b);
         measure(c);
+        /* the cut box moves down, the new one up from the end */
+        uint32_t key = box_key(b, number);
+        int at = 1;
+        for (int child; (child = at * 2) <= boxes; at = child) {
+            if (child < boxes && heap[child + 1] > heap[child]) child++;
+            if (heap[child] <= key) break;
+            heap[at] = heap[child];
+        }
+        heap[at] = key;
+        key = box_key(c, boxes);
+        for (at = ++boxes; at > 1 && heap[at / 2] < key; at /= 2) heap[at] = heap[at / 2];
+        heap[at] = key;
     }
     for (int i = 0; i < boxes; i++) {
         uint32_t c[3] = { 0, 0, 0 }, w = box[i].weight;
@@ -271,6 +297,102 @@ static int log2_size(int n) {
     return s;
 }
 
+static uint32_t texture_flags(const TexDesc *d, int wrap_s, int wrap_t, int cw, int ch, int clear, int format) {
+    uint32_t flags = GX_TEX_SIZE_S(log2_size(cw)) | GX_TEX_SIZE_T(log2_size(ch)) | GX_TEX_FORMAT(format);
+    if (clear) flags |= GX_TEX_COLOR0_CLEAR;
+    /* a size below 8 is unfolded, mirroring included */
+    if (wrap_s) flags |= GX_TEX_REPEAT_S | (d->cm_s & 1 && cw >= 8 ? GX_TEX_FLIP_S : 0);
+    if (wrap_t) flags |= GX_TEX_REPEAT_T | (d->cm_t & 1 && ch >= 8 ? GX_TEX_FLIP_T : 0);
+    return flags;
+}
+
+/* convert() for 16 bit colours as they are, which is what most textures have: the same result in a fraction of the time.
+ * Textures are converted when they are first drawn, so this decides how long the game stops then. Returns 0 without memory
+ * and -1 if the texture needs convert(). */
+static int convert_rgba16(TexEntry *e, int cw, int ch, int wrap_s, int wrap_t) {
+    static GX_FAR_BSS uint16_t direct[MAX_TEXELS]; /* BGR555, with bit 15 for a transparent texel */
+    const TexDesc *d = &e->d;
+    int w = d->w + 1, h = d->h + 1, n = cw * ch, num = 0, clear = 0;
+    uint16_t *out = direct;
+    if ((uintptr_t) d->img & 1 || d->stride & 1) return -1;
+    for (int y = 0; y < ch; y++) {
+        const uint16_t *line = (const uint16_t *) (d->img + (y < h ? y : h - 1) * d->stride);
+        int flip = y & 1 && d->swapped ? 2 : 0;
+        for (int x = 0; x < cw; x++) {
+            unsigned v = line[(x < w ? x : w - 1) ^ flip];
+            v = (v << 8 | v >> 8) & 0xFFFF;
+            unsigned c = v >> 11 | (v >> 1 & 0x3E0) | (v & 0x3E) << 9;
+            if (!(v & 1)) {
+                clear++;
+                *out++ = c | 0x8000;
+                continue;
+            }
+            *out++ = c;
+            int at = color_index[c];
+            if (at) {
+                colors[at - 1].count++;
+            } else {
+                colors[num].c = c;
+                colors[num].count = 1;
+                color_index[c] = ++num;
+            }
+        }
+    }
+    int count = num;
+    if (clear && e->variant & TEXV_OPAQUE) {
+        for (int i = 0; i < count; i++) color_index[colors[i].c] = 0;
+        return -1;
+    }
+    gfx_stats.tex_conversions++;
+    uint32_t sum[3] = { 0, 0, 0 }, visible = clear < n ? n - clear : 1;
+    for (int i = 0; i < num; i++) {
+        for (int k = 0; k < 3; k++) {
+            int v = colors[i].c >> (5 * k) & 31;
+            sum[k] += (v << 3 | v >> 2) * colors[i].count;
+        }
+    }
+    e->average = sum[0] / visible >> 3 | sum[1] / visible >> 3 << 5 | sum[2] / visible >> 3 << 10;
+    e->has_alpha = clear != 0;
+    e->ramp = 0;
+    int spare = clear != 0; /* index 0 is transparent */
+    int format = num + spare <= 4 ? GX_FMT_PAL4 : num + spare <= 16 ? GX_FMT_PAL16 : GX_FMT_PAL256;
+    uint16_t pal[256];
+    num = make_palette(num, 256 - spare, pal + spare) + spare;
+    if (spare) pal[0] = 0;
+    int bits = format == GX_FMT_PAL4 ? 2 : format == GX_FMT_PAL16 ? 4 : 8, sw = 8 << log2_size(cw), sh = 8 << log2_size(ch);
+    e->tex_size = (sw * sh * bits / 8 + 3) & ~3;
+    e->pal_size = (num * 2 + 3) & ~3;
+    e->data = malloc(e->tex_size + e->pal_size);
+    if (e->data) {
+        uint8_t *to = e->data;
+        for (int y = 0; y < sh; y++) {
+            int sy = y < ch ? y : wrap_t ? y % ch : ch - 1, acc = 0, have = 0;
+            if (y >= ch && (d->cm_t & 1) && wrap_t && (y / ch & 1)) sy = ch - 1 - sy;
+            const uint16_t *line = direct + sy * cw;
+            for (int x = 0; x < sw; x++) {
+                int sx = x;
+                if (x >= cw) {
+                    sx = wrap_s ? x % cw : cw - 1;
+                    if ((d->cm_s & 1) && wrap_s && (x / cw & 1)) sx = cw - 1 - sx;
+                }
+                unsigned c = line[sx];
+                int v = c & 0x8000 ? 0 : color_index[c] - 1 + spare;
+                if (bits == 8) {
+                    *to++ = v;
+                    continue;
+                }
+                acc |= v << have;
+                have += bits;
+                if (have == 8) *to++ = acc, acc = have = 0;
+            }
+        }
+        memcpy(e->data + e->tex_size, pal, num * 2);
+        e->teximage = texture_flags(d, wrap_s, wrap_t, cw, ch, spare, format);
+    }
+    for (int i = 0; i < count; i++) color_index[colors[i].c] = 0;
+    return e->data != NULL;
+}
+
 /* Fills in everything of the entry that depends on the texels. */
 static int convert(TexEntry *e) {
     const TexDesc *d = &e->d;
@@ -278,6 +400,10 @@ static int convert(TexEntry *e) {
     int wrap_s = d->mask_s && !(d->cm_s & 2) && !(variant & TEXV_SCREEN);
     int wrap_t = d->mask_t && !(d->cm_t & 2) && !(variant & TEXV_SCREEN);
     int cw = wrap_s ? 1 << d->mask_s : w, ch = wrap_t ? 1 << d->mask_t : h;
+    if (d->fmt == 0 && d->siz == 2 && !(variant & (TEXV_SCREEN | TEXV_WHITE))) {
+        int done = convert_rgba16(e, cw, ch, wrap_s, wrap_t);
+        if (done >= 0) return done;
+    }
     gfx_stats.tex_conversions++;
     decode(d, cw, ch);
     int intensity = tex_is_intensity(d);
@@ -362,12 +488,9 @@ static int convert(TexEntry *e) {
             }
         }
         memcpy(e->data + e->tex_size, pal, num * 2);
-        e->teximage = GX_TEX_SIZE_S(ls) | GX_TEX_SIZE_T(lt) | GX_TEX_FORMAT(format);
-        if (use_alpha && !e->ramp && (format == GX_FMT_PAL4 || format == GX_FMT_PAL16 || format == GX_FMT_PAL256))
-            e->teximage |= GX_TEX_COLOR0_CLEAR;
-        /* a size below 8 was unfolded above, mirroring included */
-        if (wrap_s) e->teximage |= GX_TEX_REPEAT_S | (d->cm_s & 1 && cw >= 8 ? GX_TEX_FLIP_S : 0);
-        if (wrap_t) e->teximage |= GX_TEX_REPEAT_T | (d->cm_t & 1 && ch >= 8 ? GX_TEX_FLIP_T : 0);
+        e->teximage = texture_flags(d, wrap_s, wrap_t, cw, ch,
+                                    use_alpha && !e->ramp && (format == GX_FMT_PAL4 || format == GX_FMT_PAL16 || format == GX_FMT_PAL256),
+                                    format);
     }
     if (!intensity)
         for (int i = 0; i < n; i++) color_index[to555(texels[i])] = 0;

@@ -1032,6 +1032,22 @@ void music_sequence_start(u8 seqID, ALCSPlayer *seqPlayer) {
     }
 }
 
+#ifdef DKR_PORT
+/* Reads a song from the card ahead of time, so that it is in the asset cache when it starts to play. */
+void port_music_prepare(u8 seqID) {
+    void *song;
+    if (seqID != SEQUENCE_NONE && seqID < gSequenceTable->seqCount) {
+        song = mempool_alloc(gSeqLengthTable[seqID], COLOUR_TAG_CYAN);
+        if (song != NULL) {
+            asset_load(ASSET_AUDIO, (u32) song,
+                       gSequenceTable->seqArray[seqID].offset - asset_rom_offset(ASSET_AUDIO, 0),
+                       (s32) gSeqLengthTable[seqID]);
+            mempool_free(song);
+        }
+    }
+}
+#endif
+
 /**
  * If the sequence player is currently inactive, start a new sequence with the current properties.
  */

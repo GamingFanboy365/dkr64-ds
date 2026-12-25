@@ -20,7 +20,7 @@ typedef enum MempoolFlags {
 } MempoolFlags;
 
 #define RAM_END 0x80400000
-#define PORT_HEAP_SIZE (6 * 1024 * 1024) // DKR_PORT: the N64 has 2.8 MB
+#define PORT_HEAP_SIZE (4 * 1024 * 1024) // DKR_PORT: the N64 has 2.8 MB; at most 2.6 MB are used
 #define EXPANSION_RAM_END 0x80800000
 #define MAIN_POOL_SLOT_COUNT 1600
 #define FREE_QUEUE_SIZE 256

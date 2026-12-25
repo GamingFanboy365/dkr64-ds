@@ -36,16 +36,18 @@ typedef struct {
 } TextColour;
 
 static int nearest_colour(unsigned c, int *distance) {
-    int best = 0;
-    *distance = 1 << 30;
+    int best = 0, least = 1 << 30, r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
     for (int i = 0; i < sNumColours; i++) {
-        int r = (int) (sPalette[i] & 31) - (int) (c & 31), g = (int) (sPalette[i] >> 5 & 31) - (int) (c >> 5 & 31);
-        int b = (int) (sPalette[i] >> 10 & 31) - (int) (c >> 10 & 31), d = r * r * 2 + g * g * 3 + b * b;
-        if (d < *distance) {
-            *distance = d;
+        int p = sPalette[i], dg = (p >> 5 & 31) - g, d = dg * dg * 3;
+        if (d >= least) continue;
+        int dr = (p & 31) - r, db = (p >> 10 & 31) - b;
+        d += dr * dr * 2 + db * db;
+        if (d < least) {
+            least = d;
             best = i;
         }
     }
+    *distance = least;
     return best;
 }
 

@@ -5737,7 +5737,13 @@ s32 menu_boot_loop(s32 updateRate) {
     }
 
     if (y < 300) {
+#ifdef DKR_PORT
+        // One pixel of the logo is one pixel of the screen, as on the title screen
+        texrect_draw_scaled(&sMenuCurrDisplayList, sGameTitleTileOffsets, SCREEN_WIDTH_FLOAT_HALF, y, 1.25f, 1.25f,
+                            COLOUR_RGBA32(255, 255, 255, 254), TEXRECT_POINT);
+#else
         texrect_draw(&sMenuCurrDisplayList, sGameTitleTileOffsets, SCREEN_WIDTH_HALF, y, 255, 255, 255, 255);
+#endif
         rendermode_reset(&sMenuCurrDisplayList);
     }
 

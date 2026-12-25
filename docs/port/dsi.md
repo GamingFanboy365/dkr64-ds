@@ -65,12 +65,18 @@ too coarse in play, ramp the stick value in `plat_pad`.
 - `make -f port/nds/Makefile "ARM9_OPT=-O2 -DDKR_FPS_LOG"` logs the pictures drawn in each second.
 - After a change that is only about speed, `tests/port/regress.py` must find the upper screen unchanged in the Linux build.
   Before `DEBUG_SCRIPT='4000:bot:1'` had the game's AI drive, measurements were too good: the kart stood at a wall.
+- Single long frames are felt more than a low rate. Textures are converted when they are first drawn (`gfx_tex.c`), and one with
+  many colours takes a while. So `port_hud_words_prepare()` draws GET READY, GO!, LAP 2 and the other large words outside of the
+  screen in the first, black frame of a race, and reads the song that starts after GO!. The touch screen draws everything in that
+  frame too. The game's memory pool is 4 MB (at most 2.6 MB are used), which leaves enough for the converted textures (0.6 MB):
+  when they do not fit, they are dropped and converted again during the race. To find such frames, look for a high number of
+  instructions with few `icache_misses` in the emulator's `--csv`, and pass these frames to `--profile`.
 
 ## Assets
 
 `build/port/assets.bin` (11 MB) is `nitro:/assets.bin` inside the `.nds`. The game opens the `.nds` itself, because NitroFS
 cannot read a file in more than 255 fragments; NitroFS remains for a cartridge. It does not fit into RAM next to the
-game, so `plat_asset_read` keeps the most recently used 16 KB blocks, 4 MB in all (`NDS_ASSET_CACHE_KB`), and reads the rest
+game, so `plat_asset_read` keeps the most recently used 16 KB blocks, 5 MB in all (`NDS_ASSET_CACHE_KB`), and reads the rest
 from the file. Reads of whole blocks go straight to their destination. If the cache does not fit, it is halved.
 
 ## Save data
