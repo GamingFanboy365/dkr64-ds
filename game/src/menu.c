@@ -10584,8 +10584,10 @@ void menu_pause_init(void) {
 }
 
 #ifdef DKR_PORT
-#define PAUSE_LINE 20
-#define PAUSE_FIRST_LINE 40
+#define PAUSE_LINE 24
+#define PAUSE_FIRST_LINE 23 // the middle of the letters is a little higher than that
+#define PAUSE_QUESTION_LINE 18 // "QUIT GAME?", at the top of the box, and its answers
+#define PAUSE_OK_LINE 58
 static s32 sPauseArrowX, sPauseArrowY; // middle of the arrow; no arrow while y is 0
 #endif
 
@@ -10617,7 +10619,7 @@ void pausemenu_render(UNUSED s32 updateRate) {
 #ifdef DKR_PORT
     // Room for the arrow, and for letters that are not scaled down with the screen
     x += 48;
-    temp = PAUSE_FIRST_LINE + (gMenuOptionCap * PAUSE_LINE);
+    temp = gMenuSubOption != 0 ? PAUSE_OK_LINE + PAUSE_LINE + 17 : 40 + (gMenuOptionCap - 1) * PAUSE_LINE;
 #else
     temp = (gMenuOptionCap * 16) + 28;
 #endif
@@ -10651,7 +10653,11 @@ void pausemenu_render(UNUSED s32 updateRate) {
     }
 #endif
     if (gMenuSubOption != 0) {
+#ifdef DKR_PORT
+        i = PAUSE_QUESTION_LINE - 8;
+#else
         i = halfTemp - 26;
+#endif
         if (gTrophyRaceWorldId != 0) {
             render_dialogue_text(7, POS_CENTRED, i + 8, gMenuText[ASSET_MENU_TEXT_QUITTROPHYRACETITLE], 1,
                                  ALIGN_MIDDLE_CENTER);
@@ -10664,27 +10670,29 @@ void pausemenu_render(UNUSED s32 updateRate) {
         } else {
             set_current_text_colour(7, 255, 255, 255, 0, 255);
         }
+#ifdef DKR_PORT
+        render_dialogue_text(7, POS_CENTRED, PAUSE_OK_LINE, gMenuText[ASSET_MENU_TEXT_OK], 1, ALIGN_MIDDLE_CENTER);
+#else
         render_dialogue_text(7, POS_CENTRED, i + 28, gMenuText[ASSET_MENU_TEXT_OK], 1, ALIGN_MIDDLE_CENTER);
+#endif
         if (gMenuSubOption == 2) {
             set_current_text_colour(7, 255, 255, 255, alpha, 255);
         } else {
             set_current_text_colour(7, 255, 255, 255, 0, 255);
         }
 #ifdef DKR_PORT
-        render_dialogue_text(7, POS_CENTRED, i + 28 + PAUSE_LINE, gMenuText[ASSET_MENU_TEXT_CANCEL], 1, ALIGN_MIDDLE_CENTER);
+        render_dialogue_text(7, POS_CENTRED, PAUSE_OK_LINE + PAUSE_LINE, gMenuText[ASSET_MENU_TEXT_CANCEL], 1,
+                             ALIGN_MIDDLE_CENTER);
 #else
         render_dialogue_text(7, POS_CENTRED, i + 44, gMenuText[ASSET_MENU_TEXT_CANCEL], 1, ALIGN_MIDDLE_CENTER);
 #endif
 #ifdef DKR_PORT
         sPauseArrowX = SCREEN_WIDTH_HALF - 48;
-        sPauseArrowY = y - halfTemp + i + (gMenuSubOption == 1 ? 28 : 28 + PAUSE_LINE);
+        sPauseArrowY = y - halfTemp + PAUSE_OK_LINE + (gMenuSubOption == 1 ? 0 : PAUSE_LINE);
 #endif
     } else {
         i = gLastPlayerWhoPaused + 1; // Fakematch. Seems to fix stuff?
-#ifdef DKR_PORT
-        render_dialogue_text(7, POS_CENTRED, 16, gMenuText[ASSET_MENU_TEXT_PAUSEOPTIONS], gLastPlayerWhoPaused + 1,
-                             ALIGN_MIDDLE_CENTER);
-#else
+#ifndef DKR_PORT // no heading on the small screen
         render_dialogue_text(7, POS_CENTRED, 12, gMenuText[ASSET_MENU_TEXT_PAUSEOPTIONS], gLastPlayerWhoPaused + 1,
                              ALIGN_MIDDLE_CENTER);
 #endif
