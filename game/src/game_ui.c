@@ -2052,7 +2052,12 @@ void hud_race_start(s32 countdown, s32 updateRate) {
         }
         if (countdown > 0) {
             if (gHudRaceStart) {
+#ifdef DKR_PORT
+                // solid until GO! takes its place
+                gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, gHUDNumPlayers == ONE_PLAYER ? 255 : (countdown * 255) / 40);
+#else
                 gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, (countdown * 255) / 40);
+#endif
                 hud_element_render(&gHudDL, &gHudMtx, &gHudVtx, &gCurrentHud->entry[HUD_RACE_START_READY]);
                 gDPSetPrimColor(gHudDL++, 0, 0, 255, 255, 255, 255);
                 if (gRaceStartShowHudStep == 2) {
