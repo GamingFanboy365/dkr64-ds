@@ -213,6 +213,48 @@ void set_kerning(s32 setting) {
 }
 
 #if REGION != REGION_JP
+#ifdef DKR_PORT
+/* Takes the shine off a letter of the large font: the pale rim inside of its blue border and the light glints on the
+ * border. What is left is a gradient from green over yellow to orange, the same for all letters, and a plain border. */
+static void port_font_no_shine(TextureHeader *tex) {
+    static const s16 stops[][4] = { // line, red, green, blue
+        { 2, 150, 255, 0 }, { 9, 245, 255, 0 }, { 12, 255, 255, 0 }, { 17, 255, 215, 0 }, { 23, 255, 150, 0 },
+    };
+    static const u8 border[3] = { 0, 0, 200 };
+    u8 *p = (u8 *) (tex + 1);
+    s32 face[3];
+    s32 x, y, k, i, line, bright, part;
+
+    if ((tex->format & 0xF) != TEX_FORMAT_RGBA32) {
+        return;
+    }
+    for (y = 0; y < tex->height; y++) {
+        line = y < stops[0][0] ? stops[0][0] : y > stops[4][0] ? stops[4][0] : y;
+        for (i = 0; i < 3 && line > stops[i + 1][0]; i++) {}
+        for (k = 0; k < 3; k++) {
+            face[k] = stops[i][k + 1] + (stops[i + 1][k + 1] - stops[i][k + 1]) * (line - stops[i][0]) /
+                                            (stops[i + 1][0] - stops[i][0]);
+        }
+        for (x = 0; x < tex->width; x++, p += 4) {
+            if (p[2] > p[0] + 60 || (p[0] < 60 && p[1] < 128)) { // the border or the shadow
+                if (p[2] > p[1]) {
+                    p[0] = p[0] > 40 ? 40 : p[0];
+                    p[1] = p[1] > 40 ? 40 : p[1];
+                    p[2] = p[2] > 230 ? 230 : p[2];
+                }
+            } else { // the face, or its edge: part face and part border
+                bright = p[1] > 200 && p[2] < 160 ? 255 : p[0];
+                part = (bright - 40) * 255 / (face[0] - 60);
+                part = part < 0 ? 0 : part > 255 ? 255 : part;
+                for (k = 0; k < 3; k++) {
+                    p[k] = border[k] + (face[k] - border[k]) * part / 255;
+                }
+            }
+        }
+    }
+}
+#endif
+
 /**
  * Load the texture assets of the given font into RAM.
  * This is required before any text using this font can be displayed in a scene.
@@ -225,6 +267,11 @@ void load_font(s32 fontID) {
             s32 i = 0;
             while (i < 32 && fontData->textureID[i] != -1) {
                 fontData->texturePointers[i] = load_texture(fontData->textureID[i]);
+#ifdef DKR_PORT
+                if (fontID == ASSET_FONTS_BIGFONT && fontData->texturePointers[i] != NULL) {
+                    port_font_no_shine(fontData->texturePointers[i]);
+                }
+#endif
                 i++;
             }
         }

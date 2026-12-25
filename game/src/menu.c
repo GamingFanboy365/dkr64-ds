@@ -3441,11 +3441,16 @@ void menu_title_screen_init(void) {
 #ifdef DKR_PORT
 void port_art(Gfx **dList, const u8 *image, s32 width, s32 height, s32 x, s32 y, f32 scale, u32 colour); // game_ui.c
 
-/* Points at the selected line of centred ones. width: of the widest one, in DS pixels; y: the middle of the line. */
-static void port_menu_arrow(s32 width, s32 y, s32 opacity) {
-    port_art(&sMenuCurrDisplayList, gHudArtPointerSmall[0], 12, 16, SCREEN_WIDTH_HALF - width * 5 / 8 - 24, y - 12, 1.25f,
+/* Points at a text that is centred at (x, y). width: of the text, in DS pixels. */
+static void port_menu_arrow_at(s32 x, s32 width, s32 y, s32 opacity) {
+    port_art(&sMenuCurrDisplayList, gHudArtPointerSmall[0], 12, 16, x - width * 5 / 8 - 24, y - 12, 1.25f,
              COLOUR_RGBA32(255, 255, 255, opacity)); // 1:1
     rendermode_reset(&sMenuCurrDisplayList);
+}
+
+/* Points at the selected line of centred ones. width: of the widest one, in DS pixels; y: the middle of the line. */
+static void port_menu_arrow(s32 width, s32 y, s32 opacity) {
+    port_menu_arrow_at(SCREEN_WIDTH_HALF, width, y, opacity);
 }
 #endif
 void render_title_screen(UNUSED s32 updateRate, f32 updateRateF) {
@@ -7960,6 +7965,41 @@ static void port_file_balloons(s32 imageID, s32 file, s32 yPos) {
 }
 #endif
 
+#ifdef DKR_PORT
+/* "Copy" and "Erase", with an arrow at the selected one. The words are longer in other languages than in English. */
+static void port_file_options(s32 y) {
+    char *copy = gMenuText[ASSET_MENU_TEXT_COPY];
+    char *erase = gMenuText[ASSET_MENU_TEXT_ERASE];
+    s32 arrow = 22; // with the space around it; all widths are in pixels of the DS
+    s32 font = ASSET_FONTS_BIGFONT;
+    s32 copyWidth = get_text_width(copy, 0, font);
+    s32 eraseWidth = get_text_width(erase, 0, font);
+    s32 copyX = 90;
+    s32 eraseX = 230;
+    s32 space;
+
+    if (copyWidth + eraseWidth + 2 * arrow > 256) {
+        font = ASSET_FONTS_FUNFONT;
+        copyWidth = get_text_width(copy, 0, font);
+        eraseWidth = get_text_width(erase, 0, font);
+    }
+    if ((eraseX - copyX) * 4 / 5 < (copyWidth + eraseWidth) / 2 + arrow) {
+        space = (256 - copyWidth - eraseWidth - 2 * arrow) / 3;
+        copyX = (arrow + space + copyWidth / 2) * 5 / 4;
+        eraseX = (2 * (arrow + space) + copyWidth + eraseWidth / 2) * 5 / 4;
+    }
+    set_text_font(font);
+    set_text_colour(255, 255, 255, 0, 255);
+    draw_text(&sMenuCurrDisplayList, copyX, y, copy, ALIGN_MIDDLE_CENTER);
+    draw_text(&sMenuCurrDisplayList, eraseX, y, erase, ALIGN_MIDDLE_CENTER);
+    if (gMenuStage == 1) {
+        port_menu_arrow_at(copyX, copyWidth, y, 255);
+    } else if (gMenuStage == 2) {
+        port_menu_arrow_at(eraseX, eraseWidth, y, 255);
+    }
+}
+#endif
+
 /**
  * Render the file select buttons onscreen. This includes the 3D buttons,
  * and then the copy and erase text beneath.
@@ -8119,6 +8159,9 @@ void fileselect_render(UNUSED s32 updateRate) {
             draw_text(&sMenuCurrDisplayList, SCREEN_WIDTH_HALF, yPos, "OK?", ALIGN_MIDDLE_CENTER);
         }
     } else if (gFileNew == FALSE) {
+#ifdef DKR_PORT
+        port_file_options(yPos);
+#else
         if (gMenuStage == 1) {
             set_text_colour(255, 255, 255, glow, 255);
         }
@@ -8129,6 +8172,7 @@ void fileselect_render(UNUSED s32 updateRate) {
             set_text_colour(255, 255, 255, 0, 255);
         }
         draw_text(&sMenuCurrDisplayList, 230, yPos, gMenuText[ASSET_MENU_TEXT_ERASE], ALIGN_MIDDLE_CENTER);
+#endif
     }
 }
 
@@ -9236,9 +9280,6 @@ void trackmenu_render_names(UNUSED s32 updateRate) {
     UNUSED s32 pad2;
     s32 k;
 
-#ifdef DKR_PORT
-    bottom_no_bands();
-#endif
     settings = get_settings();
     trackMenuIds = (s8 *) get_misc_asset(ASSET_MISC_TRACKS_MENU_IDS);
     if (gMenuDelay <= -23 || gMenuDelay >= 23) {

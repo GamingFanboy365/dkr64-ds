@@ -27,7 +27,6 @@ static uint16_t sPalette[256] __attribute__((aligned(32)));
 static int sNumColours;
 static enum { SHOWS_NOTHING, SHOWS_PLACEHOLDER, SHOWS_NAME_ENTRY, SHOWS_KEYBOARD, SHOWS_HUD } sShown;
 static int sDrawn;
-static int sNoBands, sShownNoBands;
 
 typedef struct {
     uint8_t r, g, b;
@@ -84,7 +83,7 @@ static void begin_picture(void) {
     int black = colour_index(0), white = colour_index(0x7FFF);
     for (int y = 0; y < BOTTOM_H; y++) {
         uint8_t *line = sPixels + y * BOTTOM_W;
-        int edge = sNoBands ? -1 : y < BAND ? y : y >= BOTTOM_H - BAND ? y - (BOTTOM_H - BAND) : -1;
+        int edge = y < BAND ? y : y >= BOTTOM_H - BAND ? y - (BOTTOM_H - BAND) : -1;
         if (edge >= 0) {
             for (int x = 0; x < BOTTOM_W; x += SQUARE) {
                 memset(line + x, ((x + edge / SQUARE * SQUARE) / SQUARE) & 1 ? black : white, SQUARE);
@@ -184,39 +183,77 @@ static void shadowed(int font, const char *s, int x, int y, TextColour colour) {
     text(font, s, x, y, &colour);
 }
 
+/* The row of letters moves in every frame. So each letter is drawn only once, with the background, and then copied. */
 void bottom_name_entry(const char *title, const char *name, const char *letters, float position, int selected) {
-    static const TextColour plain = { 255, 255, 255, 0, 255 }, dim = { 0, 0, 0, 128, 255 };
+    enum { LETTERS = 31, NAME_Y = 60, NAME_H = 38, ROW_Y = 112, ROW_H = 40 };
+    static const TextColour colours[2] = { { 0, 0, 0, 128, 255 }, { 255, 255, 255, 0, 255 } }; /* others, selected */
+    static GX_FAR_BSS uint8_t cells[LETTERS][2][ROW_H][LETTER_SPACING];
+    static uint8_t have[LETTERS], line_colour[BOTTOM_H];
     static struct {
         int first, offset, selected;
         char name[8];
     } shown;
     int first = (int) position, offset = (int) ((position - first) * LETTER_SPACING);
+    int fresh = sShown != SHOWS_NAME_ENTRY, renamed = fresh || strcmp(name, shown.name) != 0;
 
     sDrawn = 1;
-    if (sShown == SHOWS_NAME_ENTRY && first == shown.first && offset == shown.offset && selected == shown.selected &&
-        strcmp(name, shown.name) == 0) {
+    if (!renamed && first == shown.first && offset == shown.offset && selected == shown.selected) {
         return;
+    }
+    if (fresh) {
+        begin_picture();
+        memset(have, 0, sizeof(have));
+        for (int y = 0; y < BOTTOM_H; y++) {
+            line_colour[y] = sPixels[y * BOTTOM_W];
+        }
+    }
+    for (int i = -4; i <= 4; i++) { /* the large letters come first: what is drawn first gets its colours exactly */
+        int which = (first + i + LETTERS) % LETTERS;
+        if (have[which]) continue;
+        have[which] = 1;
+        char letter[2] = { letters[which], '\0' };
+        for (int k = 0; k < 2; k++) {
+            sClip = (Rect) { 0, ROW_Y, LETTER_SPACING, ROW_H };
+            for (int y = ROW_Y; y < ROW_Y + ROW_H; y++) {
+                memset(sPixels + y * BOTTOM_W, line_colour[y], LETTER_SPACING);
+            }
+            if (which < 28) {
+                text(ASSET_FONTS_BIGFONT, letter, LETTER_SPACING / 2, 132, &colours[k]);
+            } else {
+                text(ASSET_FONTS_FUNFONT, which == 28 ? "SP" : which == 29 ? "DEL" : "OK", LETTER_SPACING / 2, 132, &colours[k]);
+            }
+            for (int y = 0; y < ROW_H; y++) {
+                memcpy(cells[which][k][y], sPixels + (ROW_Y + y) * BOTTOM_W, LETTER_SPACING);
+            }
+        }
+    }
+    sClip = (Rect) { 0, 0, BOTTOM_W, BOTTOM_H };
+    for (int i = -4; i <= 4; i++) {
+        int which = (first + i + LETTERS) % LETTERS, x = BOTTOM_W / 2 + i * LETTER_SPACING - offset - LETTER_SPACING / 2;
+        int from = x < 0 ? -x : 0, to = x + LETTER_SPACING > BOTTOM_W ? BOTTOM_W - x : LETTER_SPACING;
+        for (int y = 0; y < ROW_H && from < to; y++) {
+            memcpy(sPixels + (ROW_Y + y) * BOTTOM_W + x + from, cells[which][which == selected][y] + from, to - from);
+        }
+    }
+    if (renamed) {
+        for (int y = NAME_Y; y < NAME_Y + NAME_H; y++) {
+            memset(sPixels + y * BOTTOM_W, line_colour[y], BOTTOM_W);
+        }
+        shadowed(ASSET_FONTS_BIGFONT, name, BOTTOM_W / 2, 78, colours[1]);
+    }
+    if (fresh) {
+        shadowed(ASSET_FONTS_FUNFONT, title, BOTTOM_W / 2, 40, (TextColour) { 255, 128, 255, 96, 255 });
+        plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
+    } else {
+        plat_bottom_show(sPixels, sPalette, 0, ROW_Y, BOTTOM_W, ROW_H);
+        if (renamed) {
+            plat_bottom_show(sPixels, sPalette, 0, NAME_Y, BOTTOM_W, NAME_H);
+        }
     }
     shown.first = first;
     shown.offset = offset;
     shown.selected = selected;
     strncpy(shown.name, name, sizeof(shown.name) - 1);
-
-    begin_picture();
-    /* The large letters come first: they have the most colours, and what is drawn first gets them exactly. */
-    shadowed(ASSET_FONTS_BIGFONT, name, BOTTOM_W / 2, 78, plain);
-    for (int i = -4; i <= 4; i++) {
-        int which = (first + i + 31) % 31, x = BOTTOM_W / 2 + i * LETTER_SPACING - offset;
-        const TextColour *colour = which == selected ? &plain : &dim;
-        char letter[2] = { letters[which], '\0' };
-        if (which < 28) {
-            text(ASSET_FONTS_BIGFONT, letter, x, 132, colour);
-        } else {
-            text(ASSET_FONTS_FUNFONT, which == 28 ? "SP" : which == 29 ? "DEL" : "OK", x, 132, colour);
-        }
-    }
-    shadowed(ASSET_FONTS_FUNFONT, title, BOTTOM_W / 2, 40, (TextColour) { 255, 128, 255, 96, 255 });
-    plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
     sShown = SHOWS_NAME_ENTRY;
 }
 
@@ -331,7 +368,7 @@ static void hud_background(void) {
         unsigned base = mix555(warm_top, warm_low, y * STEPS / BOTTOM_H, STEPS - 1);
         int light = colour_index(base), dark = colour_index(mix555(base, 0, 1, 7));
         for (int x = 0; x < BOTTOM_W; x++) {
-            int edge = !select && !results && (y < FLAG || y >= BOTTOM_H - FLAG);
+            int edge = !results && (y < FLAG || y >= BOTTOM_H - FLAG);
             sPixels[y * BOTTOM_W + x] = edge ? ((x ^ y) & 4 ? white : black)
                                         : (results ? ((x + y / 6) ^ (y - x / 10 + 32)) & 32 : select ? (x + (y < BOTTOM_H / 2 ? BOTTOM_H - 1 - y : y)) & 32 : (x + y) & 16) ? light : dark;
         }
@@ -838,10 +875,6 @@ static void hud_update(void) {
 void fps_log(void);
 #endif
 
-void bottom_no_bands(void) {
-    sNoBands = 1;
-}
-
 void bottom_update(void) {
 #ifdef DKR_FPS_LOG
     fps_log();
@@ -851,21 +884,20 @@ void bottom_update(void) {
         if (!sMapUsed && !sKeep) sMap.sprite = NULL; /* there is none here */
         sMapUsed = 0;
         hud_update();
-        sDrawn = sNoBands = sKeep = 0;
+        sDrawn = sKeep = 0;
         return;
     }
     if (sShown == SHOWS_HUD && !sDrawn && ++sHudMissing < HUD_PATIENCE) {
-        sNoBands = sKeep = 0;
+        sKeep = 0;
         return;
     }
     sMap.sprite = NULL;
-    if (!sDrawn && (sShown != SHOWS_PLACEHOLDER || sNoBands != sShownNoBands) && gFonts != NULL &&
+    if (!sDrawn && sShown != SHOWS_PLACEHOLDER && gFonts != NULL &&
         gFonts[ASSET_FONTS_FUNFONT].loadedFonts[0] != 0) {
         begin_picture();
         shadowed(ASSET_FONTS_FUNFONT, "DIDDY KONG RACING", BOTTOM_W / 2, BOTTOM_H / 2, (TextColour) { 255, 255, 255, 0, 255 });
         plat_bottom_show(sPixels, sPalette, 0, 0, BOTTOM_W, BOTTOM_H);
         sShown = SHOWS_PLACEHOLDER;
-        sShownNoBands = sNoBands;
     }
-    sDrawn = sNoBands = sKeep = 0;
+    sDrawn = sKeep = 0;
 }
