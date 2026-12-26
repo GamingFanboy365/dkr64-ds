@@ -10,7 +10,7 @@ and the same statistics.
 | Option | Effect |
 |---|---|
 | `--frames N` | Stop after N frames (default 600) |
-| `--input FILE` | Lines `120 press A`, `130 release A`, `200 tap A+LEFT 5` (press for 5 frames). Buttons: A B SELECT START RIGHT LEFT UP DOWN R L X Y, and LID for the closed lid |
+| `--input FILE` | Lines `120 press A`, `130 release A`, `200 tap A+LEFT 5` (press for 5 frames). Buttons: A B SELECT START RIGHT LEFT UP DOWN R L X Y, LID for the closed lid, and POWER for the power button (it acts when released; half a second or longer switches off) |
 | `--shot FRAME:FILE.png` | Both screens after that frame. If the run ends earlier, the last frame |
 | `--wav FILE` | Sound output, 48 kHz stereo |
 | `--log` | What the guest prints (`plat_log`, or anything else that uses the no$gba registers) with frame number and CPU |
@@ -25,6 +25,8 @@ and the same statistics.
 | `--check` | Report what works here but not on a console, see below. Not with `--jit` |
 | `--sd IMAGE` | Start from the image of an SD card, which must contain the program; for cards with a certain layout |
 | `--ds` | DS mode with 4 MB, as from a flashcard in a DS. The game must show its message |
+| `--power-irq` | A tap on the power button is an interrupt for the program. Without it the console restarts by itself, until the program asks for the interrupt |
+| `--bootstub` | Pretend that a loader has left its "bootstub" for the end of the program. It prints a message when the program jumps there |
 | `--sd-readonly` | The write protection of the card is on |
 | `--sd-slow` | 3 ms for each read command and 1 MB/s, like a bad card |
 

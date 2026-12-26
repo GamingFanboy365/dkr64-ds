@@ -22,11 +22,14 @@ void coro_check_stacks(void);
 /* gx_nds.c: neither a swap nor a command is under way. */
 bool nds_gx_idle(void);
 
-/* What the CPUs tell each other through IPCSYNC when the lid is closed. libnds only uses the register at start and exit. */
+/* What the CPUs tell each other through IPCSYNC when the lid is closed or the power button is pressed. libnds only uses the
+ * register at start and exit. */
 enum {
     NDS_SYNC_NONE = 7,   /* what libnds leaves there */
     NDS_SYNC_HALTED = 9, /* ARM9: halted, the clock may stop */
-    NDS_SYNC_AWAKE = 10  /* ARM7: the console is awake again */
+    NDS_SYNC_AWAKE = 10, /* ARM7: the console is awake again */
+    NDS_SYNC_SAVING = 11, /* ARM9: a save is due or being written, do not restart now */
+    NDS_SYNC_POWER = 12  /* ARM7: restarts the console as soon as the ARM9 is not saving */
 };
 
 #endif

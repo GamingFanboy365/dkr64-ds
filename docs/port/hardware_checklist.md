@@ -20,11 +20,13 @@ that was never set and a clock that stops at the wrong moment.
 | DSi family | `3205700` | Starts; title screen, menus and Player Select work. **Crashed when the lid was closed** (data abort in `plat_pad`) |
 | DSi family | `2350f5e` | Closing the lid works, with the new sleep mode (see [below](#why-the-lid-is-on-the-list)) |
 | DSi family | `e8fb327` | Saving works |
+| DSi with hiyaCFW or similar ("custom system"), reported by a player on GBAtemp | up to `378c99b` | **A tap on the power button crashed** instead of going back to the menu; no icon of its own. Changed after that (see [below](#why-the-power-button-is-on-the-list)), **not confirmed on a console yet** |
 
 ## The list
 
 Start
 
+- [ ] The menu shows Diddy's portrait as the icon
 - [ ] In the loader's settings for the game, choose DSi mode. "Loading..." goes away within about ten seconds
 - [ ] The intro, the title screen and its music play
 - [ ] Turning the console off and starting again works just as well, five times in a row
@@ -56,7 +58,11 @@ Lid and power
 - [ ] The same while a track loads. The console may take a few seconds to go to sleep
 - [ ] Close and open the lid quickly, ten times
 - [ ] Leave the lid closed for ten minutes
-- [ ] Press the power button once: the console leaves the game
+- [ ] Tap the power button in the menus, in a race and while a track loads: the console goes back to its menu each time. The same
+      after starting the game from another loader, because each leaves the console in a different state
+- [ ] Tap it while "Saving..." is on the screen: the console goes back to the menu, and the save is there afterwards
+- [ ] Hold it for a second: the console switches off
+- [ ] Tap it on an error screen, for example with the SD card pulled out during the game: the console still goes back to the menu
 
 Saving
 
@@ -101,3 +107,35 @@ halts and only an answer from the second one wakes it: `sleep_until_opened()` in
 
 The [emulator](emulator.md) forgives this, but `dsi-run` reports it: `asleep in frame 1920; ARM9 halted` is right, `ARM9 RUNNING`
 is the bug.
+
+## Why the power button is on the list
+
+On a DSi, a tap on the power button is not always a restart. Register 12h of the power chip decides: either the chip restarts the console
+by itself, or the program gets an interrupt and has to do it. Which of them is on depends on what ran before, so a game can work from one
+loader and crash from another.
+
+libnds's usual way, returning from `main()` on the ARM7, has two problems for a large game:
+
+- If the loader has left its "bootstub" in memory, the ARM9 has to jump there. It does so from an interrupt handler, wherever the game is
+  at that moment. The stub then loads `BOOT.NDS` from the SD card, on a console that is still set up for the game. If that file is missing or
+  something is not as the stub expects, the console hangs.
+- Nobody waits for a file that is being written. In the emulator, a tap during "Saving..." lost the save.
+
+GBATEK ("DSi Power Button") says what DSi games do: finish writing, then restart the console through the power chip. The port does that now:
+`power_leave()` in `port/nds/arm7/main.c` and `save_begin()` in `port/nds/arm9/platform_nds.c`. It always asks for the interrupt, waits at
+most four seconds for a save, and never uses the stub.
+
+We do not know which step failed on the player's console. The emulator shows the lost save and the jump out of the interrupt, but not a crash.
+
+## For other ports
+
+What this game taught us about real consoles and may save time in the next port to the DSi:
+
+| What | Emulator | Console | What to do |
+|---|---|---|---|
+| Lid | Nothing happens | Crash, if the ARM9 still runs when the clock stops | Halt the ARM9 until the ARM7 wakes it ([details](#why-the-lid-is-on-the-list)) |
+| Power button | Restarts by itself | Depends on the loader | Take the interrupt, finish the save, restart through the power chip; waits for confirmation on a console ([details](#why-the-power-button-is-on-the-list)) |
+| Saving | Instant | Takes a moment, and the player can switch off | Show a message first, write in place, make everything else wait |
+| Loader | Starts from the cartridge slot | Starts from the SD card, with registers and memory as the loader left them | Set everything the game relies on; test with `dsi-run --sd DIR --garbage 1` |
+| Icon and title | Nobody sees them | The first thing a player sees | Give `ndstool` an icon of 32 x 32 pixels with 16 colours |
+| Polygons | More than 2048 are dropped, if the emulator is exact | The same: what is drawn last is missing | Draw what matters first, or leave out what is far away |

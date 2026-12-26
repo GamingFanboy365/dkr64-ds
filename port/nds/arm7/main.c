@@ -14,10 +14,53 @@ __attribute__((weak)) void audio7_init(void) {
 __attribute__((weak)) void audio7_update(void) {
 }
 
-static volatile bool sPowerOff;
+enum { POWER_NONE, POWER_RESTART, POWER_OFF };
+enum { SAVE_VBLANKS = 240 }; /* a save that takes longer than 4 seconds is not going to end */
 
+static volatile int sPower;
+
+/* Instead of libnds's handler, which switches off at once if the button is held, even in the middle of a save. */
 static void power_button(void) {
-    sPowerOff = true;
+    int status = i2cReadRegister(I2C_PM, I2CREGPM_PWRIF);
+    if (status & BIT(1)) {
+        sPower = POWER_OFF; /* held */
+    } else if ((status & BIT(0)) && sPower == POWER_NONE) {
+        sPower = POWER_RESTART; /* tapped */
+    }
+}
+
+static void power_button_init(void) {
+    if (!isDSiMode()) {
+        return;
+    }
+    irqSetAUX(IRQ_I2C, power_button);
+    /* A tap is an interrupt. Some loaders leave the other mode on, in which the console restarts by itself, also during a save. */
+    int irq = enterCriticalSection();
+    i2cWriteRegister(I2C_PM, I2CREGPM_MMCPWR, i2cReadRegister(I2C_PM, I2CREGPM_MMCPWR) | 1);
+    leaveCriticalSection(irq);
+}
+
+/* Restarting is how DSi games go back to the menu (GBATEK, "DSi Power Button"). Returning from main() is not: if a loader has
+ * left its "bootstub" in memory, libnds then makes the ARM9 jump there from an interrupt handler, wherever the game is. */
+static void power_leave(void) {
+    REG_IPC_SYNC = NDS_SYNC_POWER << 8;
+    for (int i = 0; i < SAVE_VBLANKS; i++) {
+        /* at least one, so that the ARM9 has seen the message; and the ARM9 needs this CPU for the SD card */
+        cothread_yield_irq(IRQ_VBLANK);
+        audio7_update();
+        if ((REG_IPC_SYNC & 0xF) != NDS_SYNC_SAVING) {
+            break;
+        }
+    }
+    swiChangeSoundBias(0, 0x400);
+    enterCriticalSection();
+    if (sPower == POWER_RESTART) {
+        systemReboot();
+        swiDelay(100 * 0x20BA);
+    }
+    systemShutDown();
+    while (1) {
+    }
 }
 
 static void vblank_irq(void) {
@@ -69,7 +112,7 @@ int main(void) {
     systemCounterSetup();
     installSoundFIFO();
     installSystemFIFO(); /* also serves the SD card to the ARM9 */
-    setPowerButtonCB(power_button);
+    power_button_init();
 
     /* The date, which the file system on the ARM9 needs as soon as it creates a file. Without this it is whatever the
      * loader left in RAM, and libnds crashes if that is not a valid date. */
@@ -81,7 +124,7 @@ int main(void) {
     irqSet(IRQ_VBLANK, vblank_irq);
     irqEnable(IRQ_VBLANK);
 
-    while (!sPowerOff) {
+    while (sPower == POWER_NONE) {
         /* Not swiWaitForVBlank(): FIFO messages are handled in another cooperative thread */
         cothread_yield_irq(IRQ_VBLANK);
         audio7_update();
@@ -89,6 +132,5 @@ int main(void) {
             sleep_until_opened();
         }
     }
-    /* Returning goes back to the loader, or to the DSi menu if there is none */
-    return 0;
+    power_leave();
 }

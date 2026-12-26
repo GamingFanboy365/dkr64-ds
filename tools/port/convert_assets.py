@@ -489,13 +489,17 @@ def load(path):
     return split_banks(rom, version.assets)
 
 
+def supported_rom():
+    found = [p for p in (ROOT / "baseroms" / f"{v}.z64" for v in SUPPORTED) if p.exists()]
+    if not found:
+        sys.exit(f"no {' or '.join(f'{v}.z64' for v in SUPPORTED)} in baseroms/; run 'make roms' after adding your dump")
+    return found[0]
+
+
 def main():
     if len(sys.argv) > 3 or "-h" in sys.argv or "--help" in sys.argv:
         sys.exit(__doc__.strip())
-    found = [p for p in (ROOT / "baseroms" / f"{v}.z64" for v in SUPPORTED) if p.exists()]
-    if len(sys.argv) < 2 and not found:
-        sys.exit(f"no {' or '.join(f'{v}.z64' for v in SUPPORTED)} in baseroms/; run 'make roms' after adding your dump")
-    rom = sys.argv[1] if len(sys.argv) > 1 else found[0]
+    rom = sys.argv[1] if len(sys.argv) > 1 else supported_rom()
     image = Path(sys.argv[2] if len(sys.argv) > 2 else ROOT / "build/port/assets.bin")
     banks, stats = convert(load(rom))
     data = build(banks)

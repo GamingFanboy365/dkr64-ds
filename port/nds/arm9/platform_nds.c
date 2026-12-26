@@ -428,6 +428,25 @@ const char *nds_asset_source(void) {
 
 /* ---- save data ---- */
 
+/* While this is on, the ARM7 waits with restarting the console: see power_leave() in port/nds/arm7/main.c. */
+static void save_begin(void) {
+    if ((REG_IPC_SYNC >> 8 & 0xF) == NDS_SYNC_SAVING) {
+        return;
+    }
+    REG_IPC_SYNC = NDS_SYNC_SAVING << 8;
+    if ((REG_IPC_SYNC & 0xF) == NDS_SYNC_POWER) {
+        /* Too late, the ARM7 may have looked just before */
+        REG_IPC_SYNC = NDS_SYNC_NONE << 8;
+        while (1) {
+            swiWaitForVBlank();
+        }
+    }
+}
+
+static void save_end(void) {
+    REG_IPC_SYNC = NDS_SYNC_NONE << 8;
+}
+
 static bool save_load(void) {
     bool ok = false;
     FILE *f = fopen(sSavePath, "rb");
@@ -444,7 +463,7 @@ static bool save_load(void) {
 
 /* The file is overwritten in place, and only where it changed. The game's progress is the first sector, so a write that is
  * cut off later on can at worst damage a ghost, which the game notices. New ghosts make the file longer, without gaps. */
-static bool save_store(void) {
+static bool save_write(void) {
     uint32_t sectors = 1, first, i;
     for (i = 0; i < PLAT_SAVE_BYTES / SECTOR; i++) {
         if (sSaveChanged[i]) sectors = i + 1;
@@ -473,6 +492,13 @@ static bool save_store(void) {
         memset(sSaveChanged, 0, sizeof(sSaveChanged));
         if (sectors > sSaveSectors) sSaveSectors = sectors;
     }
+    return ok;
+}
+
+static bool save_store(void) {
+    save_begin();
+    bool ok = save_write();
+    save_end();
     return ok;
 }
 
@@ -521,6 +547,7 @@ void plat_eeprom_write(uint32_t offset, const void *src, uint32_t size) {
     }
     memcpy(sEeprom + offset, src, size);
     sSavePending = sSaveOk;
+    if (sSavePending) save_begin();
 }
 
 int plat_save_pending(void) {

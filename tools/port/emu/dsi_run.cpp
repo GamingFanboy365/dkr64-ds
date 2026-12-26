@@ -45,7 +45,7 @@ struct Options
     std::string rom, elf, input, wav, sd, csv, exitOn;
     std::map<u32, std::vector<std::string>> shots;
     u32 frames = 600;
-    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, threads = false, check = false, sdReadOnly = false, sdSlow = false, ds = false;
+    bool log = false, emulog = false, jit = false, profile = false, stats = false, noArgv = false, bootstub = false, powerIrq = false, threads = false, check = false, sdReadOnly = false, sdSlow = false, ds = false;
     u32 garbage = 0;
     u32 profileFrom = 0, profileTo = ~0u, profileLines = 40, samplePeriod = 1024;
 };
@@ -67,6 +67,8 @@ static const char* usageText =
 "  --sd DIR              DIR is the console's SD card; the ROM is copied to it and started from there with argv,\n"
 "                        as TWiLight Menu++ does. Files written by the guest appear in DIR at exit.\n"
 "  --no-argv             with --sd, do not pass argv\n"
+"  --power-irq           a tap on the power button does not restart the console by itself\n"
+"  --bootstub            pretend that a loader waits for the program to end\n"
 "  --sd IMAGE            the same with a file that is the image of a card, which must contain the program\n"
 "  --ds                  DS mode with 4 MB of memory, as from a flashcard in a DS\n"
 "  --sd-readonly         write-protected card\n"
@@ -281,6 +283,7 @@ void Log(LogLevel level, const char* fmt, ...)
         va_list a; va_start(a, fmt); vsnprintf(s, sizeof(s), fmt, a); va_end(a);
         if (!seen[s]++) printf("[%5u check] access to %s", curFrame, s);
     }
+    if (!strcmp(fmt, "BPTWL: soft-reset\n")) { stopped = true; stopReason = "the guest restarted the console"; }
     if (!opt.emulog || level == Debug) return;
     va_list a; va_start(a, fmt); fprintf(stderr, "melonDS: "); vfprintf(stderr, fmt, a); va_end(a);
 }
@@ -405,7 +408,7 @@ static std::map<u32, std::vector<std::pair<u32, bool>>> inputEvents;
 
 static u32 buttonMask(std::string names)
 {
-    static const char* n[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "X", "Y", "LID"};
+    static const char* n[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L", "X", "Y", "LID", "POWER"};
     u32 m = 0;
     std::replace(names.begin(), names.end(), '+', ' ');
     std::istringstream ss(names);
@@ -413,8 +416,8 @@ static u32 buttonMask(std::string names)
     {
         std::transform(s.begin(), s.end(), s.begin(), ::toupper);
         int i = 0;
-        while (i < 13 && s != n[i]) i++;
-        if (i == 13) { fprintf(stderr, "dsi-run: unknown button %s\n", s.c_str()); exit(2); }
+        while (i < 14 && s != n[i]) i++;
+        if (i == 14) { fprintf(stderr, "dsi-run: unknown button %s\n", s.c_str()); exit(2); }
         m |= 1 << i;
     }
     return m;
@@ -564,6 +567,8 @@ int main(int argc, char** argv)
         else if (a == "--csv") opt.csv = arg(argc, argv, i);
         else if (a == "--sd") opt.sd = arg(argc, argv, i);
         else if (a == "--no-argv") opt.noArgv = true;
+        else if (a == "--bootstub") opt.bootstub = true;
+        else if (a == "--power-irq") opt.powerIrq = true;
         else if (a == "--jit") opt.jit = true;
         else if (a == "--sd-readonly") opt.sdReadOnly = true;
         else if (a == "--sd-slow") opt.sdSlow = true;
@@ -663,6 +668,25 @@ int main(int argc, char** argv)
         }
     }
     if (opt.garbage) leftoverRegisters();
+    if (opt.powerIrq)
+    {
+        // A tap on the power button is an interrupt for the program instead of an automatic restart
+        dsi->I2C.GetBPTWL()->Write(0x12, false);
+        dsi->I2C.GetBPTWL()->Write(0x01, false);
+        dsi->I2C.GetBPTWL()->Write(0, true);
+    }
+    if (opt.bootstub)
+    {
+        // What nds-hb-menu leaves behind, see BlocksDS's "Exit to loader protocol". Instead of starting the loader, this one
+        // writes a message to the no$gba register and waits.
+        static const u32 stub[] = {
+            0x74746F62 /* fixed up below */, 0, 0x02FF4018, 0x02FF4018, 0, 0,
+            0xE59F000C, 0xE59F100C, 0xE5810000, 0xEAFFFFFE, 0xEAFFFFFE, 0x02FF4040, 0x04FFFA14, 0};
+        for (u32 i = 0; i < sizeof(stub) / 4; i++) dsi->ARM9Write32(0x02FF4000 + i * 4, stub[i]);
+        const char sig[] = "bootstub", text[] = "bootstub: back in the loader\n";
+        for (u32 i = 0; i < 8; i++) dsi->MainRAM[0xFF4000 + i] = sig[i];
+        memcpy(dsi->MainRAM + 0xFF4040, text, sizeof(text));
+    }
     if (opt.check)
     {
         dsi->RAMWritten.assign(0x1000000, 0);
@@ -698,6 +722,8 @@ int main(int argc, char** argv)
             for (auto& [m, down] : ev->second) keys = down ? keys | m : keys & ~m;
         dsi->SetKeyMask(~keys & 0xFFF);
         if ((keys ^ lastKeys) & 0x1000) dsi->SetLidClosed(keys & 0x1000);
+        if (keys & 0x2000) dsi->I2C.GetBPTWL()->SetPowerButtonHeld(curFrame / 60.0);
+        else if (lastKeys & 0x2000) dsi->I2C.GetBPTWL()->SetPowerButtonReleased(curFrame / 60.0);
         lastKeys = keys;
         dsi->RunFrame();
         frames++;

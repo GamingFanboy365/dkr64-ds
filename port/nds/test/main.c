@@ -9,6 +9,11 @@
 #include "platform_nds.h"
 #include "port.h"
 
+/* The renderer is not part of this program; platform_nds.c asks before the console goes to sleep. */
+bool nds_gx_idle(void) {
+    return true;
+}
+
 static uint32_t sCrcTable[256];
 DTCM_BSS static uint32_t sDtcmProbe[4];
 

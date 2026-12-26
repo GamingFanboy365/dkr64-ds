@@ -2,6 +2,7 @@
 NDS_NAME := dkr64ds
 NDS_OUT := build/port/nds
 NDS_ASSETS := build/port/assets.bin
+NDS_ICON := build/port/icon.bmp
 PYTHON ?= python3
 
 # The same definitions as port/Makefile
@@ -43,3 +44,6 @@ ARM9_LDFLAGS += -Wl,--wrap=plat_pad
 endif
 
 include port/nds/build.mk
+
+$(NDS_ICON): $(NDS_ASSETS) tools/port/make_icon.py
+	$(PYTHON) tools/port/make_icon.py

@@ -118,6 +118,8 @@ default access flags, which include the SD card. The clock is set to 134 MHz at 
 The game has been started on a DSi. The table itself comes from BlocksDS's documentation and from the source of libnds and
 TWiLight Menu++; not every line of it has been tried.
 
+The icon is Diddy's portrait. `tools/port/make_icon.py` takes it from your ROM during the build, so it is not in the repository.
+
 ## Trying it on a console
 
 See the [hardware checklist](hardware_checklist.md) for what to try, what is known and what a report needs.
@@ -127,3 +129,9 @@ See the [hardware checklist](hardware_checklist.md) for what to try, what is kno
 libnds's own sleep mode is off (`inputSetLidSleepDuration(0)`): the ARM9 did not wait long enough in it. `plat_pad` sees the lid
 closed for 20 vertical blanks, waits until the picture is done, halts the ARM9 and tells the ARM7 through IPCSYNC, which then
 stops the clock until the lid opens. So the console does not go to sleep while the game loads, only once it reads the controller.
+
+## Power button
+
+The ARM7 has its own handler for the button instead of libnds's. A tap restarts the console and holding it switches it off, both only when
+the ARM9 is not writing a save, which it says through IPCSYNC (`NDS_SYNC_SAVING`). The program never returns to a loader's bootstub. The
+reasons are in the [hardware checklist](hardware_checklist.md#why-the-power-button-is-on-the-list).
