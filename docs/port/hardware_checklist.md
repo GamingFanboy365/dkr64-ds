@@ -20,7 +20,8 @@ that was never set and a clock that stops at the wrong moment.
 | DSi family | `3205700` | Starts; title screen, menus and Player Select work. **Crashed when the lid was closed** (data abort in `plat_pad`) |
 | DSi family | `2350f5e` | Closing the lid works, with the new sleep mode (see [below](#why-the-lid-is-on-the-list)) |
 | DSi family | `e8fb327` | Saving works |
-| DSi with hiyaCFW or similar ("custom system"), reported by a player on GBAtemp | up to `378c99b` | **A tap on the power button crashed** instead of going back to the menu; no icon of its own. Changed after that (see [below](#why-the-power-button-is-on-the-list)), **not confirmed on a console yet** |
+| DSi with hiyaCFW or similar ("custom system"), reported by a player on GBAtemp | up to `378c99b` | **A tap on the power button crashed** instead of going back to the menu; no icon of its own. Changed after that (see [below](#why-the-power-button-is-on-the-list)) |
+| DSi family | `aa1ab10` | The power button works, with the new way of restarting |
 
 ## The list
 
@@ -125,7 +126,8 @@ GBATEK ("DSi Power Button") says what DSi games do: finish writing, then restart
 `power_leave()` in `port/nds/arm7/main.c` and `save_begin()` in `port/nds/arm9/platform_nds.c`. It always asks for the interrupt, waits at
 most four seconds for a save, and never uses the stub.
 
-We do not know which step failed on the player's console. The emulator shows the lost save and the jump out of the interrupt, but not a crash.
+This works on a console since `aa1ab10`. Which step of the old way had failed there is not known: the emulator shows the lost save and the jump out
+of the interrupt, but not a crash.
 
 ## For other ports
 
@@ -134,7 +136,7 @@ What this game taught us about real consoles and may save time in the next port 
 | What | Emulator | Console | What to do |
 |---|---|---|---|
 | Lid | Nothing happens | Crash, if the ARM9 still runs when the clock stops | Halt the ARM9 until the ARM7 wakes it ([details](#why-the-lid-is-on-the-list)) |
-| Power button | Restarts by itself | Depends on the loader | Take the interrupt, finish the save, restart through the power chip; waits for confirmation on a console ([details](#why-the-power-button-is-on-the-list)) |
+| Power button | Restarts by itself | Depends on the loader | Take the interrupt, finish the save, restart through the power chip; confirmed on a console ([details](#why-the-power-button-is-on-the-list)) |
 | Saving | Instant | Takes a moment, and the player can switch off | Show a message first, write in place, make everything else wait |
 | Loader | Starts from the cartridge slot | Starts from the SD card, with registers and memory as the loader left them | Set everything the game relies on; test with `dsi-run --sd DIR --garbage 1` |
 | Icon and title | Nobody sees them | The first thing a player sees | Give `ndstool` an icon of 32 x 32 pixels with 16 colours |

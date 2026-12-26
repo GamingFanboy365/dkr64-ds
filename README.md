@@ -13,7 +13,7 @@ It needs DSi mode for its 16 MB of RAM. It will not run on a DS or DS Lite, or i
 run at 23 to 26 frames per second there, depending on the race, and about 20 at the start with all racers in view; the goal
 is the N64's 30.
 
-**It starts on a real DSi**, and saving and closing the lid work there. Speed and sound have not been checked yet: see the
+**It starts on a real DSi**, and saving, closing the lid and the power button work there. Speed and sound have not been checked yet: see the
 [hardware checklist](docs/port/hardware_checklist.md).
 
 | Part | State |
